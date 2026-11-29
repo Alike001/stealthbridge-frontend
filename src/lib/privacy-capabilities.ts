@@ -1,5 +1,5 @@
 /**
- * Privacy capability state shown in the product. Mirrors the canonical lock
+ * Internal privacy release gate (not rendered to customers). Mirrors the canonical lock
  * (stealthbridge-contracts integrations/privacy-dependency-lock.v2.json) and
  * @stealthbridge/sdk `privacy-rails-v2`; scripts/check-privacy-capabilities.mjs
  * fails CI on drift. Debt: replace with the SDK module once 0.4.0 is published.

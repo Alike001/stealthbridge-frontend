@@ -567,3 +567,7 @@ select.sb-input { appearance: none; background-image: url("data:image/svg+xml,%3
 .sb-form-stack > .sb-field { max-width: 560px; }
 .sb-fingerprint { display: grid; gap: 6px; padding-top: 10px; border-top: 1px solid color-mix(in srgb, var(--sb-success) 25%, transparent); }
 .sb-fingerprint strong { font-size: 13px; color: var(--sb-ink); }
+.sb-privacy-row { display: grid; grid-template-columns: auto 1fr; gap: var(--sb-space-3); padding: var(--sb-space-4) var(--sb-space-5); border-bottom: 1px solid var(--sb-line); }
+.sb-privacy-row:last-child { border-bottom: 0; }
+.sb-privacy-row .sb-row-main { display: grid; gap: 4px; }
+.sb-privacy-row .sb-row-main span { white-space: normal; line-height: 1.55; }

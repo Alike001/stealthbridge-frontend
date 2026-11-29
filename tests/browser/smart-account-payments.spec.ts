@@ -87,7 +87,8 @@ test("passkey approves the exact reviewed payment and the UI waits for chain con
  await expect(page.getByText("This is a standard Stellar payment, not a confidential one.",{exact:false})).toBeVisible();
  await page.getByRole("button",{name:"Approve with passkey"}).click();
  await expect(page.getByRole("heading",{name:"Payment confirmed"})).toBeVisible({timeout:20_000});
- await expect(page.getByText("Included in ledger 5,900,001")).toBeVisible();
+ await expect(page.getByText(/confirmed on Stellar that the payment matches/)).toBeVisible();
+ await expect(page.getByText(/ledger 5,900,001/)).toHaveCount(0);
 
  // The submitted assertion is a real P-256 signature over exactly the challenge.
  expect(submitted).not.toBeNull();

@@ -70,7 +70,7 @@ test("frontend recipient inputs, API routes and transfer modules handle 69-char 
   readFile("src/lib/private-review-commitment.ts", "utf8"),
  ]);
  assert.match(workspace, /maxLength=\{69\}/);
- assert.match(workspace, /mux ID #.*routing is unverified/);
+ assert.match(workspace, /routing ID #\$\{parsedRecipient\.muxedId\}/);
  assert.match(hub, /maxLength=\{69\}/);
  assert.match(hub, /CAP-84 W/);
  assert.match(transfer, /"muxed-contract-candidate"/);

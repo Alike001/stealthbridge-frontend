@@ -250,7 +250,7 @@ export function SmartAccountPayment({ address }: { address: string }) {
                 {sent?.status === "confirmed" ? "Payment confirmed" : sent?.status === "failed" ? "Payment failed" : "Payment sent to Stellar"}
               </h2>
               <p className="sb-muted">
-                {sent?.status === "confirmed" ? `Included in ledger ${sent.ledger?.toLocaleString()}. StealthBridge verified the transaction matches what you approved.`
+                {sent?.status === "confirmed" ? "StealthBridge confirmed on Stellar that the payment matches exactly what you authorised."
                   : sent?.status === "failed" ? "Stellar did not complete this payment. No funds left your account."
                   : "Waiting for Stellar to confirm. This usually takes a few seconds."}
               </p>

@@ -44,7 +44,7 @@ export default function PrivacyAndTrust(){
     <div><dt>Account access</dt><dd>Not permission to move money</dd></div>
     <div><dt>A visible route</dt><dd>Not a confirmed payout or exchange quote</dd></div>
     <div><dt>Blockchain inclusion</dt><dd>Not proof the recipient was paid</dd></div>
-    <div><dt>Privacy research</dt><dd>Not an active confidentiality guarantee</dd></div>
+    <div><dt>Private payments</dt><dd>Not available yet</dd></div>
    </dl></div></section>
   </main>
   <footer className="trust-footer container-wide"><Brand/><p>Clarity is part of privacy. Payment services are in development.</p><Link href="/business">For businesses <ArrowUpRight size={15} aria-hidden/></Link></footer>

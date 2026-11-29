@@ -24,6 +24,8 @@ test("personal private-payments and business confidential-token disclosures stay
 
 test("customer payment workspace surfaces non-interchangeable privacy disclosure copy",async()=>{
  const src=await readFile("src/components/customer-payment-workspace.tsx","utf8");
- assert.match(src,/describePrivacyRailForCustomer/);
+ // The customer workspace states plainly that payments are public, with no research detail.
  assert.match(src,/On-chain visibility/);
+ assert.match(src,/Public on Stellar/);
+ assert.doesNotMatch(src,/Groth16|verifier|Nethermind|shielded pool|research/i);
 });

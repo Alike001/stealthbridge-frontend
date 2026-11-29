@@ -25,7 +25,7 @@ import { Button } from "./ui/button";
 const STEPS = [
   { Icon: Fingerprint, title: "Create a passkey account", body: "Your phone or laptop creates a passkey, and it becomes the only key to your new Stellar account. The private key never leaves your device, and there's no seed phrase to lose.", screen: "Passkey registered", hint: "Face ID, fingerprint or device PIN" },
   { Icon: KeyRound, title: "Review, then approve", body: "Enter a recipient and amount, check the details, and approve that one payment with your passkey. We pay the network fee, but we can't move your money.", screen: "Approve with your passkey", hint: "One approval, one payment" },
-  { Icon: BadgeCheck, title: "Confirmed by the ledger", body: "A payment counts as sent only once Stellar records it. You get a receipt you can check yourself on a public block explorer.", screen: "Confirmed on Stellar", hint: "Verified against the ledger" },
+  { Icon: BadgeCheck, title: "Confirmed by the ledger", body: "A payment counts as sent only once Stellar records it. You get a receipt with the details of what was sent.", screen: "Confirmed on Stellar", hint: "Verified against the ledger" },
 ] as const;
 
 /** What any observer can read from a StealthBridge payment today. */
@@ -36,7 +36,7 @@ const PUBLIC_TODAY = [
   ["Time", "Ledger timestamp"],
 ] as const;
 
-/** Mirrors the canonical privacy lock: both rails are research only (NO_GO). */
+/** Mirrors the canonical privacy lock: neither private-payment rail is available (NO_GO). */
 const PRIVACY_RESEARCH = [
   { title: "Personal private payments", body: "A shielded pool that could hide who pays whom inside the pool. Deposits and withdrawals would still be public." },
   { title: "Business confidential amounts", body: "Confidential tokens that could hide amounts between known businesses. Who pays whom stays visible." },
@@ -47,12 +47,12 @@ const ROADMAP = [
   { Icon: Repeat2, title: "Path payments", body: "Send one asset, deliver another, with a live quote before you approve.", state: "Planned" },
   { Icon: Globe2, title: "Anchors", body: "Deposit and withdraw through licensed Stellar anchors.", state: "Planned" },
   { Icon: QrCode, title: "Payment requests", body: "Share a link or QR code to get paid.", state: "Planned" },
-  { Icon: EyeOff, title: "Private payments", body: "Only after an audited system passes our release checks.", state: "Research" },
+  { Icon: EyeOff, title: "Private payments", body: "Only after an audited system passes our release checks.", state: "Planned" },
 ] as const;
 
 const FAQ = [
   ["Can I send money with StealthBridge today?", "Yes, on Stellar Testnet. You can create a passkey account and send test assets. Testnet tokens have no value; real-money payments stay off until security reviews and integration checks pass."],
-  ["Are my payments private today?", "No. A Stellar payment shows sender, recipient, asset, amount and time to anyone, and every StealthBridge receipt says so. Drafts you save are encrypted before storage, but that is not on-chain privacy. Private payments are research only and not available."],
+  ["Are my payments private today?", "No. A Stellar payment shows sender, recipient, asset, amount and time to anyone, and every StealthBridge receipt says so. Drafts you save are encrypted before storage, but that is not on-chain privacy. Private payments are not available yet."],
   ["Who controls my money?", "You do. Only your device's passkey can approve a payment from your account. StealthBridge pays network fees and submits transactions, but it cannot sign for you."],
   ["Is it open source?", "Yes. Contracts, backend, SDK and app are open source. The TypeScript SDK is published on npm as @stealthbridge/sdk."],
 ] as const;
@@ -213,7 +213,7 @@ export function Home() {
 
       <section id="products" className="products-section container-wide"><div className="section-heading"><div><span className="section-index">Our products</span><h2>One purpose.<br />Built for real life.</h2></div><p>One account model, two experiences: for institutions settling across borders, and for people sending money home.</p></div>
         <div className="product-switch" role="group" aria-label="Product preview"><button aria-pressed={rail === "business"} onClick={() => setRail("business")} className={rail === "business" ? "selected" : ""}>Business settlement</button><button aria-pressed={rail === "send"} onClick={() => setRail("send")} className={rail === "send" ? "selected" : ""}>Personal remittance</button></div>
-        <div className="product-feature"><div className="feature-text"><div className="feature-icon">{rail === "business" ? <Layers3 size={24} /> : <Globe2 size={24} />}</div><h3>{rail === "business" ? "One workspace for business payments." : "A quieter way to send money home."}</h3><p>{rail === "business" ? "A workspace for teams: organization profiles, roles, and single or batch payment planning checked before anything is signed. Confidential amounts are research only and not available." : "A passkey account you control, payments you approve one by one, and a receipt for each. Local-currency payouts need licensed anchor partners and aren't live yet."}</p><Link href={rail === "business" ? "/business" : "/send"} className="text-link">Discover StealthBridge {rail === "business" ? "Business" : "Send"} <ArrowUpRight size={17} /></Link></div><div className="feature-visual"><span className="diagram-caption">PRODUCT CONCEPT · NOT LIVE PAYMENT DATA</span><div className="demo-path"><div className="path-node"><span>{rail === "business" ? "Institution A" : "Sender"}</span><strong>Origin</strong></div><div className="path-line"><i /><small>Stellar</small></div><div className="path-node"><BadgeCheck /><span>Ledger confirms</span></div><div className="path-line"><i /></div><div className="path-node"><span>{rail === "business" ? "Institution B" : "Recipient"}</span><strong>Destination</strong></div></div><div className="diagram-bottom"><span>Public on Stellar today</span><span>Concept · not payment data</span></div></div></div></section>
+        <div className="product-feature"><div className="feature-text"><div className="feature-icon">{rail === "business" ? <Layers3 size={24} /> : <Globe2 size={24} />}</div><h3>{rail === "business" ? "One workspace for business payments." : "A quieter way to send money home."}</h3><p>{rail === "business" ? "A workspace for teams: organization profiles, roles, and single or batch payment planning checked before anything is signed. Confidential amounts are not available yet." : "A passkey account you control, payments you approve one by one, and a receipt for each. Local-currency payouts need licensed anchor partners and aren't live yet."}</p><Link href={rail === "business" ? "/business" : "/send"} className="text-link">Discover StealthBridge {rail === "business" ? "Business" : "Send"} <ArrowUpRight size={17} /></Link></div><div className="feature-visual"><span className="diagram-caption">PRODUCT CONCEPT · NOT LIVE PAYMENT DATA</span><div className="demo-path"><div className="path-node"><span>{rail === "business" ? "Institution A" : "Sender"}</span><strong>Origin</strong></div><div className="path-line"><i /><small>Stellar</small></div><div className="path-node"><BadgeCheck /><span>Ledger confirms</span></div><div className="path-line"><i /></div><div className="path-node"><span>{rail === "business" ? "Institution B" : "Recipient"}</span><strong>Destination</strong></div></div><div className="diagram-bottom"><span>Public on Stellar today</span><span>Concept · not payment data</span></div></div></div></section>
 
       <section id="privacy" className="border-y border-sb-line bg-sb-deep py-24 max-md:py-16" aria-labelledby="privacy-title">
         <div className="container-wide">
@@ -226,7 +226,7 @@ export function Home() {
               <p className="mt-5 text-[13px] leading-6 text-sb-subtle">Saved drafts are encrypted in your browser, but that isn&apos;t on-chain privacy.</p>
             </div>
             <div className="rounded-3xl border border-sb-line bg-sb-surface/50 p-7">
-              <div className="mb-5 flex items-center gap-2.5 text-sb-ink [&>svg]:text-sb-muted"><EyeOff size={17} aria-hidden /><strong>Private payments</strong><span className="ml-auto rounded-full bg-sb-raised px-3 py-1 text-xs font-bold text-sb-muted">Research · not available</span></div>
+              <div className="mb-5 flex items-center gap-2.5 text-sb-ink [&>svg]:text-sb-muted"><EyeOff size={17} aria-hidden /><strong>Private payments</strong><span className="ml-auto rounded-full bg-sb-raised px-3 py-1 text-xs font-bold text-sb-muted">Not available yet</span></div>
               <ul className="grid gap-4">{PRIVACY_RESEARCH.map(({ title, body }) => <li key={title}><strong className="text-sm text-sb-ink">{title}</strong><p className="mt-1 text-[13px] leading-6 text-sb-muted">{body}</p></li>)}</ul>
               <p className="mt-5 text-[13px] leading-6 text-sb-subtle">Neither protects any payment today. They ship only after independent audits and our release checks pass. <Link className="text-sb-mint underline-offset-4 hover:underline" href="/platform">How we decide</Link></p>
             </div>

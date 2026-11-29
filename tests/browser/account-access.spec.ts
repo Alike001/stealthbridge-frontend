@@ -197,8 +197,8 @@ test("SEP-53 signed challenge creates real short-lived session; invalid proof an
  expect(calls[0]).toContain(batchId);
  expect(calls[0]).not.toContain(batchRecipient);
  expect(calls[0]).not.toContain("25.75");
- await expect(page.getByText("Independent live infrastructure checks")).toBeVisible();
- await expect(page.getByText("Incomplete",{exact:true})).toBeVisible();
+ await expect(page.getByText(/Routes checked/)).toBeVisible();
+ await expect(page.locator("main")).not.toContainText(/ledger|database schema|migration/i);
  await expect(page.getByText("Payments are off.")).toBeVisible();
  // Import a real in-memory CSV attachment, without sending its bytes to APIs.
  await page.locator('input[type="file"]').setInputFiles({
@@ -613,9 +613,7 @@ test("team pagination preserves verified rows on failure and clears changed perm
 
 // Account settings uses the same real signed-session fixture as team journeys.
 // The public kit fixture is isolated to the browser, never a production fallback.
-test("wallet security separates sign-in, local passkey support and public kit observations",async({page},testInfo)=>{
- test.slow();
- const {SMART_ACCOUNT_PINS}=await import("../../src/lib/smart-account-kit");
+test("settings show sign-in and device security without infrastructure diagnostics",async({page},testInfo)=>{
  const address=await signInForTeam(page);
  await page.emulateMedia({reducedMotion:"reduce"});
  await page.context().grantPermissions(["clipboard-read","clipboard-write"]);
@@ -633,21 +631,8 @@ test("wallet security separates sign-in, local passkey support and public kit ob
  page.on("request",request=>{if(request.url().includes("/api/")||request.url().includes("horizon"))calls.push(request.method()+" "+new URL(request.url()).pathname);});
  await page.route("**/api/account/profile",route=>route.fulfill({json:{schema_version:1,network:"testnet",source:"neon-customer-profiles",
   account_address:address,profile:null,payment_execution_enabled:false,organization_payment_authorized:false}}));
- function kit(){return {schema_version:1,network:"testnet",source:"stellar-rpc/pinned-smart-account-kit",kit_version:"0.10.0",
-  observed_at_unix:Math.floor(Date.now()/1000),observed_ledger_sequence:1000,
-  entries:SMART_ACCOUNT_PINS.map(([name,kind,expected_wasm_hash])=>({name,kind,expected_wasm_hash,
-   observed_wasm_hash:expected_wasm_hash,status:"live",live_until_ledger:201000,ttl_remaining_ledgers:200000})),
-  all_entries_healthy:true,customer_smart_account_factory_deployed:false,customer_smart_account_created:false,
-  credential_recovery_verified:false,privacy_proofs_verified:false,mainnet_enabled:false,financial_execution_enabled:false,operator_managed_deployment:true};}
- let payload:unknown=kit();let failure=false;
- await page.route("**/api/public/smart-account-kit",route=>route.fulfill(failure?{status:503,json:{code:"SMART_ACCOUNT_KIT_UNAVAILABLE"}}:{json:payload}));
- await page.clock.install();
  await page.goto("/app/settings");
  const security=page.getByRole("region",{name:"Wallet security & account access"});
- // Infrastructure detail is secondary: collapsed until the customer asks for it.
- await expect(security.getByText(/7\/7 healthy/)).toBeHidden();
- await security.getByText("Technical diagnostics",{exact:true}).click();
- await expect(security.getByText(/7\/7 healthy/)).toBeVisible();
  await expect(security.getByText("Not checked on this device")).toBeVisible();
  expect(localChecks).toBe(0);
  await expect(security.getByText(address,{exact:true})).toBeHidden();
@@ -660,46 +645,16 @@ test("wallet security separates sign-in, local passkey support and public kit ob
  await security.getByRole("button",{name:"Check this device"}).click();
  await expect(security.getByText("Device passkey support detected",{exact:true})).toBeVisible();
  expect(localChecks).toBe(1);
- await security.getByText("View seven infrastructure observations",{exact:true}).click();
- await expect(security.locator(".account-security-artifacts li")).toHaveCount(7);
- // Status reflects what is actually live: passkey accounts on Testnet, private payments research only.
  await expect(security.getByText("Available on Testnet",{exact:true})).toBeVisible();
- await expect(security.getByText("Research only · not available",{exact:true})).toBeVisible();
- await expect(security.getByText("In development",{exact:true})).toHaveCount(0);
+ await expect(security.getByText("Not available yet",{exact:true})).toBeVisible();
  await expect(security.getByText("Not yet enabled",{exact:true})).toBeVisible();
+ // Engineering detail stays out of customer settings.
+ await expect(page.locator("main")).not.toContainText(/healthy|ledger|verifier|WASM|kit version|diagnostics|research/i);
  await expect(security.getByRole("button",{name:/deploy|enroll|create account|send funds/i})).toHaveCount(0);
- await testInfo.attach("wallet-security-desktop",{body:await page.screenshot({fullPage:true}),contentType:"image/png"});
+ await testInfo.attach("settings-desktop",{body:await page.screenshot({fullPage:true}),contentType:"image/png"});
  await page.setViewportSize({width:390,height:844});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
- await testInfo.attach("wallet-security-mobile",{body:await page.screenshot({fullPage:true}),contentType:"image/png"});
- const degraded=kit();degraded.all_entries_healthy=false;
- degraded.entries[0]={...degraded.entries[0],status:"low_ttl",live_until_ledger:1100,ttl_remaining_ledgers:100};
- payload=degraded;
- await security.getByRole("button",{name:"Refresh infrastructure"}).click();
- await expect(security.getByText(/6\/7 healthy · 1 need renewal/)).toBeVisible();
- const badCases=[
-  {...kit(),observed_at_unix:1}, {...kit(),financial_execution_enabled:true},
-  {...kit(),customer_smart_account_created:true}, {...kit(),entries:kit().entries.slice(1)},
-  {...kit(),entries:[kit().entries[0],...kit().entries.slice(0,6)]},
-  {...kit(),entries:kit().entries.map((entry,i)=>i?entry:{...entry,observed_wasm_hash:"f".repeat(64)})}
- ];
- for(const bad of badCases){
-  payload=bad;
-  await security.getByRole("button",{name:/Refresh infrastructure|Retry infrastructure check/}).click();
-  await expect(security.getByRole("alert")).toContainText("Infrastructure status unavailable");
-  await expect(security.getByText(/\/7 healthy/)).toHaveCount(0);
- }
- failure=true;
- await security.getByRole("button",{name:"Retry infrastructure check"}).click();
- await expect(security.getByRole("alert")).toContainText("Infrastructure status unavailable");
- failure=false;payload=kit();
- await security.getByRole("button",{name:"Retry infrastructure check"}).click();
- await expect(security.getByText(/7\/7 healthy/)).toBeVisible();
- // This fresh signing identity has no funded/initialized ledger account. Access
- // depends only on its verified session; no account, balance or funds API runs.
- expect(calls.filter(call=>/horizon|balance|submit|fund|transaction|deploy/i.test(call))).toEqual([]);
+ // Settings reads only the profile; no infrastructure, balance or funds call.
+ expect(calls.filter(call=>/smart-account-kit|horizon|balance|submit|fund|transaction|deploy/i.test(call))).toEqual([]);
  expect(calls.every(call=>call.startsWith("GET "))).toBe(true);
- await page.clock.fastForward(92_000);
- await expect(security.getByRole("alert")).toContainText("Infrastructure status unavailable");
- await expect(security.getByText(/\/7 healthy/)).toHaveCount(0);
 });

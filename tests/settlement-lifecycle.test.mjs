@@ -68,7 +68,8 @@ test("customer payment workspace integrates authenticated settlement lifecycle p
   const workspace = await readFile("src/components/customer-payment-workspace.tsx", "utf8");
   const panel = await readFile("src/components/settlement-lifecycle-panel.tsx", "utf8");
   const route = await readFile("src/app/api/account/settlements/route.ts", "utf8");
-  assert.match(workspace, /SettlementLifecyclePanel/);
+  // Operator-facing lifecycle diagnostics stay out of the customer workspace.
+  assert.doesNotMatch(workspace, /SettlementLifecyclePanel/);
   assert.match(panel, /On-chain Testnet finality never equals\s+fiat payout completion/);
   assert.match(route, /STEALTHBRIDGE_SETTLEMENT_LIFECYCLE_ENABLED/);
   assert.match(route, /stealthbridge-settlement-lifecycle-v1/);

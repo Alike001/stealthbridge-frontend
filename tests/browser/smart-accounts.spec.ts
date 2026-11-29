@@ -65,6 +65,8 @@ test("customer creates a passkey smart account; only public key material leaves 
 
  await expect(page.getByText("Active on Testnet")).toBeVisible({timeout:20_000});
  await expect(page.getByText(ACCT)).toBeVisible();
+ await expect(page.getByRole("link",{name:/Transaction edd014/})).toBeHidden();
+ await page.getByText("Advanced details",{exact:true}).click();
  await expect(page.getByRole("link",{name:/Transaction edd014/})).toHaveAttribute("href",`https://stellar.expert/explorer/testnet/tx/${TX}`);
  await expect(page.getByText("Passkey owner")).toBeVisible();
  await expect(page.getByText("Public on Stellar")).toBeVisible();

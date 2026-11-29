@@ -118,15 +118,7 @@ export function BusinessBatchPlanner(){
       <div><strong>{assessment.configuredRows}</strong><span>Configured route</span></div>
       <div><strong>{assessment.unconfiguredRows}</strong><span>No route</span></div>
      </div>
-     {preflight?<div role="status" className="sb-checks">
-      <strong>Independent live infrastructure checks</strong>
-      <ul className="sb-status-list">
-       <li><span>Stellar Testnet</span><span className="sb-badge" data-tone={preflight.network_fresh?"success":"warning"}>{preflight.network_fresh?"Fresh · ledger "+preflight.ledger_sequence?.toLocaleString():"Stale or unavailable"}</span></li>
-       <li><span>Database schema</span><span className="sb-badge" data-tone={preflight.database_schema_ready?"success":"warning"}>{preflight.database_schema_ready?"Ready":"Incomplete"}</span></li>
-       <li><span>Read-only services</span><span className="sb-badge" data-tone={preflight.read_only_dependencies_ready?"success":"warning"}>{preflight.read_only_dependencies_ready?"Operational":"Degraded"}</span></li>
-      </ul>
-      <span className="sb-subtle">Observed {new Date(preflight.observed_at_unix*1000).toLocaleString()}. Informational only.</span>
-     </div>:null}
+     {preflight?<p role="status" className="sb-subtle" style={{margin:0}}>Routes checked {new Date(preflight.observed_at_unix*1000).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}. This is route information, not a quote.</p>:null}
     </div>:null}
     <p className="sb-alert" data-tone="neutral" style={{marginTop:16}}><LockKeyhole size={15} aria-hidden/> <span><strong>Payments are off.</strong> This planner can&apos;t transfer funds, sign, or reserve a rate. Liquidity, FX, compliance and settlement are unverified.</span></p>
    </aside>

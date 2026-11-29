@@ -1,86 +1,73 @@
 import type { Metadata } from "next";
-import { CircleCheck, CircleDashed, CircleX, Eye, EyeOff, FlaskConical, LockKeyhole } from "lucide-react";
+import { Eye, KeyRound, LockKeyhole, Server } from "lucide-react";
 import { requireWalletIdentity } from "@/lib/auth-server";
 import { PageHeader } from "@/components/app/page-header";
-import { BUSINESS_RAIL, MECHANISMS, PERSONAL_RAIL, railAvailable } from "@/lib/privacy-capabilities";
+import { railAvailable } from "@/lib/privacy-capabilities";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Privacy centre — StealthBridge", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Privacy & data — StealthBridge", robots: { index: false, follow: false } };
 
-const STATUS = {
-  "live-testnet": { label: "Live on Testnet", tone: "success" },
-  "research-no-go": { label: "Research only · not available", tone: "warning" },
-  "not-available": { label: "Not available", tone: "neutral" },
-} as const;
+/**
+ * Customer-facing privacy explanation: what is visible, what StealthBridge stores,
+ * what stays on the device. Engineering evidence for the privacy rails lives in
+ * the contracts repository and ADR-0007, never here. Availability still comes
+ * only from the canonical lock (railAvailable), so nothing here can claim more.
+ */
+const SECTIONS = [
+  {
+    Icon: Eye,
+    title: "Visible to anyone on Stellar",
+    body: "Every payment you make today: your account, the recipient, the amount, the asset and the time. Stellar is a public network, and StealthBridge payments are not confidential.",
+  },
+  {
+    Icon: Server,
+    title: "Stored by StealthBridge",
+    body: "Your account address, display name and preferences, the names you give saved recipients, and a record of payments you start, so we can show their status. We never hold your keys.",
+  },
+  {
+    Icon: LockKeyhole,
+    title: "Encrypted on your device first",
+    body: "Saved drafts and payment instructions are encrypted in your browser with your passphrase before they are stored. We can't read them, and we can't reset the passphrase. This protects stored drafts, not payments on the network.",
+  },
+  {
+    Icon: KeyRound,
+    title: "Only on your device",
+    body: "Your passkey. Only your device can approve a payment from your account; StealthBridge pays network fees but cannot sign for you.",
+  },
+] as const;
 
-export default async function PrivacyCentre() {
+export default async function PrivacyPage() {
   await requireWalletIdentity();
+  const privatePayments = railAvailable("personal-shielded-pool") || railAvailable("business-confidential-token");
   return (
     <div className="sb-page">
-      <PageHeader
-        eyebrow="Account"
-        title="Privacy centre"
-        description="What each StealthBridge mechanism protects, what stays public on Stellar, and which privacy features are actually available."
-      />
+      <PageHeader title="Privacy & data" description="What others can see, what we keep, and what never leaves your device." />
 
       <div className="sb-alert" data-tone="warning" role="note">
-        <EyeOff size={17} aria-hidden />
-        <span><strong>Your payments today are public on Stellar.</strong> Passkey payments show sender, recipient, asset, amount and time to anyone. No StealthBridge payment is private yet.</span>
+        <Eye size={17} aria-hidden />
+        <span><strong>Your payments are public on Stellar.</strong> Anyone can see the sender, recipient, amount and time of a payment.</span>
       </div>
 
-      <section className="sb-section" aria-labelledby="mechanisms-title">
-        <h2 id="mechanisms-title" className="sb-section-title">Mechanisms</h2>
-        <div className="sb-grid-2">
-          {MECHANISMS.map((m) => {
-            const s = STATUS[m.status];
-            const available = railAvailable(m.id);
-            return (
-              <article key={m.id} className="sb-card" aria-label={m.name}>
-                <div className="sb-card-row" style={{ alignItems: "center" }}>
-                  <h3>{m.name}</h3>
-                  <span className="sb-badge" data-tone={s.tone}>{s.label}</span>
-                </div>
-                <dl className="sb-details" style={{ marginTop: 14 }}>
-                  <dt><LockKeyhole size={13} aria-hidden /> Protects</dt><dd>{m.protects}</dd>
-                  <dt><Eye size={13} aria-hidden /> Public</dt><dd>{m.public}</dd>
-                </dl>
-                {m.verdict ? (
-                  <p className="sb-subtle" style={{ marginTop: 12 }}>
-                    Release gate: <strong>{m.verdict}</strong>{available ? "" : ". This feature cannot be switched on in the app."}
-                  </p>
-                ) : null}
-              </article>
-            );
-          })}
-        </div>
+      <section className="sb-card sb-card-flush" aria-label="How your information is handled">
+        <ul className="sb-list">
+          {SECTIONS.map(({ Icon, title, body }) => (
+            <li key={title} className="sb-privacy-row">
+              <span className="sb-row-icon"><Icon size={17} aria-hidden /></span>
+              <span className="sb-row-main"><strong>{title}</strong><span>{body}</span></span>
+            </li>
+          ))}
+        </ul>
       </section>
 
-      <section className="sb-card" aria-labelledby="personal-title">
+      <section className="sb-card" aria-labelledby="private-payments-title">
         <div className="sb-card-row" style={{ alignItems: "center" }}>
-          <h2 id="personal-title" className="sb-section-title" style={{ fontSize: 17 }}>Personal shielded pool: research status</h2>
-          <FlaskConical size={18} aria-hidden style={{ color: "var(--sb-brand)" }} />
+          <h2 id="private-payments-title" className="sb-section-title">Private payments</h2>
+          <span className="sb-badge" data-tone="neutral">{privatePayments ? "Available" : "Not available yet"}</span>
         </div>
-        <p className="sb-muted" style={{ marginTop: 6 }}>
-          Integration target: {PERSONAL_RAIL.upstream} (Stellar Testnet, third-party pool). Verified independently by StealthBridge:
+        <p className="sb-muted" style={{ margin: "8px 0 0" }}>
+          We are working on payments that hide amounts or who pays whom. They will only be offered after independent security review.
+          Until then there is no private option, and a payment you ask to be private will never be sent publicly instead.
         </p>
-        <ul className="sb-checklist" style={{ marginTop: 14 }}>
-          {PERSONAL_RAIL.verified.map((v) => <li key={v} data-state="done"><CircleCheck size={16} aria-hidden /><span>{v}</span></li>)}
-          {PERSONAL_RAIL.blockers.map((b) => <li key={b} data-state="todo"><CircleDashed size={16} aria-hidden /><span><strong>Blocker</strong>{b}</span></li>)}
-        </ul>
-        <p className="sb-subtle" style={{ marginTop: 14 }}>
-          Pinned code <span className="sb-mono">{PERSONAL_RAIL.poolWasmSha256.slice(0, 12)}…</span> from commit <span className="sb-mono">{PERSONAL_RAIL.deploymentCommit.slice(0, 8)}</span>.
-          Even when available, deposits and withdrawals stay public; only transfers inside the pool are hidden.
-        </p>
-      </section>
-
-      <section className="sb-card" aria-labelledby="business-title">
-        <h2 id="business-title" className="sb-section-title" style={{ fontSize: 17 }}>Business confidential token: not available</h2>
-        <p className="sb-muted" style={{ marginTop: 6 }}>
-          Integration target: {BUSINESS_RAIL.upstream}. It would hide amounts and balances, never who pays whom.
-        </p>
-        <ul className="sb-checklist" style={{ marginTop: 14 }}>
-          {BUSINESS_RAIL.blockers.map((b) => <li key={b} data-state="unavailable"><CircleX size={16} aria-hidden /><span>{b}</span></li>)}
-        </ul>
       </section>
     </div>
   );

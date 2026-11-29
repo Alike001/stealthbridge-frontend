@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Building2, EyeOff, FileLock2, Fingerprint, Globe2, House, LayoutGrid, Receipt, Send, Settings2, X } from "lucide-react";
 import { AccountLogout } from "@/components/account-logout";
+import { AppMotion, PageEnter } from "@/components/app/motion";
 
 type Item = { href: string; label: string; Icon: typeof House };
 
@@ -21,7 +22,7 @@ function secondary(profilesEnabled: boolean): Item[] {
   return [
     { href: "/app/routes", label: "Cross-border routes", Icon: Globe2 },
     { href: "/app/instructions", label: "Saved instructions", Icon: FileLock2 },
-    { href: "/app/privacy", label: "Privacy", Icon: EyeOff },
+    { href: "/app/privacy", label: "Privacy & data", Icon: EyeOff },
     ...(profilesEnabled ? [{ href: "/app/settings", label: "Settings", Icon: Settings2 }] : []),
   ];
 }
@@ -40,7 +41,7 @@ const TITLES: [RegExp, string][] = [
   [/^\/app\/instructions/, "Saved instructions"],
   [/^\/app\/business/, "Business"],
   [/^\/app\/settings/, "Settings"],
-  [/^\/app\/privacy/, "Privacy"],
+  [/^\/app\/privacy/, "Privacy & data"],
 ];
 
 function short(address: string) {
@@ -105,7 +106,7 @@ export function AppShell({ address, profilesEnabled, children }: { address: stri
           <div className="sb-topbar-signout"><AccountLogout /></div>
         </header>
         <main id="main-content" tabIndex={-1} className="sb-content">
-          {children}
+          <AppMotion><PageEnter key={pathname}>{children}</PageEnter></AppMotion>
         </main>
       </div>
 

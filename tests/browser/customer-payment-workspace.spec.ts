@@ -86,7 +86,7 @@ test("business corridor deep link renders the payment workspace, not hidden deve
 });
 
 
-test("local randomized draft fingerprint verifies without sending amount or recipient to a new endpoint",async({page})=>{
+test("review rechecks the route without sending amount or recipient, and shows no engineering detail",async({page})=>{
  await signIn(page);
  const outgoing:string[]=[];
  page.on("request",request=>{
@@ -117,15 +117,12 @@ test("local randomized draft fingerprint verifies without sending amount or reci
  await expect(page.getByText(/Stellar account found on Testnet/)).toBeVisible();
  await page.getByRole("checkbox",{name:/I have checked this full address/}).check();
  await page.getByRole("button",{name:"Review payment details"}).click();
- await expect(page.getByText("Private local review fingerprint")).toBeVisible();
- const fingerprint=await page.locator(".payment-fingerprint-value").innerText();
- expect(fingerprint).toMatch(/^[a-f0-9]{64}$/);
- await page.getByRole("button",{name:"Verify locally"}).click();
- await expect(page.getByText(/Local draft integrity verified/)).toBeVisible();
+ await expect(page.getByText("Reviewed · payment not submitted")).toBeVisible();
+ await expect(page.locator("main")).not.toContainText(/SHA-256|fingerprint|ledger #|Groth16|verifier|research/i);
  expect(outgoing.every(call=>call.startsWith("GET "))).toBe(true);
  expect(outgoing.every(call=>!call.includes("42.50")&&!call.includes(recipient+"?"))).toBe(true);
  await page.getByLabel("Amount").fill("43.50");
- expect(await page.getByText("Private local review fingerprint").count()).toBe(0);
+ expect(await page.getByText("Reviewed · payment not submitted").count()).toBe(0);
  await expect(page.getByRole("button",{name:"Confirm and send"})).toBeDisabled();
 });
 
@@ -154,8 +151,8 @@ test("workspace supports 69-char CAP-84 W and M recipients and rejects non-canon
  expect(calls).toEqual([]);
 
  await page.getByLabel("Recipient Stellar wallet address").fill(wAddr);
- await expect(page.getByText(/CAP-84 muxed contract \(W…\).*mux ID #42 routing and contract permissions are unverified/)).toBeVisible();
+ await expect(page.getByText(/Smart account with routing ID #42/)).toBeVisible();
  await page.getByRole("button",{name:"Check recipient account"}).click();
- await expect(page.getByText(/Underlying contract address found on Testnet\. Mux ID routing, ownership and asset support are unverified\./)).toBeVisible();
+ await expect(page.getByText(/Smart account found on Testnet/)).toBeVisible();
  expect(calls).toEqual(["GET /api/public/recipient/"+wAddr]);
 });

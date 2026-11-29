@@ -5,6 +5,7 @@ import { ArrowDownLeft, ArrowUpRight, Check, Copy, Fingerprint, Receipt, Refresh
 import { loadCustomerProfile, type CustomerProfile } from "@/lib/account-profile";
 import { assetLabel, formatStroops } from "@/lib/smart-account-payments";
 import { short, statusMeta, totalOf, useMoney, when } from "@/lib/use-money";
+import { itemVariants, listVariants, motion } from "@/components/app/motion";
 
 function Skeleton({ h = 16, w = "100%" }: { h?: number; w?: number | string }) {
   return <span className="sb-skeleton" style={{ display: "block", height: h, width: w }} aria-hidden />;
@@ -64,7 +65,7 @@ export function Dashboard({ address, profilesEnabled }: { address: string; profi
           <Link className="sb-btn sb-btn-mint" href="/app/accounts">Create account</Link>
         </section>
       ) : (
-        <section className="sb-balance" aria-labelledby="balance-title">
+        <motion.section className="sb-balance" aria-labelledby="balance-title" initial={{ opacity: 0, scale: 0.985 }} animate={{ opacity: 1, scale: 1 }}>
           <div className="sb-balance-top">
             <span id="balance-title">{account.label}{money.accounts.length > 1 ? ` · +${money.accounts.length - 1} more` : ""}</span>
             <span className="sb-mono">{short(account.contract_address, 4)}</span>
@@ -91,7 +92,7 @@ export function Dashboard({ address, profilesEnabled }: { address: string; profi
             </button>
           </div>
           <span className="sb-balance-note">Stellar Testnet · test assets only</span>
-        </section>
+        </motion.section>
       )}
 
       <section className="sb-card sb-card-flush" aria-labelledby="recent-title">
@@ -112,11 +113,11 @@ export function Dashboard({ address, profilesEnabled }: { address: string; profi
             <p>{account ? "Payments you send will appear here once Stellar confirms them." : "Your payments will appear here."}</p>
           </div>
         ) : (
-          <ul className="sb-list">
+          <motion.ul className="sb-list" variants={listVariants} initial="hidden" animate="show">
             {recent.map((p) => {
               const meta = statusMeta(p.status);
               return (
-                <li key={p.id}>
+                <motion.li key={p.id} variants={itemVariants}>
                   <Link href={`/app/activity?payment=${p.id}`} className="sb-row sb-row-button" style={{ textDecoration: "none" }}>
                     <span className="sb-row-icon"><ArrowUpRight size={17} aria-hidden /></span>
                     <span className="sb-row-main"><strong>To {short(p.destination)}</strong><span>{when(p.created_at_unix)}</span></span>
@@ -125,10 +126,10 @@ export function Dashboard({ address, profilesEnabled }: { address: string; profi
                       <span className="sb-badge" data-tone={meta.tone}>{meta.label}</span>
                     </span>
                   </Link>
-                </li>
+                </motion.li>
               );
             })}
-          </ul>
+          </motion.ul>
         )}
       </section>
     </div>

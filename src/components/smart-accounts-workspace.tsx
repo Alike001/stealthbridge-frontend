@@ -56,25 +56,25 @@ function AccountCard({ account }: { account: SmartAccountDeployment }) {
       <div className="sb-card-row">
         <div>
           <h3>{account.label}</h3>
-          <p className="sb-muted">Smart account · Stellar Testnet</p>
+          <p className="sb-muted">Passkey account · Stellar Testnet</p>
         </div>
         <StatusBadge status={account.status} />
       </div>
       <div style={{ marginTop: 20, display: "grid", gap: 20 }}>
         <SecurityChecklist account={account} />
         <dl className="sb-details">
-          <dt>Account address</dt>
+          <dt>Receiving address</dt>
           <dd className="sb-mono">{account.contract_address}</dd>
-          <dt>Created by</dt>
-          <dd>
-            <a className="sb-link" href={`${EXPLORER}/tx/${account.tx_hash}`} target="_blank" rel="noreferrer">
-              Transaction {short(account.tx_hash)} <ExternalLink size={12} aria-hidden />
-            </a>
-            {account.ledger ? ` · ledger ${account.ledger.toLocaleString()}` : ""}
-          </dd>
-          <dt>Passkey domain</dt>
-          <dd>{account.rp_id}</dd>
         </dl>
+        <details className="sb-inline-details">
+          <summary>Advanced details</summary>
+          <dl className="sb-details" style={{ marginTop: 8 }}>
+            <dt>Created by</dt>
+            <dd><a className="sb-link" href={`${EXPLORER}/tx/${account.tx_hash}`} target="_blank" rel="noreferrer">Transaction {short(account.tx_hash)} <ExternalLink size={12} aria-hidden /></a></dd>
+            <dt>Passkey domain</dt>
+            <dd>{account.rp_id}</dd>
+          </dl>
+        </details>
       </div>
     </article>
   );

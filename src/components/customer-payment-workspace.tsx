@@ -1,21 +1,18 @@
 "use client";
 
 import {useCallback,useEffect,useRef,useState} from "react";
-import {ArrowRight,CheckCircle2,Clock3,Globe2,LockKeyhole,RefreshCw,ShieldCheck} from "lucide-react";
+import {ArrowRight,CheckCircle2,Clock3,Globe2,LockKeyhole,RefreshCw} from "lucide-react";
 import {WalletConnect} from "@/components/wallet-connect";
 import {PaymentInstructions} from "@/components/payment-instructions";
-import {SettlementLifecyclePanel} from "@/components/settlement-lifecycle-panel";
 import {CustomerDraftVault} from "@/components/customer-draft-vault";
 import {validCustomerDraft,type CustomerDraft} from "@/lib/private-draft-vault";
 import {parseStellarAddress} from "@/lib/stellar-address";
 import {preparePrivateTransfer} from "@/lib/private-transfer";
-import {createPrivateReviewReceipt,verifyPrivateReviewReceipt,type PrivateReviewReceipt} from "@/lib/private-review-commitment";
 import {currentRecipientContract,validRecipientPresence,type RecipientPresence} from "@/lib/recipient-presence";
 import {currentClassicRecipient,validClassicRecipientPresence,type ClassicRecipientPresence} from "@/lib/classic-recipient-presence";
 import {validPublicWalletStatus,type PublicWalletStatus} from "@/lib/public-wallet-status";
 import {loadCustomerCorridors,loadVerifiedCustomerCorridor,sameCustomerCorridor,type CustomerCorridor} from "@/lib/customer-corridors";
 import {loadCustomerCorridorPreflight} from "@/lib/corridor-preflight";
-import {describePrivacyRailForCustomer} from "@/lib/privacy-rails";
 import {listAccountBeneficiaries,removeAccountBeneficiary,saveAccountBeneficiary,validBeneficiaryLabel,type AccountBeneficiary} from "@/lib/account-beneficiaries";
 
 type Flow="send"|"business";
@@ -68,8 +65,6 @@ export function CustomerPaymentWorkspace({flow,identityAddress}:{flow:Flow;ident
  const [reviewed,setReviewed]=useState(false);
  const [reviewPending,setReviewPending]=useState(false);
  const [reviewError,setReviewError]=useState<string|null>(null);
- const [privateReceipt,setPrivateReceipt]=useState<PrivateReviewReceipt|null>(null);
- const [receiptMessage,setReceiptMessage]=useState("");
  const [savedBeneficiaries,setSavedBeneficiaries]=useState<AccountBeneficiary[]>([]);
  const [beneficiaryState,setBeneficiaryState]=useState<"loading"|"ready"|"unavailable">("loading");
  const [beneficiaryBusy,setBeneficiaryBusy]=useState(false);
@@ -86,7 +81,6 @@ export function CustomerPaymentWorkspace({flow,identityAddress}:{flow:Flow;ident
  const invalidateReview=useCallback(()=>{
   reviewGeneration.current++;
   setReviewPending(false);setReviewError(null);setReviewed(false);
-  setPrivateReceipt(null);setReceiptMessage("");
  },[]);
  useEffect(()=>{
   const timer=setInterval(()=>setFreshnessTick(v=>v+1),15000);
@@ -193,7 +187,7 @@ export function CustomerPaymentWorkspace({flow,identityAddress}:{flow:Flow;ident
   if(!canReview||!networkFresh||!corridor||!parsedRecipient){invalidateReview();return;}
   const generation=++reviewGeneration.current;
   const selected=corridor;
-  setReviewed(false);setPrivateReceipt(null);setReceiptMessage("");setReviewError(null);setReviewPending(true);
+  setReviewed(false);setReviewError(null);setReviewPending(true);
   try{
    // Fetch new server-side operator configuration and RPC-derived network
    // status; only the public corridor ID goes to StealthBridge's backend.
@@ -209,26 +203,18 @@ export function CustomerPaymentWorkspace({flow,identityAddress}:{flow:Flow;ident
     currentRecipientContract(recipientStatus,parsedRecipient.address):
     currentClassicRecipient(recipientStatus,parsedRecipient.address);
    if(!freshRecipient)throw Error("Your recipient could not be reconfirmed. Check the address and try again.");
-   if(!statusResponse.ok)throw Error("The Testnet network observation is unavailable.");
+   if(!statusResponse.ok)throw Error("We couldn't confirm the network is available. Try again.");
    const observed:unknown=await statusResponse.json();
    if(!validPublicWalletStatus(observed))
-    throw Error("A fresh, valid Testnet observation is required before review.");
+    throw Error("We couldn't confirm the network is available. Try again.");
    if(!sameCustomerCorridor(selected,current))
     throw Error("This payment route changed. Refresh the corridor directory and review the new details.");
    if(!sameCustomerCorridor(current,preflight.corridor))
     throw Error("The route changed between live checks. Refresh and try again.");
    if(!preflight.network_fresh||preflight.ledger_sequence===null||
       Math.abs(preflight.ledger_sequence-observed.ledger_sequence)>2)
-    throw Error("Testnet ledger observations are inconsistent. Refresh the network before reviewing.");
-   // A fresh 256-bit secret salt binds all locally reviewed details without
-   // publishing the amount, payee, internal reference or salt to an API.
-   const evidence=await createPrivateReviewReceipt({
-    corridorId:selected.id,originCountry:selected.origin_country,destinationCountry:selected.destination_country,
-    assetCode:selected.asset_code,assetIssuer:selected.asset_issuer,privacyRail:selected.privacy_rail,
-    sender:connected!,recipient:parsedRecipient.address,amount,reference:business?reference.trim():""
-   });
+    throw Error("The network status changed while checking. Try again.");
    if(generation!==reviewGeneration.current)return;
-   setPrivateReceipt(evidence);
    setNetwork(observed);
    setRecipientEvidence(recipientStatus);
    setReviewed(true);
@@ -264,7 +250,6 @@ export function CustomerPaymentWorkspace({flow,identityAddress}:{flow:Flow;ident
   // are not carried into a new payment intent.
   recipientRequest.current++;setRecipientEvidence(null);setRecipientPending(false);setRecipientError(null);
  };
- const disclosure=corridor?describePrivacyRailForCustomer(corridor.privacy_rail):null;
  const Wrapper=identityAddress?"div":"main";
  return <Wrapper className="sb-pay" id={identityAddress?undefined:"main-content"}>
   <div className="sb-pay-grid">
@@ -293,17 +278,12 @@ export function CustomerPaymentWorkspace({flow,identityAddress}:{flow:Flow;ident
        <button type="button" className="sb-btn sb-btn-secondary sb-btn-sm" disabled={moreLoading} onClick={()=>void loadMoreRoutes()}>{moreLoading?"Loading routes…":"Load more routes"}</button>
        {moreError?<span role="alert" className="sb-field-error">More routes could not be loaded. Retry to continue.</span>:null}
       </div>:null}
-      {corridor&&disclosure?<div className="sb-route" role="status">
+      {corridor?<div className="sb-route" role="status">
        <div className="sb-route-line">
         <span><small>From</small><strong>{country(corridor.origin_country)}</strong></span>
         <ArrowRight size={16} aria-hidden/>
         <span><small>To</small><strong>{country(corridor.destination_country)}</strong></span>
         <span><small>Asset</small><strong>{corridor.asset_code}</strong></span>
-       </div>
-       <div className="sb-route-privacy">
-        <ShieldCheck size={15} aria-hidden/>
-        <span><strong>{disclosure.title}</strong> <span className="sb-badge" data-tone="warning">Research only · not available</span>
-         <span className="sb-subtle" style={{display:"block",marginTop:4}}>{disclosure.whatRemainsPublic}</span></span>
        </div>
       </div>:null}
      </div>
@@ -336,10 +316,10 @@ export function CustomerPaymentWorkspace({flow,identityAddress}:{flow:Flow;ident
         placeholder="G…, M…, C… or W… address" maxLength={69} onChange={event=>clearRecipient(event.target.value)}/>
        {recipient&&recipientKind==="unknown"?<span className="sb-field-error" role="status">Enter a valid Stellar G-, M-, C- or W-address.</span>:null}
        {parsedRecipient?<span className="sb-field-hint" role="status">{
-        parsedRecipient.kind==="classic"?"Classic Stellar account (G…)":
-        parsedRecipient.kind==="muxed-classic"?`Muxed classic account (M…) · underlying G-account ${parsedRecipient.baseAddress.slice(0,8)}… (mux ID #${parsedRecipient.muxedId} routing is unverified)`:
-        parsedRecipient.kind==="muxed-contract"?`CAP-84 muxed contract (W…) · underlying contract ${parsedRecipient.baseAddress.slice(0,8)}… (mux ID #${parsedRecipient.muxedId} routing and contract permissions are unverified)`:
-        "Soroban contract account (C…) · public instance check only"
+        parsedRecipient.kind==="classic"?"Stellar account":
+        parsedRecipient.kind==="muxed-classic"?`Stellar account with routing ID #${parsedRecipient.muxedId}. Check the recipient expects payments with this ID.`:
+        parsedRecipient.kind==="muxed-contract"?`Smart account with routing ID #${parsedRecipient.muxedId}. Check the recipient expects payments with this ID.`:
+        "Smart account"
        }</span>:null}
       </label>
       <label className="sb-field" htmlFor="payment-recipient-name"><span>Recipient nickname (optional)</span>
@@ -370,10 +350,8 @@ export function CustomerPaymentWorkspace({flow,identityAddress}:{flow:Flow;ident
         }}>{beneficiaryBusy?"Saving…":"Save to account"}</button>:null}
       </div>:null}
       {parsedRecipient&&recipientEvidence?<p role="status" className="sb-alert" data-tone={recipientPresent?"success":"warning"} style={{margin:0}}>{recipientPresent?
-       (parsedRecipient.kind==="muxed-contract"?"Underlying contract address found on Testnet. Mux ID routing, ownership and asset support are unverified.":
-        parsedRecipient.kind==="contract"?"Contract address found on Testnet. Ownership and asset support are unverified.":
-        parsedRecipient.kind==="muxed-classic"?"Underlying classic Stellar account found on Testnet. Mux ID routing, ownership and asset support are unverified.":
-        "Stellar account found on Testnet. Ownership and asset support are unverified."):
+       (parsedRecipient.kind==="muxed-contract"||parsedRecipient.kind==="contract"?"Smart account found on Testnet. We can't confirm who owns it or which assets it accepts.":
+        "Stellar account found on Testnet. We can't confirm who owns it or which assets it accepts."):
        "Account not found or the check has expired. Check again before review."}</p>:null}
       {parsedRecipient&&recipientError?<p role="alert" className="sb-alert" data-tone="danger" style={{margin:0}}>{recipientError}</p>:null}
       {parsedRecipient?<div className="sb-confirm">
@@ -410,33 +388,11 @@ export function CustomerPaymentWorkspace({flow,identityAddress}:{flow:Flow;ident
        <div className="sb-review-head"><CheckCircle2 size={18} aria-hidden/><strong>Reviewed · payment not submitted</strong></div>
        <p>{amount} {corridor!.asset_code} · {labelForCorridor(corridor!)}. Route and Testnet network were rechecked just now.</p>
        <p className="sb-subtle">Transfer execution is not yet available. Liquidity, recipient asset support, privacy, exchange rates and fees remain unverified. Nothing has been signed, charged or stored.</p>
-       {privateReceipt?<div className="sb-fingerprint">
-        <strong>Private local review fingerprint</strong>
-        <p className="sb-subtle">A randomized SHA-256 fingerprint of this exact draft. Only the fingerprint is safe to share. Not encryption, a ZK proof or a receipt.</p>
-        <code className="sb-mono sb-break payment-fingerprint-value">{privateReceipt.commitment}</code>
-        <span className="sb-inline-actions">
-         <button type="button" className="sb-btn sb-btn-secondary sb-btn-sm" onClick={async()=>{
-          try{await navigator.clipboard.writeText(privateReceipt.commitment);setReceiptMessage("Fingerprint copied without payment details.");}
-          catch{setReceiptMessage("Copy unavailable. Select the fingerprint above to copy it manually.");}
-         }}>Copy fingerprint</button>
-         <button type="button" className="sb-btn sb-btn-secondary sb-btn-sm" onClick={async()=>{
-          const valid=await verifyPrivateReviewReceipt({corridorId:corridor!.id,
-           originCountry:corridor!.origin_country,destinationCountry:corridor!.destination_country,
-           assetCode:corridor!.asset_code,assetIssuer:corridor!.asset_issuer,privacyRail:corridor!.privacy_rail,
-           sender:connected!,recipient:recipientAddress,amount,reference:business?reference.trim():""},privateReceipt);
-          setReceiptMessage(valid?"Local draft integrity verified. No payment authorization was performed.":"Review integrity failed. Recheck the draft.");
-         }}>Verify locally</button>
-        </span>
-        {receiptMessage?<p role="status" className="sb-subtle">{receiptMessage}</p>:null}
-       </div>:null}
       </div>:null}
      </div>
     </section>
     {identityAddress?<PaymentInstructions key={identityAddress} address={identityAddress} draft={reviewed&&canReview?persistableDraft:null} route={corridor}/>:null}
     {identityAddress?<CustomerDraftVault address={identityAddress} draft={persistableDraft} onRestore={restoreDraft}/>:null}
-    {identityAddress?<details className="sb-card sb-diagnostics sb-legacy"><summary>Testnet settlement diagnostics</summary>
-     <SettlementLifecyclePanel key={"sl-"+identityAddress} address={identityAddress} route={corridor} recipientAddress={parsedRecipient?.address??""} amount={amount}/>
-    </details>:null}
    </div>
 
    <aside className="sb-pay-side" aria-label="Payment account and summary">
@@ -447,7 +403,6 @@ export function CustomerPaymentWorkspace({flow,identityAddress}:{flow:Flow;ident
       <dt>Send amount</dt><dd>{amountValid(amount)&&corridor?amount+" "+corridor.asset_code:"—"}</dd>
       <dt>Recipient</dt><dd>{parsedRecipient?recipientName.trim()||parsedRecipient.address.slice(0,8)+"…"+parsedRecipient.address.slice(-6):"Not entered"}</dd>
       <dt>Recipient check</dt><dd>{recipientPresent?"Found on Testnet":"Not confirmed"}</dd>
-      <dt>Privacy option</dt><dd>{disclosure?disclosure.title:"Not selected"}</dd>
       <dt>On-chain visibility</dt><dd>{corridor?"Public on Stellar":"—"}</dd>
       <dt>FX rate</dt><dd>Unavailable</dd>
       <dt>Fees</dt><dd>Not quoted</dd>

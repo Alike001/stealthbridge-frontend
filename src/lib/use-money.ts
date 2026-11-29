@@ -89,9 +89,12 @@ export function totalOf(balances: AccountBalances[] | null, asset: string): bigi
 
 export function statusMeta(status: PaymentRecord["status"]): { tone: string; label: string } {
   switch (status) {
-    case "confirmed": return { tone: "success", label: "Completed" };
-    case "submitted": case "submitting": return { tone: "warning", label: "Processing" };
-    case "prepared": return { tone: "neutral", label: "Awaiting approval" };
+    // A direct Stellar payment is final once the backend observes it on-chain.
+    // "Completed" is reserved for flows with a recipient payout step.
+    case "confirmed": return { tone: "success", label: "Confirmed" };
+    case "submitted": return { tone: "warning", label: "Submitted" };
+    case "submitting": return { tone: "warning", label: "Processing" };
+    case "prepared": return { tone: "neutral", label: "Awaiting authorisation" };
     case "expired": return { tone: "neutral", label: "Expired" };
     case "failed": return { tone: "danger", label: "Failed" };
   }

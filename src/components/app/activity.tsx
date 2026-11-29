@@ -32,9 +32,9 @@ function Timeline({ p }: { p: PaymentRecord }) {
   const done = p.status === "confirmed";
   const failed = p.status === "failed" || p.status === "expired";
   const steps = [
-    { label: "Approved with your passkey", state: approved ? "done" : failed ? "unavailable" : "todo" },
+    { label: "Authorised with your passkey", state: approved ? "done" : failed ? "unavailable" : "todo" },
     { label: "Submitted to Stellar", state: sent ? "done" : failed ? "unavailable" : "todo" },
-    { label: done ? `Confirmed in ledger ${p.ledger?.toLocaleString()}` : failed ? "Not completed" : "Waiting for confirmation", state: done ? "done" : failed ? "unavailable" : "todo" },
+    { label: done ? "Confirmed on Stellar" : failed ? "Not completed" : "Waiting for confirmation", state: done ? "done" : failed ? "unavailable" : "todo" },
   ];
   return (
     <ul className="sb-checklist" aria-label="Payment progress">
@@ -73,18 +73,24 @@ function Receipt_({ p, onClose }: { p: PaymentRecord; onClose: () => void }) {
           {p.error_code && ERRORS[p.error_code] ? <div className="sb-alert" data-tone="danger" role="status">{ERRORS[p.error_code]}</div> : null}
           <Timeline p={p} />
           <dl className="sb-details">
-            <dt>From</dt><dd className="sb-mono">{p.contract_address}</dd>
-            <dt>To</dt><dd className="sb-mono">{p.destination}</dd>
-            <dt>Asset</dt><dd>{assetLabel(p.asset)}{p.asset !== "XLM" ? <span className="sb-subtle"> · issued by {short(p.asset.split(":")[1] ?? "", 4)}</span> : null}</dd>
-            <dt>Network</dt><dd>Stellar Testnet</dd>
-            <dt>Network fee</dt><dd>Paid by StealthBridge (estimated {formatStroops(p.fee_estimate_stroops)} XLM)</dd>
-            <dt>Created</dt><dd>{when(p.created_at_unix)}</dd>
-            {p.tx_hash ? (<><dt>Transaction</dt><dd><a className="sb-link" href={`${EXPLORER}/tx/${p.tx_hash}`} target="_blank" rel="noreferrer">{short(p.tx_hash, 8)} <ExternalLink size={12} aria-hidden /></a></dd></>) : null}
+            <dt>Reference</dt><dd className="sb-mono">{p.id.slice(0, 8).toUpperCase()}</dd>
+            <dt>Recipient</dt><dd className="sb-mono sb-break">{p.destination}</dd>
+            <dt>Amount</dt><dd>{formatStroops(p.amount_stroops)} {assetLabel(p.asset)}</dd>
+            <dt>Fee</dt><dd>None charged to you. StealthBridge paid the network fee.</dd>
+            <dt>Date</dt><dd>{when(p.created_at_unix)}</dd>
+            <dt>Delivery</dt><dd>{p.status === "confirmed" ? "Delivered to the recipient's Stellar account" : p.status === "failed" || p.status === "expired" ? "Not delivered" : "On its way"}</dd>
           </dl>
-          <div className="sb-privacy-facts">
-            <div className="sb-privacy-fact" data-level="public"><h4>Public on Stellar</h4><p>Sender, recipient, asset, amount and time are visible to anyone. This payment was not confidential.</p></div>
-            <div className="sb-privacy-fact" data-level="protected"><h4>Verified by StealthBridge</h4><p>{p.status === "confirmed" ? "We checked the ledger's transfer record against exactly what you approved." : "We'll mark it completed only after the ledger proves it."}</p></div>
-          </div>
+          <p className="sb-subtle" style={{ margin: 0, fontSize: 13 }}>Payments on Stellar are public: anyone can see the sender, recipient, amount and time.</p>
+          {p.tx_hash ? (
+            <details className="sb-inline-details">
+              <summary>Advanced details</summary>
+              <dl className="sb-details" style={{ marginTop: 8 }}>
+                <dt>From account</dt><dd className="sb-mono sb-break">{p.contract_address}</dd>
+                <dt>Network</dt><dd>Stellar Testnet</dd>
+                <dt>Transaction</dt><dd><a className="sb-link" href={`${EXPLORER}/tx/${p.tx_hash}`} target="_blank" rel="noreferrer">{short(p.tx_hash, 8)} <ExternalLink size={12} aria-hidden /></a></dd>
+              </dl>
+            </details>
+          ) : null}
         </div>
       </aside>
     </>,
@@ -109,7 +115,7 @@ export function Activity({ address }: { address: string }) {
         <div>
           <span className="sb-eyebrow">Money</span>
           <h1>Activity</h1>
-          <p>Every payment you&apos;ve approved, with its status straight from the Stellar ledger.</p>
+          <p>Every payment you&apos;ve authorised, with its current status.</p>
         </div>
         <button type="button" className="sb-btn sb-btn-secondary sb-btn-sm" onClick={() => void money.refresh()}><RefreshCw size={14} aria-hidden /> Refresh</button>
       </header>

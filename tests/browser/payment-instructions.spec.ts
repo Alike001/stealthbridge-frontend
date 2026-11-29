@@ -37,7 +37,7 @@ test("authenticated customer creates ciphertext, unlocks it after navigation and
  await page.getByRole("button",{name:"Check recipient account"}).click();
  await page.getByRole("checkbox",{name:/I have checked this full address/}).check();
  await page.getByRole("button",{name:"Review payment details"}).click();
- await expect(page.getByText("Private local review fingerprint")).toBeVisible();
+ await expect(page.getByText("Reviewed · payment not submitted")).toBeVisible();
  await page.getByLabel("Instruction passphrase").fill(password);await page.getByRole("button",{name:"Save payment instruction",exact:true}).click();
  await expect(page.getByText(/Encrypted instruction saved to your account/)).toBeVisible();
  await expect(page.getByRole("button",{name:"Confirm and send"})).toBeDisabled();
