@@ -1,10 +1,7 @@
 "use client";
 
 import {useCallback,useEffect,useRef,useState} from "react";
-import Link from "next/link";
-import {ArrowLeft,ArrowRight,ArrowUpRight,Building2,CheckCircle2,Clock3,Globe2,LockKeyhole,RefreshCw,ShieldCheck,Wallet2} from "lucide-react";
-import {Brand} from "@/components/brand";
-import {Button} from "@/components/ui/button";
+import {ArrowRight,CheckCircle2,Clock3,Globe2,LockKeyhole,RefreshCw,ShieldCheck} from "lucide-react";
 import {WalletConnect} from "@/components/wallet-connect";
 import {PaymentInstructions} from "@/components/payment-instructions";
 import {SettlementLifecyclePanel} from "@/components/settlement-lifecycle-panel";
@@ -44,9 +41,8 @@ async function inspectRecipient(address:string):Promise<RecipientPresence|Classi
  if(!validClassicRecipientPresence(result,parsed.address))throw new Error("The recipient record could not be verified.");
  return result;
 }
-export function CustomerPaymentWorkspace({flow,identityAddress,embedded=false}:{flow:Flow;identityAddress?:string;embedded?:boolean}){
+export function CustomerPaymentWorkspace({flow,identityAddress}:{flow:Flow;identityAddress?:string}){
  const business=flow==="business";
- const Title=embedded?"h2":"h1";
  const [network,setNetwork]=useState<PublicWalletStatus|null>(null);
  const [networkState,setNetworkState]=useState<FetchState>("loading");
  const [networkRevision,setNetworkRevision]=useState(0);
@@ -268,90 +264,60 @@ export function CustomerPaymentWorkspace({flow,identityAddress,embedded=false}:{
   // are not carried into a new payment intent.
   recipientRequest.current++;setRecipientEvidence(null);setRecipientPending(false);setRecipientError(null);
  };
- const Content=identityAddress?"div":"main";
- return <div className={identityAddress?"payment-product account-payment-view":"workspace-page payment-product"}>
-  {!identityAddress?<header className="workspace-header payment-topbar">
-   <Brand/>
-   <div className="payment-top-actions">
-    <span className="network-chip"><i aria-hidden/> Testnet</span>
-    <Link href="/" className="back-link"><ArrowLeft size={16} aria-hidden/> Home</Link>
-   </div>
-  </header>:null}
-  <Content className="payment-main" id={identityAddress?undefined:"main-content"}>
-   <nav className="payment-nav" aria-label="Product sections">
-    <Link href={identityAddress?"/app/send":"/send"} aria-current={!business?"page":undefined}>Personal transfers</Link>
-    <Link href={identityAddress?"/app/business":"/business"} aria-current={business?"page":undefined}>Business payments</Link>
-    <Link href={identityAddress?(business?"/app/business":"/app"):"/platform"}>{identityAddress?(business?"Business workspace":"Overview"):"Privacy & trust"} <ArrowUpRight size={14} aria-hidden/></Link>
-   </nav>
-   <div className="payment-intro">
-    <div>
-     <span className="section-index">StealthBridge / {business?"Business":"Send"}</span>
-     <Title>{business?"Your business, across borders.":"Plan a cross-border transfer"}</Title>
-     <p>{business?
-      "Manage cross-border payment preparation from one workspace, with clear corridor availability, asset details and wallet access.":
-      "Choose where you're sending, add a recipient, and see what is available for your transfer."}</p>
-    </div>
-    <div className="payment-live">
-     <span className="payment-live-dot"><Globe2 size={16} aria-hidden/></span>
-     <div>
-      <strong>{networkFresh?"Network check completed":networkState==="loading"?"Checking availability":"Network check unavailable"}</strong>
-      <small>Transfers are not enabled</small>
+ const disclosure=corridor?describePrivacyRailForCustomer(corridor.privacy_rail):null;
+ const Wrapper=identityAddress?"div":"main";
+ return <Wrapper className="sb-pay" id={identityAddress?undefined:"main-content"}>
+  <div className="sb-pay-grid">
+   <div className="sb-pay-main">
+    <section className="sb-card" aria-labelledby="new-payment-heading">
+     <div className="sb-card-intro">
+      <h2 id="new-payment-heading">{business?"New business payment":"New transfer"}</h2>
+      <p>Plan and review. Nothing is sent, charged or signed.</p>
      </div>
-     <button type="button" onClick={()=>{invalidateReview();setNetworkRevision(n=>n+1);}} aria-label="Refresh network status"><RefreshCw size={16} aria-hidden/></button>
-    </div>
-   </div>
-   <div className="payment-layout">
-    <div className="payment-stack">
-     <section className="payment-card" aria-labelledby="new-payment-heading">
-      <div className="payment-card-heading">
-       <div><span className="payment-eyebrow">{business?"Business settlement":"International transfer"}</span>
-        <h2 id="new-payment-heading">{business?"New business payment":"New transfer"}</h2></div>
-       {business?<Building2 size={24} aria-hidden/>:<ArrowUpRight size={24} aria-hidden/>}
-      </div>
-      <div className="payment-step"><span>01</span><strong>Where is the money going?</strong></div>
-      <label className="payment-label" htmlFor="payment-corridor">Payment route</label>
-      <select className="payment-input" id="payment-corridor" value={corridorId}
-       onChange={event=>changeCorridor(event.target.value)} disabled={corridorState!=="ready"||corridors.length===0}>
-       <option value="">{corridorState==="loading"?"Loading available routes…":
-        corridorState==="error"?"Routes currently unavailable":
-        "Choose an available route"}</option>
-       {corridors.map(item=><option key={item.id} value={item.id}>{labelForCorridor(item)}</option>)}
-      </select>
-      {corridorState==="ready"&&corridors.length===0?<div className="payment-empty" role="status">
-       <Clock3 size={18} aria-hidden/><div><strong>No payment corridors are available yet.</strong>
-        <p>We don't have a configured route available for preparation here yet. No funding or transfer can take place.</p></div>
+
+     <div className="sb-step"><span>1</span><strong>Where is the money going?</strong></div>
+     <div className="sb-form-stack">
+      <label className="sb-field" htmlFor="payment-corridor"><span>Payment route</span>
+       <select className="sb-input" id="payment-corridor" value={corridorId}
+        onChange={event=>changeCorridor(event.target.value)} disabled={corridorState!=="ready"||corridors.length===0}>
+        <option value="">{corridorState==="loading"?"Loading available routes…":corridorState==="error"?"Routes currently unavailable":"Choose an available route"}</option>
+        {corridors.map(item=><option key={item.id} value={item.id}>{labelForCorridor(item)}</option>)}
+       </select>
+      </label>
+      {corridorState==="ready"&&corridors.length===0?<div className="sb-alert" role="status"><Clock3 size={16} aria-hidden/>
+       <span><strong>No payment corridors are available yet.</strong> No funding or transfer can take place.</span></div>:null}
+      {corridorState==="error"?<div className="sb-alert" data-tone="danger" role="alert">
+       <span><strong>We couldn&apos;t load payment routes.</strong> No destinations or prices have been guessed.</span>
+       <button type="button" className="sb-link" onClick={()=>setCorridorRevision(n=>n+1)}>Retry</button></div>:null}
+      {corridorCursor?<div className="sb-inline-actions" style={{marginTop:0}}>
+       <button type="button" className="sb-btn sb-btn-secondary sb-btn-sm" disabled={moreLoading} onClick={()=>void loadMoreRoutes()}>{moreLoading?"Loading routes…":"Load more routes"}</button>
+       {moreError?<span role="alert" className="sb-field-error">More routes could not be loaded. Retry to continue.</span>:null}
       </div>:null}
-      {corridorState==="error"?<div className="payment-empty" role="alert"><Clock3 size={18} aria-hidden/>
-       <div><strong>We couldn't load payment routes.</strong><p>Please retry. No destinations or prices have been guessed.</p>
-       <Button size="sm" variant="outline" onClick={()=>setCorridorRevision(n=>n+1)}>Retry</Button></div>
-      </div>:null}
-      {corridorCursor?<div className="payment-load-more">
-       <Button type="button" variant="outline" size="sm" disabled={moreLoading}
-        onClick={()=>void loadMoreRoutes()}>{moreLoading?"Loading routes…":"Load more routes"}</Button>
-       {moreError?<span role="alert">More routes could not be loaded. Retry to continue.</span>:null}
-      </div>:null}
-      {corridor?<div className="payment-route-summary" role="status">
-       <div><span>From</span><strong>{country(corridor.origin_country)}</strong></div>
-       <ArrowRight size={17} aria-hidden/>
-       <div><span>To</span><strong>{country(corridor.destination_country)}</strong></div>
-       <div><span>Planning asset</span><strong>{corridor.asset_code}</strong></div>
-      </div>:null}
-      {corridor?(()=>{const disclosure=describePrivacyRailForCustomer(corridor.privacy_rail);return <div className="payment-privacy-info"><ShieldCheck size={18} aria-hidden/>
-       <div><strong>{disclosure.title}</strong>
-        <p>{disclosure.whatRemainsPublic}</p>
-        <p className="payment-hint">Intended scope: {disclosure.targetUseCase}. Zero-knowledge proof verifiers and asset issuers remain unverified; transfers are not active.</p>
+      {corridor&&disclosure?<div className="sb-route" role="status">
+       <div className="sb-route-line">
+        <span><small>From</small><strong>{country(corridor.origin_country)}</strong></span>
+        <ArrowRight size={16} aria-hidden/>
+        <span><small>To</small><strong>{country(corridor.destination_country)}</strong></span>
+        <span><small>Asset</small><strong>{corridor.asset_code}</strong></span>
        </div>
-      </div>;})():null}
-      <div className="payment-step"><span>02</span><strong>{business?"Who are you paying?":"Who will receive it?"}</strong></div>
-      {identityAddress&&beneficiaryState==="ready"&&savedBeneficiaries.length>0?<div className="beneficiary-bar" aria-label={business?"Saved business beneficiaries":"Saved account recipients"}>
-       <span className="payment-hint">Saved in your account ({business?"beneficiaries":"recipients"} — unverified until independently checked):</span>
-       <div className="beneficiary-list">
-        {savedBeneficiaries.map(entry=><div key={entry.id} className="beneficiary-chip">
+       <div className="sb-route-privacy">
+        <ShieldCheck size={15} aria-hidden/>
+        <span><strong>{disclosure.title}</strong> <span className="sb-badge" data-tone="warning">Research only · not available</span>
+         <span className="sb-subtle" style={{display:"block",marginTop:4}}>{disclosure.whatRemainsPublic}</span></span>
+       </div>
+      </div>:null}
+     </div>
+
+     <div className="sb-step"><span>2</span><strong>{business?"Who are you paying?":"Who will receive it?"}</strong></div>
+     <div className="sb-form-stack">
+      {identityAddress&&beneficiaryState==="ready"&&savedBeneficiaries.length>0?<div aria-label={business?"Saved business beneficiaries":"Saved account recipients"}>
+       <span className="sb-field-hint">Saved {business?"beneficiaries":"recipients"} (unverified)</span>
+       <div className="sb-chips">
+        {savedBeneficiaries.map(entry=><span key={entry.id} className="sb-chip">
          <button type="button" onClick={()=>{clearRecipient(entry.recipient_address);setRecipientName(entry.label);}}>
-          <strong>{entry.label}</strong>
-          <small>{entry.recipient_address.slice(0,6)}…{entry.recipient_address.slice(-4)}</small>
+          <strong>{entry.label}</strong> <small className="sb-mono">{entry.recipient_address.slice(0,4)}…{entry.recipient_address.slice(-4)}</small>
          </button>
-         <button type="button" className="beneficiary-chip-remove" disabled={beneficiaryBusy} aria-label={`Remove saved recipient ${entry.label}`}
+         <button type="button" className="sb-chip-x" disabled={beneficiaryBusy} aria-label={`Remove saved recipient ${entry.label}`}
           onClick={async()=>{
            if(beneficiaryBusy)return;
            setBeneficiaryBusy(true);setBeneficiaryNotice("");
@@ -361,31 +327,32 @@ export function CustomerPaymentWorkspace({flow,identityAddress,embedded=false}:{
            }catch(e){setBeneficiaryNotice(e instanceof Error?e.message:"Could not remove recipient.");}
            finally{setBeneficiaryBusy(false);}
           }}>×</button>
-        </div>)}
+        </span>)}
        </div>
       </div>:null}
-      {identityAddress&&beneficiaryState==="ready"&&savedBeneficiaries.length===0?<p className="payment-hint">No saved {business?"beneficiaries":"recipients"} in your account yet. Enter an address and label below to save one.</p>:null}
-      {beneficiaryNotice?<p role="alert" className="payment-field-error">{beneficiaryNotice}</p>:null}
-      <label className="payment-label" htmlFor="payment-recipient">Recipient Stellar wallet address</label>
-      <input className="payment-input" id="payment-recipient" value={recipient} autoComplete="off" spellCheck={false}
-       placeholder="G…, M…, C… or W… address" maxLength={69} onChange={event=>clearRecipient(event.target.value)}/>
-      {recipient&&recipientKind==="unknown"?<p className="payment-field-error" role="status">Enter a valid Stellar G-, M-, C- or W-address.</p>:null}
-      {parsedRecipient?<p className="payment-hint" role="status">{
-       parsedRecipient.kind==="classic"?"Classic Stellar account (G…)":
-       parsedRecipient.kind==="muxed-classic"?`Muxed classic account (M…) · underlying G-account ${parsedRecipient.baseAddress.slice(0,8)}… (mux ID #${parsedRecipient.muxedId} routing is unverified)`:
-       parsedRecipient.kind==="muxed-contract"?`CAP-84 muxed contract (W…) · underlying contract ${parsedRecipient.baseAddress.slice(0,8)}… (mux ID #${parsedRecipient.muxedId} routing and contract permissions are unverified)`:
-       "Soroban contract account (C…) · public instance check only"
-      }</p>:null}
-      <label className="payment-label" htmlFor="payment-recipient-name">Recipient nickname (optional)</label>
-      <input className="payment-input" id="payment-recipient-name" value={recipientName}
-       placeholder={business?"e.g. Your supplier":"e.g. Family member"} autoComplete="off" maxLength={48}
-       onChange={e=>{setRecipientName(e.target.value);setRecipientConfirmed(false);invalidateReview();}}/>
-      <p className="payment-hint">Your label is known only to you. It is not verified or saved to an account.</p>
-      {parsedRecipient?<div className="payment-contract-check">
-       <Button type="button" size="sm" variant="outline" disabled={recipientPending} onClick={()=>void checkRecipient()}>
+      {beneficiaryNotice?<p role="alert" className="sb-field-error" style={{margin:0}}>{beneficiaryNotice}</p>:null}
+      <label className="sb-field" htmlFor="payment-recipient"><span>Recipient Stellar wallet address</span>
+       <input className="sb-input sb-mono" id="payment-recipient" value={recipient} autoComplete="off" spellCheck={false}
+        placeholder="G…, M…, C… or W… address" maxLength={69} onChange={event=>clearRecipient(event.target.value)}/>
+       {recipient&&recipientKind==="unknown"?<span className="sb-field-error" role="status">Enter a valid Stellar G-, M-, C- or W-address.</span>:null}
+       {parsedRecipient?<span className="sb-field-hint" role="status">{
+        parsedRecipient.kind==="classic"?"Classic Stellar account (G…)":
+        parsedRecipient.kind==="muxed-classic"?`Muxed classic account (M…) · underlying G-account ${parsedRecipient.baseAddress.slice(0,8)}… (mux ID #${parsedRecipient.muxedId} routing is unverified)`:
+        parsedRecipient.kind==="muxed-contract"?`CAP-84 muxed contract (W…) · underlying contract ${parsedRecipient.baseAddress.slice(0,8)}… (mux ID #${parsedRecipient.muxedId} routing and contract permissions are unverified)`:
+        "Soroban contract account (C…) · public instance check only"
+       }</span>:null}
+      </label>
+      <label className="sb-field" htmlFor="payment-recipient-name"><span>Recipient nickname (optional)</span>
+       <input className="sb-input" id="payment-recipient-name" value={recipientName}
+        placeholder={business?"e.g. Your supplier":"e.g. Family member"} autoComplete="off" maxLength={48}
+        onChange={e=>{setRecipientName(e.target.value);setRecipientConfirmed(false);invalidateReview();}}/>
+       <span className="sb-field-hint">Only you see this label.</span>
+      </label>
+      {parsedRecipient?<div className="sb-inline-actions" style={{marginTop:0}}>
+       <button type="button" className="sb-btn sb-btn-secondary sb-btn-sm" disabled={recipientPending} onClick={()=>void checkRecipient()}>
         {recipientPending?"Checking recipient…":"Check recipient account"}
-       </Button>
-       {identityAddress&&beneficiaryState==="ready"?<Button type="button" size="sm" variant="outline"
+       </button>
+       {identityAddress&&beneficiaryState==="ready"?<button type="button" className="sb-btn sb-btn-ghost sb-btn-sm"
         disabled={beneficiaryBusy||!validBeneficiaryLabel(recipientName.trim())}
         onClick={async()=>{
          const clean=recipientName.trim();
@@ -400,137 +367,111 @@ export function CustomerPaymentWorkspace({flow,identityAddress,embedded=false}:{
           setBeneficiaryNotice("Recipient saved to your account.");
          }catch(e){setBeneficiaryNotice(e instanceof Error?e.message:"Could not save recipient.");}
          finally{setBeneficiaryBusy(false);}
-        }}>{beneficiaryBusy?"Saving…":"Save to account"}</Button>:null}
-       {recipientEvidence?<span role="status">{recipientPresent?
-        (parsedRecipient.kind==="muxed-contract"?"Underlying contract address found on Testnet. Mux ID routing, ownership and asset support are unverified.":
-         parsedRecipient.kind==="contract"?"Contract address found on Testnet. Ownership and asset support are unverified.":
-         parsedRecipient.kind==="muxed-classic"?"Underlying classic Stellar account found on Testnet. Mux ID routing, ownership and asset support are unverified.":
-         "Stellar account found on Testnet. Ownership and asset support are unverified."):
-        "Account not found or the check has expired. Check again before review."}</span>:null}
-       {recipientError?<span role="alert">{recipientError}</span>:null}
+        }}>{beneficiaryBusy?"Saving…":"Save to account"}</button>:null}
       </div>:null}
-      {parsedRecipient?<div className="payment-recipient-confirm">
-       <details><summary>Review complete recipient address</summary><code>{parsedRecipient.address}</code></details>
-       <label><input type="checkbox" checked={recipientConfirmed}
+      {parsedRecipient&&recipientEvidence?<p role="status" className="sb-alert" data-tone={recipientPresent?"success":"warning"} style={{margin:0}}>{recipientPresent?
+       (parsedRecipient.kind==="muxed-contract"?"Underlying contract address found on Testnet. Mux ID routing, ownership and asset support are unverified.":
+        parsedRecipient.kind==="contract"?"Contract address found on Testnet. Ownership and asset support are unverified.":
+        parsedRecipient.kind==="muxed-classic"?"Underlying classic Stellar account found on Testnet. Mux ID routing, ownership and asset support are unverified.":
+        "Stellar account found on Testnet. Ownership and asset support are unverified."):
+       "Account not found or the check has expired. Check again before review."}</p>:null}
+      {parsedRecipient&&recipientError?<p role="alert" className="sb-alert" data-tone="danger" style={{margin:0}}>{recipientError}</p>:null}
+      {parsedRecipient?<div className="sb-confirm">
+       <details className="sb-inline-details"><summary>Review complete recipient address</summary><code className="sb-mono sb-break">{parsedRecipient.address}</code></details>
+       <label className="sb-check"><input type="checkbox" checked={recipientConfirmed}
         onChange={event=>{setRecipientConfirmed(event.target.checked);invalidateReview();}}/>
         <span>I have checked this full address with my recipient. A public account check does not verify their identity.</span></label>
-       <p>Checking an address contacts StealthBridge and the Stellar network. Your nickname, amount and reference stay in this browser tab.</p>
       </div>:null}
-      <div className="payment-step"><span>03</span><strong>{business?"Payment details":"Amount to send"}</strong></div>
-      <div className="payment-input-grid">
-       <div><label className="payment-label" htmlFor="payment-amount">Amount</label>
-        <input className="payment-input" id="payment-amount" inputMode="decimal" value={amount}
-         placeholder="0.00" maxLength={24} onChange={event=>{setAmount(event.target.value);invalidateReview();}}/>
-       </div>
-       <div><label className="payment-label" htmlFor="payment-asset">Asset</label>
-        <input className="payment-input" id="payment-asset" readOnly value={corridor?.asset_code??"Not selected"}
-         aria-describedby="asset-detail"/>
-       </div>
+     </div>
+
+     <div className="sb-step"><span>3</span><strong>{business?"Payment details":"Amount to send"}</strong></div>
+     <div className="sb-form-stack">
+      <div className="sb-amount-row">
+       <label className="sb-field" htmlFor="payment-amount"><span>Amount</span>
+        <input className="sb-input sb-num" id="payment-amount" inputMode="decimal" value={amount}
+         placeholder="0.00" maxLength={24} onChange={event=>{setAmount(event.target.value);invalidateReview();}}/></label>
+       <label className="sb-field" htmlFor="payment-asset"><span>Asset</span>
+        <input className="sb-input" id="payment-asset" readOnly value={corridor?.asset_code??"Not selected"} aria-describedby="asset-detail"/></label>
       </div>
-      <p id="asset-detail" className="payment-hint">Assets come from live corridor configuration, not a simulated quote. Exchange rates and provider fees are not available.</p>
-      {business?<><label className="payment-label" htmlFor="payment-reference">Internal payment reference</label>
-       <input className="payment-input" id="payment-reference" autoComplete="off" maxLength={64}
-        value={reference} onChange={event=>{setReference(event.target.value);invalidateReview();}}
-        placeholder="Invoice_2026_001"/>
-       <p className="payment-hint">3–64 letters, numbers, underscores or hyphens. Kept in this tab only.</p>
-       <p className="payment-hint">Reference is kept in this browser tab; no invoice or approval request is submitted.</p>
-      </>:null}
-      <div className="payment-action-row">
-       <Button type="button" variant="primary" disabled={!canReview||reviewPending}
-        onClick={()=>void review()}>
-        {reviewPending?"Rechecking route and network…":"Review payment details"} <ArrowRight size={16} aria-hidden/>
-       </Button>
-       <span><LockKeyhole size={14} aria-hidden/> No funds will move</span>
+      <span id="asset-detail" className="sb-field-hint">From the route configuration. No exchange rate or fee is quoted.</span>
+      {business?<label className="sb-field" htmlFor="payment-reference"><span>Internal payment reference</span>
+       <input className="sb-input" id="payment-reference" autoComplete="off" maxLength={64}
+        value={reference} onChange={event=>{setReference(event.target.value);invalidateReview();}} placeholder="Invoice_2026_001"/>
+       <span className="sb-field-hint">3–64 letters, numbers, underscores or hyphens. Kept in this tab only.</span>
+      </label>:null}
+      <div className="sb-form-actions">
+       <button type="button" className="sb-btn sb-btn-primary" disabled={!canReview||reviewPending} onClick={()=>void review()}>
+        {reviewPending?"Rechecking route and network…":"Review payment details"} <ArrowRight size={15} aria-hidden/>
+       </button>
+       <span className="sb-subtle sb-iconline"><LockKeyhole size={13} aria-hidden/> No funds will move</span>
       </div>
-      {reviewError?<p role="alert" className="payment-field-error">{reviewError}</p>:null}
-      {reviewed&&canReview&&!reviewPending?<div className="payment-review" role="status">
-       <CheckCircle2 size={20} aria-hidden/><div><strong>Current route and Testnet observation rechecked · payment not submitted</strong>
-        <p>{amount} {corridor!.asset_code} · {labelForCorridor(corridor!)}. {business?"Your reference is included in this browser-only review. ":""}
-         This corridor record does not confirm liquidity, issuer support, fees, privacy proofs or payout readiness.</p>
-        <p>This is a planning review, not a payment offer. Funding, charges and delivery are not yet available.</p>
-        <p>Route and network checks were refreshed. Liquidity, recipient asset support, privacy verification, exchange rates and fees remain unverified.</p>
-        <p>Transfer execution is not yet available. Nothing has been signed, charged or stored.</p>
-        {privateReceipt?<div className="payment-review-fingerprint">
-         <strong>Private local review fingerprint</strong>
-         <p>Randomized SHA-256 integrity evidence for this exact draft. Only the fingerprint is safe to share; the nonce and payment details remain in this tab. This is not encryption, a ZK proof, or a payment receipt.</p>
-         <code className="payment-fingerprint-value">{privateReceipt.commitment}</code>
-         <div className="payment-action-row">
-          <Button type="button" size="sm" variant="outline" onClick={async()=>{
-           try{await navigator.clipboard.writeText(privateReceipt.commitment);setReceiptMessage("Fingerprint copied without payment details.");}
-           catch{setReceiptMessage("Copy unavailable. Select the fingerprint above to copy it manually.");}
-          }}>Copy fingerprint</Button>
-          <Button type="button" size="sm" variant="outline" onClick={async()=>{
-           const valid=await verifyPrivateReviewReceipt({corridorId:corridor!.id,
-            originCountry:corridor!.origin_country,destinationCountry:corridor!.destination_country,
-            assetCode:corridor!.asset_code,assetIssuer:corridor!.asset_issuer,privacyRail:corridor!.privacy_rail,
-            sender:connected!,recipient:recipientAddress,amount,reference:business?reference.trim():""},privateReceipt);
-           setReceiptMessage(valid?"Local draft integrity verified. No payment authorization was performed.":"Review integrity failed. Recheck the draft.");
-          }}>Verify locally</Button>
-         </div>
-         {receiptMessage?<p role="status">{receiptMessage}</p>:null}
-        </div>:null}
-       </div>
+      {reviewError?<p role="alert" className="sb-alert" data-tone="danger" style={{margin:0}}>{reviewError}</p>:null}
+      {reviewed&&canReview&&!reviewPending?<div className="sb-review" role="status">
+       <div className="sb-review-head"><CheckCircle2 size={18} aria-hidden/><strong>Reviewed · payment not submitted</strong></div>
+       <p>{amount} {corridor!.asset_code} · {labelForCorridor(corridor!)}. Route and Testnet network were rechecked just now.</p>
+       <p className="sb-subtle">Transfer execution is not yet available. Liquidity, recipient asset support, privacy, exchange rates and fees remain unverified. Nothing has been signed, charged or stored.</p>
+       {privateReceipt?<div className="sb-fingerprint">
+        <strong>Private local review fingerprint</strong>
+        <p className="sb-subtle">A randomized SHA-256 fingerprint of this exact draft. Only the fingerprint is safe to share. Not encryption, a ZK proof or a receipt.</p>
+        <code className="sb-mono sb-break payment-fingerprint-value">{privateReceipt.commitment}</code>
+        <span className="sb-inline-actions">
+         <button type="button" className="sb-btn sb-btn-secondary sb-btn-sm" onClick={async()=>{
+          try{await navigator.clipboard.writeText(privateReceipt.commitment);setReceiptMessage("Fingerprint copied without payment details.");}
+          catch{setReceiptMessage("Copy unavailable. Select the fingerprint above to copy it manually.");}
+         }}>Copy fingerprint</button>
+         <button type="button" className="sb-btn sb-btn-secondary sb-btn-sm" onClick={async()=>{
+          const valid=await verifyPrivateReviewReceipt({corridorId:corridor!.id,
+           originCountry:corridor!.origin_country,destinationCountry:corridor!.destination_country,
+           assetCode:corridor!.asset_code,assetIssuer:corridor!.asset_issuer,privacyRail:corridor!.privacy_rail,
+           sender:connected!,recipient:recipientAddress,amount,reference:business?reference.trim():""},privateReceipt);
+          setReceiptMessage(valid?"Local draft integrity verified. No payment authorization was performed.":"Review integrity failed. Recheck the draft.");
+         }}>Verify locally</button>
+        </span>
+        {receiptMessage?<p role="status" className="sb-subtle">{receiptMessage}</p>:null}
+       </div>:null}
       </div>:null}
-     </section>
-     {business?<section className="payment-card payment-business-info">
-      <div className="payment-card-heading"><div><span className="payment-eyebrow">Operations</span>
-       <h2>Business payment controls</h2></div><ShieldCheck size={22} aria-hidden/></div>
-      <div className="payment-feature-list">
-       <div><strong>Team approvals</strong><span>Requires verified organization sessions and signer policies before use</span></div>
-       <div><strong>Settlement tracking</strong><span>Awaiting independently reconciled payment and payout records</span></div>
-       <div><strong>Confidential amounts</strong><span>Requires verified token issuers and zero-knowledge proof integration</span></div>
-      </div>
-      <Link href="/platform" className="payment-inline-link">Learn about privacy & trust <ArrowUpRight size={15} aria-hidden/></Link>
-     </section>:null}
+     </div>
+    </section>
     {identityAddress?<PaymentInstructions key={identityAddress} address={identityAddress} draft={reviewed&&canReview?persistableDraft:null} route={corridor}/>:null}
-    {identityAddress?<details className="sb-card sb-diagnostics"><summary>Testnet settlement diagnostics</summary>
+    {identityAddress?<CustomerDraftVault address={identityAddress} draft={persistableDraft} onRestore={restoreDraft}/>:null}
+    {identityAddress?<details className="sb-card sb-diagnostics sb-legacy"><summary>Testnet settlement diagnostics</summary>
      <SettlementLifecyclePanel key={"sl-"+identityAddress} address={identityAddress} route={corridor} recipientAddress={parsedRecipient?.address??""} amount={amount}/>
     </details>:null}
-    {identityAddress?<CustomerDraftVault address={identityAddress} draft={persistableDraft} onRestore={restoreDraft}/>:null}
-    </div>
-    <aside className="payment-stack" aria-label="Payment account and summary">
-     <section className="payment-card payment-account-card">
-      <div className="payment-card-heading"><div><span className="payment-eyebrow">Account</span>
-       <h2>Your wallet</h2></div><Wallet2 size={23} aria-hidden/></div>
-      {identityAddress?<div className="account-payment-identity">
-       <div><CheckCircle2 size={19} aria-hidden/><strong>Signed in securely</strong></div>
-       <p>Your Stellar account identity was verified using a signed challenge.</p>
-       <details className="account-identity-detail">
-        <summary>View my public wallet address</summary>
-        <code>{identityAddress}</code>
-       </details>
-       <p className="payment-hint">Your wallet signature gives account access only. This session cannot authorize a transfer or business approval.</p>
-       <Link href="/app" className="payment-inline-link">Account overview <ArrowUpRight size={14} aria-hidden/></Link>
-      </div>:<WalletConnect compact expectedNetworkPassphrase={network?.passphrase}
-       backendNetworkVerified={networkFresh} onWalletChange={onWalletChange}/>}
-     </section>
-     <section className="payment-card payment-summary-card">
-      <div className="payment-card-heading"><div><span className="payment-eyebrow">Overview</span>
-       <h2>{business?"Settlement summary":"Transfer summary"}</h2></div><ShieldCheck size={22} aria-hidden/></div>
-      <dl>
-       <div><dt>Destination</dt><dd>{corridor?country(corridor.destination_country):"Not selected"}</dd></div>
-       <div><dt>Send amount</dt><dd>{amountValid(amount)&&corridor?amount+" "+corridor.asset_code:"—"}</dd></div>
-       <div><dt>Recipient</dt><dd>{parsedRecipient?recipientName.trim()||parsedRecipient.address.slice(0,8)+"…"+parsedRecipient.address.slice(-6):"Not entered"}</dd></div>
-       <div><dt>Recipient check</dt><dd>{recipientPresent?"Found on Testnet":"Not confirmed"}</dd></div>
-       <div><dt>Privacy option</dt><dd>{corridor?describePrivacyRailForCustomer(corridor.privacy_rail).title:"Not selected"}</dd></div>
-       <div><dt>On-chain visibility</dt><dd>{corridor?describePrivacyRailForCustomer(corridor.privacy_rail).whatRemainsPublic:describePrivacyRailForCustomer("local-encrypted-draft").whatRemainsPublic}</dd></div>
-       <div><dt>FX rate</dt><dd>Unavailable</dd></div>
-       <div><dt>Platform & provider fees</dt><dd>Not quoted</dd></div>
-       <div><dt>Recipient receives</dt><dd>Not quoted</dd></div>
-      </dl>
-      <div className="payment-summary-status"><Clock3 size={16} aria-hidden/>
-       <span>Payment services not yet open on this route</span></div>
-      <button type="button" className="payment-disabled-action" disabled aria-disabled="true">
-       {business?"Submit settlement":"Confirm and send"} <LockKeyhole size={16} aria-hidden/>
-      </button>
-      <p className="payment-hint">StealthBridge does not request a signature or debit a wallet until the transfer rail, fees, and required approvals are independently verified.</p>
-     </section>
-    </aside>
    </div>
-   <footer className="payment-footer">
-    <span>Secure planning · No funding or transfer available yet</span>
-    <Link href={identityAddress?"/app":"/login"}>{identityAddress?"Account overview":"Sign in"} <ArrowUpRight size={14} aria-hidden/></Link>
-   </footer>
-  </Content>
- </div>;
+
+   <aside className="sb-pay-side" aria-label="Payment account and summary">
+    <section className="sb-card" aria-labelledby="payment-summary-heading">
+     <div className="sb-card-intro"><h2 id="payment-summary-heading">{business?"Settlement summary":"Transfer summary"}</h2></div>
+     <dl className="sb-summary">
+      <dt>Destination</dt><dd>{corridor?country(corridor.destination_country):"Not selected"}</dd>
+      <dt>Send amount</dt><dd>{amountValid(amount)&&corridor?amount+" "+corridor.asset_code:"—"}</dd>
+      <dt>Recipient</dt><dd>{parsedRecipient?recipientName.trim()||parsedRecipient.address.slice(0,8)+"…"+parsedRecipient.address.slice(-6):"Not entered"}</dd>
+      <dt>Recipient check</dt><dd>{recipientPresent?"Found on Testnet":"Not confirmed"}</dd>
+      <dt>Privacy option</dt><dd>{disclosure?disclosure.title:"Not selected"}</dd>
+      <dt>On-chain visibility</dt><dd>{corridor?"Public on Stellar":"—"}</dd>
+      <dt>FX rate</dt><dd>Unavailable</dd>
+      <dt>Fees</dt><dd>Not quoted</dd>
+      <dt>Recipient receives</dt><dd>Not quoted</dd>
+     </dl>
+     <button type="button" className="sb-btn sb-btn-primary sb-btn-block" disabled aria-disabled="true" style={{marginTop:16}}>
+      {business?"Submit settlement":"Confirm and send"} <LockKeyhole size={15} aria-hidden/>
+     </button>
+     <p className="sb-subtle" style={{margin:"10px 0 0",fontSize:12.5}}>Payment services are not open on this route yet.</p>
+    </section>
+    <section className="sb-card sb-card-compact" aria-label="Account and network">
+     {identityAddress?<div className="sb-iconline"><CheckCircle2 size={15} aria-hidden style={{color:"var(--sb-success)"}}/>
+      <span><strong>Signed in securely</strong><span className="sb-subtle" style={{display:"block"}}>Your session can&apos;t authorize a transfer.</span>
+       <details className="sb-inline-details"><summary>View my public wallet address</summary><code className="sb-mono sb-break">{identityAddress}</code></details></span>
+     </div>:<WalletConnect compact expectedNetworkPassphrase={network?.passphrase}
+      backendNetworkVerified={networkFresh} onWalletChange={onWalletChange}/>}
+     <div className="sb-iconline sb-network-line">
+      <Globe2 size={15} aria-hidden/>
+      <span>{networkFresh?"Network check completed":networkState==="loading"?"Checking availability":"Network check unavailable"}
+       <span className="sb-subtle" style={{display:"block"}}>Transfers are not enabled</span></span>
+      <button type="button" className="sb-icon-btn" onClick={()=>{invalidateReview();setNetworkRevision(n=>n+1);}} aria-label="Refresh network status"><RefreshCw size={14} aria-hidden/></button>
+     </div>
+    </section>
+   </aside>
+  </div>
+ </Wrapper>;
 }

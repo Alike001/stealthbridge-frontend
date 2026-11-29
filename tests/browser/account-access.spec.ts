@@ -186,7 +186,7 @@ test("SEP-53 signed challenge creates real short-lived session; invalid proof an
   }:catalog});
  });
  await page.goto("/app/business/batch");
- await expect(page.getByRole("heading",{name:"One workspace. Many payments to plan."})).toBeVisible();
+ await expect(page.getByRole("heading",{name:"Batch planning"})).toBeVisible();
  await page.getByLabel(/CSV instructions/).fill(
   "corridor_id,recipient,amount,reference\n"+batchId+","+batchRecipient+",25.75,BATCH-REFERENCE"
  );
@@ -198,8 +198,8 @@ test("SEP-53 signed challenge creates real short-lived session; invalid proof an
  expect(calls[0]).not.toContain(batchRecipient);
  expect(calls[0]).not.toContain("25.75");
  await expect(page.getByText("Independent live infrastructure checks")).toBeVisible();
- await expect(page.getByText("Incomplete or unavailable")).toBeVisible();
- await expect(page.getByText("Financial execution unavailable")).toBeVisible();
+ await expect(page.getByText("Incomplete",{exact:true})).toBeVisible();
+ await expect(page.getByText("Payments are off.")).toBeVisible();
  // Import a real in-memory CSV attachment, without sending its bytes to APIs.
  await page.locator('input[type="file"]').setInputFiles({
   name:"batch.csv",mimeType:"text/csv",
@@ -225,7 +225,7 @@ test("SEP-53 signed challenge creates real short-lived session; invalid proof an
   }});
  });
  await page.goto("/app/settings");
- await expect(page.getByRole("heading",{name:"Account settings."})).toBeVisible();
+ await expect(page.getByRole("heading",{level:1,name:"Settings"})).toBeVisible();
  await page.getByLabel("Display name").fill("Customer Test Profile");
  await page.getByLabel("What brings you to StealthBridge?").selectOption("both");
  await page.getByLabel("Country of residence (optional)").selectOption("NG");
@@ -294,7 +294,7 @@ test("SEP-53 signed challenge creates real short-lived session; invalid proof an
   payment_execution_enabled:false,organization_payment_authorized:false
  }}));
  await page.getByRole("link",{name:"Review application and team"}).click();
- await expect(page.getByRole("heading",{name:"Your organization and team."})).toBeVisible();
+ await expect(page.getByRole("heading",{name:"Team and access"})).toBeVisible();
  await expect(page.getByRole("heading",{name:"Browser Corrected Ltd"})).toBeVisible();
  await expect(page.getByText("Application pending")).toBeVisible();
  await expect(page.getByText("Team invitations",{exact:true})).toBeVisible();
@@ -371,7 +371,7 @@ test("active owner can invite and revoke a viewer, without finance permissions",
   }});
  });
  await page.goto("/app/business/"+org);
- await expect(page.getByRole("heading",{name:"Your organization and team."})).toBeVisible();
+ await expect(page.getByRole("heading",{name:"Team and access"})).toBeVisible();
  await expect(page.getByRole("heading",{name:"Invite a viewer"})).toBeVisible();
  await expect(page.getByText(/Viewer invitations are enabled for your current role/)).toBeVisible();
  await expect(page.getByText(/Not yet enabled/)).toHaveCount(0);
@@ -389,7 +389,7 @@ test("active owner can invite and revoke a viewer, without finance permissions",
  await page.getByRole("button",{name:"Invite viewer"}).click();
  await expect(page.getByRole("button",{name:"Revoke invitation"})).toBeVisible();
  await page.getByRole("button",{name:"Revoke invitation"}).click();
- await expect(page.getByText(/Viewer · revoked/)).toBeVisible();
+ await expect(page.getByRole("region",{name:"Viewer invitations for your organization"}).getByText("revoked",{exact:true})).toBeVisible();
  expect(actions).toEqual([
   {action:"create",organization_id:org,invited_account:invited,role:"viewer"},
   {action:"revoke",invitation_id:invite}

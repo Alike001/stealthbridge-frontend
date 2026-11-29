@@ -20,7 +20,7 @@ const BUSINESS: Item = { href: "/app/business", label: "Business", Icon: Buildin
 function secondary(profilesEnabled: boolean): Item[] {
   return [
     { href: "/app/routes", label: "Cross-border routes", Icon: Globe2 },
-    { href: "/app/instructions", label: "Saved drafts", Icon: FileLock2 },
+    { href: "/app/instructions", label: "Saved instructions", Icon: FileLock2 },
     { href: "/app/privacy", label: "Privacy", Icon: EyeOff },
     ...(profilesEnabled ? [{ href: "/app/settings", label: "Settings", Icon: Settings2 }] : []),
   ];
@@ -37,7 +37,7 @@ const TITLES: [RegExp, string][] = [
   [/^\/app\/activity/, "Activity"],
   [/^\/app\/accounts/, "Accounts"],
   [/^\/app\/routes/, "Cross-border routes"],
-  [/^\/app\/instructions/, "Saved drafts"],
+  [/^\/app\/instructions/, "Saved instructions"],
   [/^\/app\/business/, "Business"],
   [/^\/app\/settings/, "Settings"],
   [/^\/app\/privacy/, "Privacy"],

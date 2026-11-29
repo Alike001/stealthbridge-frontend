@@ -112,24 +112,18 @@ export function SettlementLifecyclePanel({
 
   return (
     <section
-      className="payment-card instruction-workspace"
+      className="sb-lifecycle"
       aria-label="Controlled Testnet settlement lifecycle"
     >
-      <div className="payment-card-heading">
-        <div>
-          <span className="payment-eyebrow">End-to-end Testnet workflow</span>
-          <h2>Settlement lifecycle & reconciliation</h2>
-        </div>
-        <ShieldCheck size={22} aria-hidden />
-      </div>
-      <p className="payment-hint">
+      <h3 className="sb-subhead" style={{ marginTop: 0 }}>Settlement lifecycle &amp; reconciliation</h3>
+      <p className="sb-subtle">
         Tracks instruction verification, explicit FX quote status (halts at{" "}
         <code>quote_unavailable</code> when no provider is configured),
         policy/customer authorization, independent Testnet ledger finality, and
         separate fiat payout status. On-chain Testnet finality never equals
         fiat payout completion.
       </p>
-      <div className="payment-action-row">
+      <div className="sb-inline-actions">
         <Button
           type="button"
           size="sm"
@@ -185,37 +179,37 @@ export function SettlementLifecyclePanel({
         </Button>
       </div>
       {error ? (
-        <p role="alert" className="state-error">
+        <p role="alert" className="sb-alert" data-tone="danger">
           {error}
         </p>
       ) : null}
       {status === "unavailable" ? (
-        <p className="payment-hint">
+        <p className="sb-subtle">
           Controlled Testnet settlement lifecycle backend is disabled or not
           configured in this preview environment.
         </p>
       ) : null}
       {status === "ready" && rows.length === 0 ? (
-        <p className="payment-hint">
+        <p className="sb-subtle">
           No controlled Testnet lifecycle records yet. Prepare and review details
           above, then start a Testnet lifecycle to track explicit FX, policy,
           authorization, and Testnet observation stages.
         </p>
       ) : null}
       {rows.length > 0 ? (
-        <ul className="instruction-list">
+        <ul className="sb-lifecycle-list">
           {rows.map((row) => {
             const stages = stageProgressForLifecycle(row.state);
             const railSummary = describePrivacyRailForCustomer(row.privacy_rail);
             return (
               <li key={row.id}>
-                <div className="instruction-row-heading">
+                <div className="sb-instruction-head">
                   <strong>
                     {row.asset_code} · {(row.amount_minor_units / 10_000_000).toFixed(7)}
                   </strong>
-                  <span className="instruction-state">{row.state}</span>
+                  <span className="sb-badge" data-tone="neutral">{row.state}</span>
                 </div>
-                <p className="payment-hint">{plainLanguageLifecycleSummary(row)}</p>
+                <p className="sb-subtle">{plainLanguageLifecycleSummary(row)}</p>
                 <ol className="lifecycle-steps" aria-label="Settlement stage progression">
                   {stages.map((step) => (
                     <li
@@ -258,7 +252,7 @@ export function SettlementLifecyclePanel({
                     <dd>{row.reconciliation_status}</dd>
                   </div>
                 </dl>
-                <details className="lifecycle-details">
+                <details className="sb-inline-details lifecycle-details">
                   <summary>Details & Testnet audit journal ({row.events.length} events)</summary>
                   <dl>
                     <div>
@@ -301,7 +295,7 @@ export function SettlementLifecyclePanel({
                     </ul>
                   ) : null}
                 </details>
-                <div className="customer-vault-actions">
+                <div className="sb-inline-actions">
                 {row.state === "quote_unavailable" || row.state === "quoted" ? (
                   <Button
                     type="button"
@@ -357,9 +351,9 @@ export function SettlementLifecyclePanel({
                   </Button>
                 ) : null}
                 {row.state === "privacy_proof_verified" ? (
-                  <div className="payment-action-row">
+                  <div className="sb-inline-actions">
                     <input
-                      className="payment-input"
+                      className="sb-input"
                       placeholder="64-hex Testnet tx hash"
                       value={txInput[row.id] ?? ""}
                       onChange={(e) =>

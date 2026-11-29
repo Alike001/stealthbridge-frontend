@@ -55,7 +55,7 @@ export function BusinessWorkspace({ address, invitationsEnabled }: { address: st
     />
   );
 
-  const invites = invitationsEnabled ? <div className="sb-legacy"><TeamInvitations address={address} /></div> : null;
+  const invites = invitationsEnabled ? <TeamInvitations address={address} /> : null;
   if (state.status === "loading") {
     return (
       <div className="sb-page">

@@ -43,22 +43,17 @@ Type is Geist everywhere. Money uses tabular figures in the sans face; Geist Mon
 
 - **Primary navigation (sidebar and mobile tab bar):** Home, Send, Activity, Accounts.
 - **Business:** a separate sidebar entry (the "More" sheet on mobile). Business tools are tabs inside it: Overview, Payments, Batch. They do not appear in the customer list.
-- **Secondary (sidebar footer and the "More" sheet):** Cross-border routes, Saved drafts, Privacy, Settings.
+- **Secondary (sidebar footer and the "More" sheet):** Cross-border routes, Saved instructions, Privacy, Settings.
 
 ## Primitives
 
-`sb-page`, `sb-page-header` (eyebrow optional), `sb-card` / `sb-card-head` / `sb-card-flush`, `sb-balance`, `sb-list` / `sb-row`, `sb-badge[data-tone]`, `sb-alert[data-tone]`, `sb-btn` (`-primary`, `-secondary`, `-mint`, `-on-navy`, `-sm`), `sb-field` / `sb-input`, `sb-tabs`, `sb-empty`, `sb-skeleton`, `sb-org*` (business workspace), `sb-diagnostics`.
+`sb-page`, `sb-page-header` (eyebrow optional), `sb-card` / `sb-card-head` / `sb-card-flush`, `sb-balance`, `sb-list` / `sb-row`, `sb-badge[data-tone]`, `sb-alert[data-tone]`, `sb-btn` (`-primary`, `-secondary`, `-mint`, `-on-navy`, `-sm`), `sb-field` / `sb-input`, `sb-tabs`, `sb-empty`, `sb-skeleton`, `sb-org*` (business workspace), `sb-diagnostics`, `sb-card-intro`, `sb-setting-rows`, `sb-status-list`, `sb-form-stack`, `sb-step`, `sb-route`, `sb-summary`, `sb-chips`, `sb-member`, `sb-table`, `sb-counts`.
 
 ## Legacy bridge
 
-Components not yet rebuilt on the primitives render inside `.sb-legacy`. That block in `design-system.css` puts them on the canonical type scale; the generator handles their colours.
+All customer-facing screens are built on the primitives (2026-11-29). `.sb-legacy` remains only on the collapsed "Testnet settlement diagnostics" disclosure, where the operator-facing `SettlementLifecyclePanel` still uses the shared `Button` component.
 
-Still on the bridge:
-- `CustomerPaymentWorkspace` (routes and business payments), `PaymentInstructions`, `CustomerDraftVault`, `SettlementLifecyclePanel`;
-- `CustomerProfileSettings`, `AccountAccessSecurity`;
-- `TeamInvitations`, `OrganizationTeamWorkspace`, `BusinessBatchPlanner`.
-
-Rebuilding one means moving it to the primitives and removing its `sb-legacy` wrapper.
+Unused legacy component CSS was removed from `globals.css`: 669 rules targeting 249 classes that nothing references. As a result `globals.css` went from 149 KB to 91 KB and the generated `app-light.css` from 90 KB to 53 KB. The pruner is at `.evidence-work/prune_css.py`. It splits selectors with parentheses in mind, and it keeps a selector if any class in it is still referenced by source or tests.
 
 ## Visual review
 

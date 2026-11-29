@@ -22,18 +22,11 @@
 .sb-app .routing-board,.sb-light .routing-board{background:linear-gradient(150deg,color-mix(in srgb, var(--sb-surface) 92.9%, transparent),color-mix(in srgb, var(--sb-surface) 93.3%, transparent));border:1px solid color-mix(in srgb, var(--sb-line-strong) 20.0%, transparent);box-shadow:0 40px 100px rgba(15,28,36,0.04), inset 0 1px rgba(15,28,36,0.04)}
 .sb-app .board-eyebrow,.sb-light .board-eyebrow{color:var(--sb-brand)}
 .sb-app .board-live,.sb-light .board-live{color:var(--sb-brand);background:color-mix(in srgb, var(--sb-surface-3) 23.1%, transparent);border:1px solid color-mix(in srgb, var(--sb-line-strong) 22.0%, transparent)}
-.sb-app .route-axis,.sb-light .route-axis{color:var(--sb-brand)}
-.sb-app .route-labels small,.sb-light .route-labels small{color:var(--sb-brand)}
-.sb-app .privacy-label,.sb-light .privacy-label{background:var(--sb-surface-3);border:1px solid var(--sb-line-strong);color:var(--sb-ink)}
 .sb-app .board-footer,.sb-light .board-footer{color:var(--sb-ink-2)}
-.sb-app .tiny-orb,.sb-light .tiny-orb{border:1px solid var(--sb-line-strong)}
 .sb-app .floating-receipt,.sb-light .floating-receipt{border:1px solid color-mix(in srgb, var(--sb-line-strong) 26.7%, transparent);background:var(--sb-surface-3);box-shadow:0 18px 55px rgba(15,28,36,0.04)}
 .sb-app .floating-icon,.sb-light .floating-icon{background:color-mix(in srgb, var(--sb-ink) 13.3%, transparent);color:var(--sb-brand)}
 .sb-app .floating-receipt span,.sb-light .floating-receipt span{color:var(--sb-ink-2)}
 .sb-app .receipt-tag,.sb-light .receipt-tag{border:1px solid color-mix(in srgb, var(--sb-line-strong) 33.3%, transparent);color:var(--sb-brand)!important}
-.sb-app .trust-strip,.sb-light .trust-strip{background:var(--sb-surface-2)}
-.sb-app .trust-inner span,.sb-light .trust-inner span{color:var(--sb-ink-2)}
-.sb-app .trust-inner strong,.sb-light .trust-inner strong{color:var(--sb-ink-2)}
 .sb-app .section-heading>p,.sb-light .section-heading>p{color:var(--sb-ink-2)}
 .sb-app .product-switch,.sb-light .product-switch{background:var(--sb-surface-2)}
 .sb-app .product-switch button,.sb-light .product-switch button{color:var(--sb-ink-2)}
@@ -68,12 +61,7 @@
 .sb-app .panel-heading svg,.sb-light .panel-heading svg{color:var(--sb-brand)}
 .sb-app .field,.sb-light .field{color:var(--sb-ink)}
 .sb-app .field input,.sb-light .field input,.sb-app .field select,.sb-light .field select{background:var(--sb-surface-3);border:1px solid color-mix(in srgb, var(--sb-line-strong) 26.7%, transparent);color:var(--sb-ink)}
-.sb-app .amount-input,.sb-light .amount-input{background:var(--sb-surface-3);border:1px solid color-mix(in srgb, var(--sb-line-strong) 26.7%, transparent)}
-.sb-app .amount-input span,.sb-light .amount-input span{color:var(--sb-brand)}
 .sb-app .field small,.sb-light .field small{color:var(--sb-ink-2)}
-.sb-app .privacy-choice,.sb-light .privacy-choice{background:var(--sb-surface-3);border:1px solid color-mix(in srgb, var(--sb-line-strong) 26.7%, transparent)}
-.sb-app .privacy-choice svg,.sb-light .privacy-choice svg{color:var(--sb-brand)}
-.sb-app .privacy-choice p,.sb-light .privacy-choice p{color:var(--sb-brand)}
 .sb-app .summary span,.sb-light .summary span{color:var(--sb-ink-2)}
 .sb-app .demo-disclaimer,.sb-light .demo-disclaimer{color:var(--sb-ink-2)}
 .sb-app .insight-panel,.sb-light .insight-panel{background:var(--sb-surface-2)}
@@ -87,7 +75,6 @@
 .sb-app .nav-links,.sb-light .nav-links{background:var(--sb-surface-2)}
 }
 .sb-app .skip-link,.sb-light .skip-link{background:var(--sb-brand);color:var(--sb-surface)}
-.sb-app .validation-error,.sb-light .validation-error{color:var(--sb-danger)}
 .sb-app .live-label,.sb-light .live-label{color:var(--sb-brand)}
 .sb-app .live-ledger span,.sb-light .live-ledger span{color:var(--sb-ink-2)}
 .sb-app .live-ledger a,.sb-light .live-ledger a{color:var(--sb-brand)}
@@ -121,7 +108,6 @@
 .sb-app .hero-buttons a:first-child:after,.sb-light .hero-buttons a:first-child:after,.sb-app .story-primary:after,.sb-light .story-primary:after{background:linear-gradient(100deg,transparent 40%,color-mix(in srgb, var(--sb-ink) 38.0%, transparent) 50%,transparent 60%)}
 .sb-app .feature-visual:after,.sb-light .feature-visual:after{background:linear-gradient(110deg,transparent 33%,color-mix(in srgb, var(--sb-ink) 10.0%, transparent) 50%,transparent 68%)}
 .sb-app .feature-visual .path-node.shielded,.sb-light .feature-visual .path-node.shielded{box-shadow:0 0 60px rgba(15,28,36,0.04)}
-.sb-app .trust-inner strong:hover,.sb-light .trust-inner strong:hover{color:var(--sb-ink)}
 .sb-app .principle-grid article:hover,.sb-light .principle-grid article:hover{box-shadow:0 26px 42px rgba(15,28,36,0.04)}
 .sb-app .footer-links a,.sb-light .footer-links a{color:var(--sb-ink-2)}
 .sb-app .footer-links a:hover,.sb-light .footer-links a:hover{color:var(--sb-ink)}
@@ -328,166 +314,9 @@
 .sb-app .wallet-review svg,.sb-light .wallet-review svg{color:var(--sb-warning)}
 .sb-app .wallet-review p,.sb-light .wallet-review p{color:var(--sb-brand)}
 .sb-app .wallet-passkey-check p,.sb-light .wallet-passkey-check p{color:var(--sb-brand)}
-.sb-app .payment-product,.sb-light .payment-product{background:radial-gradient(ellipse 62% 34% at 95% 0%,color-mix(in srgb, var(--sb-surface) 20.0%, transparent),transparent 85%),
- var(--sb-surface);color:var(--sb-ink)}
-.sb-app .payment-topbar,.sb-light .payment-topbar{background:color-mix(in srgb, var(--sb-surface-2) 80.0%, transparent)}
-.sb-app .payment-nav,.sb-light .payment-nav{background:var(--sb-surface-3);border:1px solid var(--sb-line-strong)}
-.sb-app .payment-nav a,.sb-light .payment-nav a{color:var(--sb-brand)}
-.sb-app .payment-nav a:hover,.sb-light .payment-nav a:hover,.sb-app .payment-nav a:focus-visible,.sb-light .payment-nav a:focus-visible{color:var(--sb-ink);background:var(--sb-surface-3)}
-.sb-app .payment-nav a[aria-current="page"],.sb-light .payment-nav a[aria-current="page"]{color:var(--sb-surface);background:var(--sb-brand)}
-.sb-app .payment-intro p,.sb-light .payment-intro p{color:var(--sb-brand)}
-.sb-app .payment-live,.sb-light .payment-live{border:1px solid var(--sb-line-strong);background:var(--sb-surface-3)}
-.sb-app .payment-live-dot,.sb-light .payment-live-dot{background:var(--sb-surface-3);color:var(--sb-brand)}
-.sb-app .payment-live strong,.sb-light .payment-live strong{color:var(--sb-ink)}
-.sb-app .payment-live small,.sb-light .payment-live small{color:var(--sb-ink-2)}
-.sb-app .payment-live button,.sb-light .payment-live button{color:var(--sb-brand)}
-.sb-app .payment-live button:hover,.sb-light .payment-live button:hover{background:var(--sb-brand-soft)}
-.sb-app .payment-card,.sb-light .payment-card{border:1px solid var(--sb-line-strong);background:linear-gradient(145deg,color-mix(in srgb, var(--sb-surface) 99.0%, transparent),color-mix(in srgb, var(--sb-surface) 99.0%, transparent));box-shadow:0 18px 55px rgba(15,28,36,0.04)}
-.sb-app .payment-card-heading,.sb-light .payment-card-heading{border-bottom:1px solid var(--sb-line-strong)}
-.sb-app .payment-card-heading>svg,.sb-light .payment-card-heading>svg{color:var(--sb-brand)}
-.sb-app .payment-eyebrow,.sb-light .payment-eyebrow{color:var(--sb-brand)}
-.sb-app .payment-step span,.sb-light .payment-step span{background:var(--sb-surface-3);color:var(--sb-ink)}
-.sb-app .payment-step strong,.sb-light .payment-step strong{color:var(--sb-ink)}
-.sb-app .payment-label,.sb-light .payment-label{color:var(--sb-ink)}
-.sb-app .payment-input,.sb-light .payment-input{border:1px solid var(--sb-line-strong);background:var(--sb-surface-2);color:var(--sb-ink)}
-.sb-app .payment-input::placeholder,.sb-light .payment-input::placeholder{color:var(--sb-ink-2)}
-.sb-app .payment-input:focus-visible,.sb-light .payment-input:focus-visible{outline:2px solid var(--sb-line-strong)}
-.sb-app .payment-input[readonly],.sb-light .payment-input[readonly]{background:var(--sb-surface-3);color:var(--sb-ink)}
-.sb-app .payment-hint,.sb-light .payment-hint{color:var(--sb-brand)}
-.sb-app .payment-field-error,.sb-light .payment-field-error{color:var(--sb-danger)}
-.sb-app .payment-empty,.sb-light .payment-empty{background:var(--sb-surface-3);border:1px solid var(--sb-line-strong);color:var(--sb-ink)}
-.sb-app .payment-empty svg,.sb-light .payment-empty svg{color:var(--sb-warning)}
-.sb-app .payment-empty p,.sb-light .payment-empty p{color:var(--sb-ink)}
-.sb-app .payment-route-summary,.sb-light .payment-route-summary{background:var(--sb-surface-3);border:1px solid var(--sb-line-strong)}
-.sb-app .payment-route-summary>div:last-child,.sb-light .payment-route-summary>div:last-child{border-top:1px solid var(--sb-line-strong)}
-.sb-app .payment-route-summary span,.sb-light .payment-route-summary span{color:var(--sb-brand)}
-.sb-app .payment-route-summary svg,.sb-light .payment-route-summary svg{color:var(--sb-brand)}
-.sb-app .payment-contract-check span,.sb-light .payment-contract-check span{color:var(--sb-ink)}
-.sb-app .payment-action-row,.sb-light .payment-action-row{border-top:1px solid var(--sb-line-strong)}
-.sb-app .payment-action-row span,.sb-light .payment-action-row span{color:var(--sb-ink)}
-.sb-app .payment-review,.sb-light .payment-review{border:1px solid var(--sb-line-strong);background:var(--sb-surface-3)}
-.sb-app .payment-review svg,.sb-light .payment-review svg{color:var(--sb-ink)}
-.sb-app .payment-review p,.sb-light .payment-review p{color:var(--sb-ink)}
-.sb-app .payment-review-fingerprint,.sb-light .payment-review-fingerprint{border-top:1px solid var(--sb-line-strong)}
-.sb-app .payment-review-fingerprint strong,.sb-light .payment-review-fingerprint strong{color:var(--sb-ink)}
 .sb-app .payment-fingerprint-value,.sb-light .payment-fingerprint-value{color:var(--sb-ink);background:var(--sb-surface-2);border:1px solid var(--sb-line-strong)}
-.sb-app .payment-account-card .wallet-top p,.sb-light .payment-account-card .wallet-top p{color:var(--sb-brand)}
-.sb-app .payment-account-card .wallet-connected,.sb-light .payment-account-card .wallet-connected{background:var(--sb-surface-3);border:1px solid var(--sb-line-strong)}
-.sb-app .payment-account-card .wallet-watch,.sb-light .payment-account-card .wallet-watch{border-top:1px solid var(--sb-line-strong)}
-.sb-app .payment-account-card .wallet-watch p,.sb-light .payment-account-card .wallet-watch p{color:var(--sb-brand)}
-.sb-app .payment-summary-card dl>div,.sb-light .payment-summary-card dl>div{border-bottom:1px solid var(--sb-line-strong)}
-.sb-app .payment-summary-card dt,.sb-light .payment-summary-card dt{color:var(--sb-ink)}
-.sb-app .payment-summary-status,.sb-light .payment-summary-status{color:var(--sb-warning);background:color-mix(in srgb, var(--sb-warning-soft) 33.3%, transparent);border:1px solid color-mix(in srgb, var(--sb-warning) 30.2%, transparent)}
-.sb-app .payment-disabled-action,.sb-light .payment-disabled-action{border:1px solid var(--sb-line-strong);background:var(--sb-brand-soft);color:var(--sb-ink)}
-.sb-app .payment-feature-list>div,.sb-light .payment-feature-list>div{border-bottom:1px solid var(--sb-line-strong)}
-.sb-app .payment-feature-list span,.sb-light .payment-feature-list span{color:var(--sb-ink)}
-.sb-app .payment-inline-link,.sb-light .payment-inline-link,.sb-app .payment-footer a,.sb-light .payment-footer a{color:var(--sb-brand)}
-.sb-app .payment-footer,.sb-light .payment-footer{border-top:1px solid var(--sb-line-strong);color:var(--sb-brand)}
-.sb-app .payment-load-more span,.sb-light .payment-load-more span{color:var(--sb-danger)}
-.sb-app .payment-privacy-info,.sb-light .payment-privacy-info{border:1px solid var(--sb-line-strong);background:var(--sb-surface-3)}
-.sb-app .payment-privacy-info>svg,.sb-light .payment-privacy-info>svg{color:var(--sb-brand)}
-.sb-app .payment-privacy-info p,.sb-light .payment-privacy-info p{color:var(--sb-brand)}
-.sb-app .access-page,.sb-light .access-page{color:var(--sb-ink);background:radial-gradient(ellipse at 95% 10%,color-mix(in srgb, var(--sb-surface) 40.0%, transparent),transparent 45%),var(--sb-surface)}
-.sb-app .access-header,.sb-light .access-header{border-bottom:1px solid var(--sb-line-strong)}
-.sb-app .access-back,.sb-light .access-back{color:var(--sb-brand)}
-.sb-app .access-copy h1 em,.sb-light .access-copy h1 em{color:var(--sb-brand)}
-.sb-app .access-copy>p,.sb-light .access-copy>p{color:var(--sb-brand)}
-.sb-app .access-trust,.sb-light .access-trust{color:var(--sb-brand);border-top:1px solid var(--sb-line-strong)}
-.sb-app .access-method,.sb-light .access-method{border:1px solid var(--sb-line-strong);background:linear-gradient(150deg,var(--sb-surface),var(--sb-surface));box-shadow:0 24px 60px rgba(15,28,36,0.04)}
-.sb-app .access-method.featured,.sb-light .access-method.featured{border-color:var(--sb-line-strong);background:linear-gradient(150deg,var(--sb-surface),var(--sb-surface))}
-.sb-app .access-method-symbol,.sb-light .access-method-symbol{background:var(--sb-brand);color:var(--sb-surface)}
-.sb-app .access-method-symbol.muted,.sb-light .access-method-symbol.muted{background:var(--sb-surface-3);color:var(--sb-brand)}
-.sb-app .access-method-status,.sb-light .access-method-status,.sb-app .access-method-pending,.sb-light .access-method-pending{color:var(--sb-ink)}
-.sb-app .access-method-pending,.sb-light .access-method-pending{color:var(--sb-warning)}
-.sb-app .access-method>p,.sb-light .access-method>p{color:var(--sb-ink)}
-.sb-app .access-unavailable,.sb-light .access-unavailable{color:var(--sb-ink)}
-.sb-app .access-method .access-error,.sb-light .access-method .access-error{color:var(--sb-danger)}
-.sb-app .access-method .access-feedback,.sb-light .access-method .access-feedback{color:var(--sb-ink)}
-.sb-app .access-fineprint,.sb-light .access-fineprint{color:var(--sb-ink)}
-.sb-app .access-return,.sb-light .access-return{color:var(--sb-brand)}
-.sb-app .access-return a,.sb-light .access-return a{color:var(--sb-ink)}
-.sb-app .account-page,.sb-light .account-page{background:radial-gradient(ellipse at 85% 5%,color-mix(in srgb, var(--sb-surface) 34.9%, transparent),transparent 46%),var(--sb-surface);color:var(--sb-ink)}
-.sb-app .account-header,.sb-light .account-header{border-bottom:1px solid var(--sb-line-strong)}
-.sb-app .account-links a,.sb-light .account-links a{color:var(--sb-ink)}
-.sb-app .account-links a:hover,.sb-light .account-links a:hover,.sb-app .account-links a:focus-visible,.sb-light .account-links a:focus-visible{background:var(--sb-surface-3);color:var(--sb-ink)}
-.sb-app .account-identity>span,.sb-light .account-identity>span{color:var(--sb-brand)}
 .sb-app .account-signout>span,.sb-light .account-signout>span{color:var(--sb-danger)}
-.sb-app .account-heading p,.sb-light .account-heading p{color:var(--sb-brand)}
-.sb-app .account-feature-card,.sb-light .account-feature-card{border:1px solid var(--sb-line-strong);background:linear-gradient(150deg,var(--sb-surface),var(--sb-surface))}
-.sb-app .account-feature-card:hover,.sb-light .account-feature-card:hover{border-color:var(--sb-line-strong)}
-.sb-app .account-feature-icon,.sb-light .account-feature-icon{background:var(--sb-brand);color:var(--sb-ink-3)}
-.sb-app .account-feature-eyebrow,.sb-light .account-feature-eyebrow{color:var(--sb-brand)}
-.sb-app .account-feature-card p,.sb-light .account-feature-card p{color:var(--sb-brand)}
-.sb-app .account-feature-link,.sb-light .account-feature-link{color:var(--sb-brand)}
-.sb-app .account-status-section,.sb-light .account-status-section{border-top:1px solid var(--sb-line-strong)}
-.sb-app .account-status-list>div,.sb-light .account-status-list>div{border-bottom:1px solid var(--sb-line-strong)}
-.sb-app .account-status-list svg,.sb-light .account-status-list svg{color:var(--sb-brand)}
-.sb-app .account-status-list p,.sb-light .account-status-list p{color:var(--sb-brand)}
-.sb-app .account-status-list code,.sb-light .account-status-list code{color:var(--sb-ink)}
-.sb-app .account-footnote,.sb-light .account-footnote{color:var(--sb-ink)}
-.sb-app .account-footnote a,.sb-light .account-footnote a{color:var(--sb-brand)}
-.sb-app .account-footer,.sb-light .account-footer{border-top:1px solid var(--sb-line-strong);color:var(--sb-brand)}
-.sb-app .account-footer a,.sb-light .account-footer a{color:var(--sb-brand)}
-.sb-app .account-payment-identity>div,.sb-light .account-payment-identity>div{color:var(--sb-ink)}
-.sb-app .account-payment-identity p,.sb-light .account-payment-identity p{color:var(--sb-brand)}
-.sb-app .account-payment-identity code,.sb-light .account-payment-identity code{color:var(--sb-ink);background:var(--sb-surface-3)}
-.sb-app .account-organizations,.sb-light .account-organizations{border-top:1px solid var(--sb-line-strong)}
-.sb-app .account-org-heading p,.sb-light .account-org-heading p{color:var(--sb-brand)}
-.sb-app .account-org-card,.sb-light .account-org-card{border:1px solid var(--sb-line-strong);background:var(--sb-surface-3)}
-.sb-app .account-org-icon,.sb-light .account-org-icon{background:var(--sb-brand);color:var(--sb-ink-3)}
-.sb-app .account-org-verified,.sb-light .account-org-verified{color:var(--sb-ink)}
-.sb-app .account-org-card p,.sb-light .account-org-card p{color:var(--sb-brand)}
-.sb-app .account-org-card p strong,.sb-light .account-org-card p strong{color:var(--sb-ink)}
-.sb-app .account-org-warning,.sb-light .account-org-warning{color:var(--sb-warning);border-top:1px solid var(--sb-line-strong)}
-.sb-app .account-directory-empty,.sb-light .account-directory-empty,.sb-app .account-directory-notice,.sb-light .account-directory-notice{border:1px solid var(--sb-line-strong);background:var(--sb-surface-3);color:var(--sb-ink)}
-.sb-app .account-directory-empty>svg,.sb-light .account-directory-empty>svg{color:var(--sb-brand)}
-.sb-app .account-directory-empty strong,.sb-light .account-directory-empty strong{color:var(--sb-ink)}
-.sb-app .account-directory-empty p,.sb-light .account-directory-empty p,.sb-app .account-directory-notice p,.sb-light .account-directory-notice p{color:var(--sb-brand)}
-.sb-app .account-settings-cta,.sb-light .account-settings-cta{border:1px solid var(--sb-line-strong);background:var(--sb-surface-3)}
-.sb-app .account-settings-cta>svg,.sb-light .account-settings-cta>svg{color:var(--sb-brand)}
-.sb-app .account-settings-cta span,.sb-light .account-settings-cta span{color:var(--sb-ink)}
-.sb-app .account-settings-cta a,.sb-light .account-settings-cta a{color:var(--sb-ink)}
-.sb-app .customer-profile-panel,.sb-light .customer-profile-panel{background:var(--sb-surface-3);border:1px solid var(--sb-line-strong)}
-.sb-app .customer-profile-heading,.sb-light .customer-profile-heading{border-bottom:1px solid var(--sb-line-strong)}
-.sb-app .customer-profile-symbol,.sb-light .customer-profile-symbol{background:var(--sb-brand);color:var(--sb-ink-3)}
-.sb-app .customer-profile-heading p,.sb-light .customer-profile-heading p{color:var(--sb-ink)}
-.sb-app .customer-profile-field label,.sb-light .customer-profile-field label{color:var(--sb-ink)}
-.sb-app .customer-profile-field input,.sb-light .customer-profile-field input,.sb-app .customer-profile-field select,.sb-light .customer-profile-field select{border:1px solid var(--sb-line-strong);background:var(--sb-surface-2);color:var(--sb-ink)}
-.sb-app .customer-profile-field input:focus-visible,.sb-light .customer-profile-field input:focus-visible,.sb-app .customer-profile-field select:focus-visible,.sb-light .customer-profile-field select:focus-visible{outline:2px solid var(--sb-line-strong)}
-.sb-app .customer-profile-field p,.sb-light .customer-profile-field p{color:var(--sb-ink)}
-.sb-app .customer-profile-saved,.sb-light .customer-profile-saved{color:var(--sb-ink)}
-.sb-app .customer-profile-error,.sb-light .customer-profile-error{color:var(--sb-danger)}
-.sb-app .customer-profile-state,.sb-light .customer-profile-state{color:var(--sb-ink);background:var(--sb-surface-3);border:1px solid var(--sb-line-strong)}
-.sb-app .customer-profile-state p,.sb-light .customer-profile-state p{color:var(--sb-brand)}
-.sb-app .customer-profile-assurance,.sb-light .customer-profile-assurance{border-top:1px solid var(--sb-line-strong)}
-.sb-app .customer-profile-assurance svg,.sb-light .customer-profile-assurance svg{color:var(--sb-ink)}
-.sb-app .customer-profile-assurance p,.sb-light .customer-profile-assurance p{color:var(--sb-brand)}
 .sb-app .business-onboarding,.sb-light .business-onboarding{border:1px solid var(--sb-line-strong);background:linear-gradient(155deg,var(--sb-surface),var(--sb-surface));color:var(--sb-ink)}
-.sb-app .business-onboarding-head,.sb-light .business-onboarding-head{border-bottom:1px solid var(--sb-line-strong)}
-.sb-app .business-onboarding-head p,.sb-light .business-onboarding-head p{color:var(--sb-brand)}
-.sb-app .business-onboarding-symbol,.sb-light .business-onboarding-symbol{background:var(--sb-brand);color:var(--sb-ink-3)}
-.sb-app .business-onboarding-form-wrap,.sb-light .business-onboarding-form-wrap,.sb-app .business-onboarding-list,.sb-light .business-onboarding-list{background:var(--sb-surface-3);border:1px solid var(--sb-line-strong)}
-.sb-app .business-onboarding-step>span,.sb-light .business-onboarding-step>span{color:var(--sb-surface);background:var(--sb-brand)}
-.sb-app .business-onboarding-form-wrap>p,.sb-light .business-onboarding-form-wrap>p{color:var(--sb-brand)}
-.sb-app .business-onboarding-form input,.sb-light .business-onboarding-form input{border:1px solid var(--sb-line-strong);background:var(--sb-surface-2);color:var(--sb-ink)}
-.sb-app .business-onboarding-form input:focus-visible,.sb-light .business-onboarding-form input:focus-visible{outline:2px solid var(--sb-line-strong)}
-.sb-app .business-onboarding-form>p,.sb-light .business-onboarding-form>p{color:var(--sb-brand)}
-.sb-app .business-onboarding-notice,.sb-light .business-onboarding-notice{background:var(--sb-brand-soft);color:var(--sb-ink)}
-.sb-app .business-onboarding-empty,.sb-light .business-onboarding-empty{color:var(--sb-brand)}
-.sb-app .business-onboarding-empty svg,.sb-light .business-onboarding-empty svg{color:var(--sb-ink)}
-.sb-app .business-onboarding-card,.sb-light .business-onboarding-card{background:var(--sb-surface-3);border:1px solid var(--sb-line-strong)}
-.sb-app .business-onboarding-card p,.sb-light .business-onboarding-card p{color:var(--sb-ink)}
-.sb-app .business-onboarding-status,.sb-light .business-onboarding-status{color:var(--sb-warning)}
-.sb-app .business-onboarding-error,.sb-light .business-onboarding-error,.sb-app .business-onboarding-warning,.sb-light .business-onboarding-warning{color:var(--sb-danger)!important}
-.sb-app .business-onboarding-confirmation,.sb-light .business-onboarding-confirmation{color:var(--sb-ink)!important}
-.sb-app .business-onboarding-muted,.sb-light .business-onboarding-muted{color:var(--sb-ink)}
-.sb-app .business-onboarding-disclosure,.sb-light .business-onboarding-disclosure{border-top:1px solid var(--sb-line-strong)}
-.sb-app .business-onboarding-disclosure svg,.sb-light .business-onboarding-disclosure svg{color:var(--sb-ink)}
-.sb-app .business-onboarding-disclosure p,.sb-light .business-onboarding-disclosure p{color:var(--sb-brand)}
-.sb-app .business-technical-workspace,.sb-light .business-technical-workspace{border:1px solid var(--sb-line-strong)}
-.sb-app .business-technical-workspace>summary,.sb-light .business-technical-workspace>summary{color:var(--sb-ink)}
-.sb-app .business-technical-workspace>summary:focus-visible,.sb-light .business-technical-workspace>summary:focus-visible{outline:2px solid var(--sb-line-strong)}
-.sb-app .business-technical-workspace>div,.sb-light .business-technical-workspace>div{border-top:1px solid var(--sb-line-strong)}
 .sb-app .routes-page,.sb-light .routes-page{background:var(--sb-surface-2);color:var(--sb-ink)}
 .sb-app .routes-nav,.sb-light .routes-nav{border-bottom:1px solid var(--sb-line-strong)}
 .sb-app .routes-nav nav>a:not(.route-signin-link),.sb-light .routes-nav nav>a:not(.route-signin-link){color:var(--sb-ink)}
@@ -522,7 +351,6 @@
 .sb-app .route-card-detail,.sb-light .route-card-detail{color:var(--sb-ink)}
 .sb-app .route-card-detail strong,.sb-light .route-card-detail strong{color:var(--sb-ink)}
 .sb-app .route-card-availability,.sb-light .route-card-availability{border-top:1px solid var(--sb-line-strong);color:var(--sb-warning)}
-.sb-app .route-card-reference,.sb-light .route-card-reference{color:var(--sb-ink)}
 .sb-app .route-pagination,.sb-light .route-pagination{border-top:1px solid var(--sb-line-strong)}
 .sb-app .route-pagination p,.sb-light .route-pagination p,.sb-app .route-end-note,.sb-light .route-end-note{color:var(--sb-ink)}
 .sb-app .route-explorer-note,.sb-light .route-explorer-note{background:var(--sb-ink);color:var(--sb-ink-3)}
@@ -531,33 +359,7 @@
 .sb-app .routes-footer,.sb-light .routes-footer{border-top:1px solid var(--sb-line-strong);color:var(--sb-ink)}
 .sb-app .story-route-entry,.sb-light .story-route-entry{color:var(--sb-ink)}
 .sb-app .story-route-entry:hover,.sb-light .story-route-entry:hover{color:var(--sb-ink)}
-.sb-app .team-back,.sb-light .team-back{color:var(--sb-ink)}
-.sb-app .team-page-heading p,.sb-light .team-page-heading p{color:var(--sb-ink)}
-.sb-app .team-heading-symbol,.sb-light .team-heading-symbol{background:var(--sb-ink);color:var(--sb-ink-3)}
-.sb-app .team-feedback,.sb-light .team-feedback{border:1px solid var(--sb-line-strong);background:var(--sb-surface-3)}
-.sb-app .team-feedback p,.sb-light .team-feedback p{color:var(--sb-ink)}
-.sb-app .team-overview,.sb-light .team-overview{background:linear-gradient(135deg,var(--sb-surface),var(--sb-surface));border:1px solid var(--sb-line-strong)}
-.sb-app .team-overview p,.sb-light .team-overview p{color:var(--sb-ink)}
-.sb-app .team-pill,.sb-light .team-pill{color:var(--sb-ink);border:1px solid var(--sb-line-strong)}
-.sb-app .team-pill-pending,.sb-light .team-pill-pending{color:var(--sb-warning);border-color:var(--sb-warning)}
-.sb-app .team-roster,.sb-light .team-roster,.sb-app .team-readiness,.sb-light .team-readiness{background:var(--sb-surface-3);border:1px solid var(--sb-line-strong)}
-.sb-app .team-panel-heading p,.sb-light .team-panel-heading p{color:var(--sb-brand)}
-.sb-app .team-member,.sb-light .team-member{border-top:1px solid var(--sb-line-strong)}
-.sb-app .team-member-avatar,.sb-light .team-member-avatar{background:var(--sb-brand);color:var(--sb-ink-3)}
-.sb-app .team-member-main code,.sb-light .team-member-main code{color:var(--sb-brand)}
-.sb-app .team-member-main span,.sb-light .team-member-main span{color:var(--sb-ink)}
-.sb-app .team-member-role,.sb-light .team-member-role{border:1px solid var(--sb-line-strong);color:var(--sb-ink)}
-.sb-app .team-roster-end,.sb-light .team-roster-end,.sb-app .team-load p,.sb-light .team-load p,.sb-app .team-empty,.sb-light .team-empty{color:var(--sb-brand)}
-.sb-app .team-load,.sb-light .team-load{border-top:1px solid var(--sb-line-strong)}
 .sb-app .team-error,.sb-light .team-error{color:var(--sb-danger)}
-.sb-app .team-readiness-item,.sb-light .team-readiness-item{border-top:1px solid var(--sb-line-strong)}
-.sb-app .team-readiness-item svg,.sb-light .team-readiness-item svg{color:var(--sb-brand)}
-.sb-app .team-readiness-item p,.sb-light .team-readiness-item p{color:var(--sb-brand)}
-.sb-app .team-security-note,.sb-light .team-security-note{border:1px solid var(--sb-line-strong);background:var(--sb-surface-3)}
-.sb-app .team-security-note svg,.sb-light .team-security-note svg{color:var(--sb-ink)}
-.sb-app .team-security-note p,.sb-light .team-security-note p{color:var(--sb-ink)}
-.sb-app .team-open-link,.sb-light .team-open-link{color:var(--sb-ink)}
-.sb-app .team-workspace :is(button,.sb-light .team-workspace :is(button,.sb-app a):focus-visible,.sb-light a):focus-visible,.sb-app .team-open-link:focus-visible,.sb-light .team-open-link:focus-visible{outline:2px solid var(--sb-line-strong)}
 .sb-app .pending-business-actions,.sb-light .pending-business-actions{border-top:1px solid var(--sb-line-strong)}
 .sb-app .pending-business-actions-form label,.sb-light .pending-business-actions-form label{color:var(--sb-ink)}
 .sb-app .pending-business-actions-form input,.sb-light .pending-business-actions-form input{color:var(--sb-ink);background:var(--sb-surface-2);border:1px solid var(--sb-line-strong)}
@@ -567,26 +369,6 @@
 .sb-app .pending-business-warning svg,.sb-light .pending-business-warning svg{color:var(--sb-warning)}
 .sb-app .pending-business-warning p,.sb-light .pending-business-warning p{color:var(--sb-warning)}
 .sb-app .pending-business-error,.sb-light .pending-business-error{color:var(--sb-danger);border:1px solid var(--sb-danger)}
-.sb-app .team-invite-panel,.sb-light .team-invite-panel{border:1px solid var(--sb-line-strong);background:linear-gradient(135deg,var(--sb-surface),var(--sb-surface));color:var(--sb-ink)}
-.sb-app .team-invite-header p,.sb-light .team-invite-header p,.sb-app .team-invite-subtle,.sb-light .team-invite-subtle,.sb-app .team-invite-form p,.sb-light .team-invite-form p,.sb-app .team-invite-list>p,.sb-light .team-invite-list>p{color:var(--sb-brand)}
-.sb-app .team-invite-form,.sb-light .team-invite-form{border-top:1px solid var(--sb-line-strong)}
-.sb-app .team-invite-form input,.sb-light .team-invite-form input{background:var(--sb-surface-2);color:var(--sb-ink);border:1px solid var(--sb-line-strong)}
-.sb-app .team-invite-form input:focus-visible,.sb-light .team-invite-form input:focus-visible,.sb-app .team-invite-panel :is(a,.sb-light .team-invite-panel :is(a,.sb-app button):focus-visible,.sb-light button):focus-visible{outline:2px solid var(--sb-line-strong)}
-.sb-app .team-invite-list,.sb-light .team-invite-list{border-top:1px solid var(--sb-line-strong)}
-.sb-app .team-invite-item,.sb-light .team-invite-item{background:var(--sb-surface-3);border:1px solid var(--sb-line-strong)}
-.sb-app .team-invite-item p,.sb-light .team-invite-item p{color:var(--sb-ink)}
-.sb-app .team-invite-empty,.sb-light .team-invite-empty{color:var(--sb-brand)}
-.sb-app .team-invite-success,.sb-light .team-invite-success{color:var(--sb-ink);background:var(--sb-surface-3);border:1px solid var(--sb-line-strong)}
-.sb-app .team-invite-alert,.sb-light .team-invite-alert{color:var(--sb-danger);background:var(--sb-danger-soft);border:1px solid var(--sb-line-strong)}
-.sb-app .team-invite-safety,.sb-light .team-invite-safety{border-top:1px solid var(--sb-line-strong);color:var(--sb-ink)}
-.sb-app .team-invite-safety svg,.sb-light .team-invite-safety svg{color:var(--sb-ink)}
-.sb-app .batch-panel,.sb-light .batch-panel,.sb-app .batch-results,.sb-light .batch-results{border:1px solid var(--border,var(--sb-line-strong));background:var(--card,var(--sb-ink))}
-.sb-app .batch-textarea,.sb-light .batch-textarea{border:1px solid var(--border,var(--sb-line-strong));background:var(--background,var(--sb-ink));color:var(--foreground,var(--sb-ink-3))}
-.sb-app .batch-error,.sb-light .batch-error{color:var(--sb-danger)}
-.sb-app .batch-counts div,.sb-light .batch-counts div{border:1px solid var(--border,var(--sb-line-strong))}
-.sb-app .batch-financial-lock,.sb-light .batch-financial-lock{border:1px solid var(--border,var(--sb-line-strong))}
-.sb-app .batch-results th,.sb-light .batch-results th,.sb-app .batch-results td,.sb-light .batch-results td{border-bottom:1px solid var(--border,var(--sb-line-strong))}
-.sb-app .batch-business-entry,.sb-light .batch-business-entry{border:1px solid var(--border,var(--sb-line-strong))}
 .sb-app .route-card .route-city,.sb-light .route-card .route-city{color:var(--sb-ink)}
 .sb-app .route-card .route-city-arrow,.sb-light .route-card .route-city-arrow{color:var(--sb-brand)}
 .sb-app .route-record-network,.sb-light .route-record-network{background:color-mix(in srgb, var(--sb-warning) 11.0%, transparent);border:1px solid color-mix(in srgb, var(--sb-warning) 30.0%, transparent)}
@@ -638,72 +420,6 @@
 .sb-app .route-intent button,.sb-light .route-intent button{color:var(--sb-brand)}
 .sb-app .route-intent button[aria-pressed="true"],.sb-light .route-intent button[aria-pressed="true"]{background:var(--sb-ink);color:var(--sb-ink-3)}
 .sb-app .route-intent button:focus-visible,.sb-light .route-intent button:focus-visible{outline:2px solid var(--sb-line-strong)}
-.sb-app .payment-recipient-confirm,.sb-light .payment-recipient-confirm{border:1px solid var(--sb-line-strong);background:var(--sb-surface-3)}
-.sb-app .payment-recipient-confirm details summary,.sb-light .payment-recipient-confirm details summary{color:var(--sb-ink)}
-.sb-app .payment-recipient-confirm details code,.sb-light .payment-recipient-confirm details code{color:var(--sb-ink)}
-.sb-app .payment-recipient-confirm input[type="checkbox"],.sb-light .payment-recipient-confirm input[type="checkbox"]{accent-color:var(--sb-line-strong)}
-.sb-app .payment-recipient-confirm p,.sb-light .payment-recipient-confirm p{color:var(--sb-brand)}
-.sb-app .account-journey,.sb-light .account-journey{border:1px solid color-mix(in srgb, var(--sb-line-strong) 28.0%, transparent);background:linear-gradient(115deg,var(--sb-surface),var(--sb-surface));color:var(--sb-ink)}
-.sb-app .account-journey-head p,.sb-light .account-journey-head p,.sb-app .account-journey-start p,.sb-light .account-journey-start p{color:var(--sb-brand)}
-.sb-app .account-journey-mark,.sb-light .account-journey-mark{border:1px solid color-mix(in srgb, var(--sb-line-strong) 33.3%, transparent);background:color-mix(in srgb, var(--sb-ink) 12.9%, transparent);color:var(--sb-ink)}
-.sb-app .account-journey-hint,.sb-light .account-journey-hint{color:var(--sb-brand)}
-.sb-app .account-journey-alert,.sb-light .account-journey-alert{border:1px solid color-mix(in srgb, var(--sb-warning) 41.6%, transparent)}
-.sb-app .account-journey-summary,.sb-light .account-journey-summary{color:var(--sb-ink)}
-.sb-app .account-journey-summary span:first-child,.sb-light .account-journey-summary span:first-child{color:var(--sb-ink)}
-.sb-app .account-journey-summary a,.sb-light .account-journey-summary a,.sb-app .account-journey-start a,.sb-light .account-journey-start a{color:var(--sb-ink)}
-.sb-app .account-journey-start,.sb-light .account-journey-start{background:color-mix(in srgb, var(--sb-ink) 5.1%, transparent);border:1px solid color-mix(in srgb, var(--sb-line-strong) 18.8%, transparent)}
-.sb-app .account-journey-start>span,.sb-light .account-journey-start>span{background:color-mix(in srgb, var(--sb-ink) 9.0%, transparent);color:var(--sb-ink)}
-.sb-app .account-journey-action,.sb-light .account-journey-action{border:1px solid color-mix(in srgb, var(--sb-line-strong) 25.1%, transparent);background:var(--sb-surface-2)}
-.sb-app .account-journey-action>svg:first-child,.sb-light .account-journey-action>svg:first-child{color:var(--sb-ink)}
-.sb-app .account-journey-action small,.sb-light .account-journey-action small{color:var(--sb-brand)}
-.sb-app .account-journey-action:hover,.sb-light .account-journey-action:hover{background:var(--sb-surface-3);border-color:var(--sb-line-strong)}
-.sb-app .account-journey-disclaimer,.sb-light .account-journey-disclaimer{color:var(--sb-brand)}
-.sb-app .account-header-context,.sb-light .account-header-context{color:var(--sb-brand)}
-.sb-app .account-header-context span,.sb-light .account-header-context span{color:var(--sb-brand)}
-.sb-app .account-navigation,.sb-light .account-navigation{border-bottom:1px solid var(--sb-line-strong);background:var(--sb-surface-2)}
-.sb-app .account-nav-scroll,.sb-light .account-nav-scroll{scrollbar-color:var(--sb-brand) transparent}
-.sb-app .account-nav-category,.sb-light .account-nav-category{color:var(--sb-ink-2)}
-.sb-app .account-nav-links a,.sb-light .account-nav-links a{color:var(--sb-brand)}
-.sb-app .account-nav-links a:hover,.sb-light .account-nav-links a:hover{background:var(--sb-surface-3);color:var(--sb-ink)}
-.sb-app .account-nav-links a[aria-current="page"],.sb-light .account-nav-links a[aria-current="page"]{background:var(--sb-surface-3);color:var(--sb-ink);border-color:color-mix(in srgb, var(--sb-line-strong) 40.0%, transparent)}
-.sb-app .account-nav-links a:focus-visible,.sb-light .account-nav-links a:focus-visible{outline:2px solid var(--sb-line-strong)}
-.sb-app .business-hub-banner,.sb-light .business-hub-banner{background:var(--sb-surface-3);border:1px solid color-mix(in srgb, var(--sb-line-strong) 43.9%, transparent)}
-.sb-app .business-hub-banner>svg,.sb-light .business-hub-banner>svg{color:var(--sb-ink)}
-.sb-app .business-hub-banner strong,.sb-light .business-hub-banner strong{color:var(--sb-ink)}
-.sb-app .business-hub-banner p,.sb-light .business-hub-banner p{color:var(--sb-brand)}
-.sb-app .business-hub-action,.sb-light .business-hub-action{border:1px solid var(--sb-line-strong);background:linear-gradient(145deg,var(--sb-surface),var(--sb-surface))}
-.sb-app .business-hub-action:hover,.sb-light .business-hub-action:hover{border-color:var(--sb-line-strong);background:var(--sb-surface-3)}
-.sb-app .business-hub-icon,.sb-light .business-hub-icon{color:var(--sb-ink-3);background:var(--sb-brand)}
-.sb-app .business-hub-action strong,.sb-light .business-hub-action strong{color:var(--sb-ink)}
-.sb-app .business-hub-action small,.sb-light .business-hub-action small{color:var(--sb-brand)}
-.sb-app .business-hub-action>svg:last-child,.sb-light .business-hub-action>svg:last-child{color:var(--sb-brand)}
-.sb-app .business-payment-context,.sb-light .business-payment-context{color:var(--sb-brand)}
-.sb-app .business-payment-context a,.sb-light .business-payment-context a{color:var(--sb-ink)}
-.sb-app .business-payment-context span,.sb-light .business-payment-context span{color:var(--sb-brand)}
-.sb-app .business-readiness,.sb-light .business-readiness{background:var(--sb-surface-2);border:1px solid color-mix(in srgb, var(--sb-line-strong) 54.9%, transparent)}
-.sb-app .business-readiness-header p,.sb-light .business-readiness-header p,.sb-app .business-readiness-fineprint,.sb-light .business-readiness-fineprint{color:var(--sb-brand)}
-.sb-app .business-readiness-item,.sb-light .business-readiness-item{background:var(--sb-surface-3);border:1px solid color-mix(in srgb, var(--sb-line-strong) 42.0%, transparent)}
-.sb-app a.business-readiness-item:hover,.sb-light a.business-readiness-item:hover{border-color:var(--sb-line-strong);background:var(--sb-surface-3)}
-.sb-app .business-readiness-icon,.sb-light .business-readiness-icon{background:color-mix(in srgb, var(--sb-ink) 13.3%, transparent);color:var(--sb-ink)}
-.sb-app .business-readiness-item small,.sb-light .business-readiness-item small{color:var(--sb-brand)}
-.sb-app .business-readiness-item strong,.sb-light .business-readiness-item strong{color:var(--sb-ink)}
-.sb-app .business-readiness-item em,.sb-light .business-readiness-item em{color:var(--sb-brand)}
-.sb-app .business-readiness-item>svg:last-child,.sb-light .business-readiness-item>svg:last-child{color:var(--sb-ink)}
-.sb-app .business-readiness-blocked,.sb-light .business-readiness-blocked{background:var(--sb-surface-3);border-color:color-mix(in srgb, var(--sb-line-strong) 30.2%, transparent)}
-.sb-app .business-readiness-notice,.sb-light .business-readiness-notice{border:1px solid color-mix(in srgb, var(--sb-line-strong) 39.6%, transparent)}
-.sb-app .business-readiness-notice p,.sb-light .business-readiness-notice p{color:var(--sb-brand)}
-.sb-app .team-access p,.sb-light .team-access p,.sb-app .team-access li,.sb-light .team-access li{color:var(--sb-ink)}
-.sb-app .team-member-main .team-role-context,.sb-light .team-member-main .team-role-context{color:var(--sb-brand)}
-.sb-app .customer-vault>.payment-card-heading~p,.sb-light .customer-vault>.payment-card-heading~p{color:var(--sb-brand)}
-.sb-app .customer-vault-directory,.sb-light .customer-vault-directory{border-top:1px solid var(--sb-line-strong)}
-.sb-app .customer-vault-directory>p,.sb-light .customer-vault-directory>p{color:var(--sb-brand)}
-.sb-app .customer-vault-record,.sb-light .customer-vault-record{border:1px solid var(--sb-line-strong)}
-.sb-app .customer-vault-record small,.sb-light .customer-vault-record small{color:var(--sb-brand)}
-.sb-app .customer-vault-delete-confirm input,.sb-light .customer-vault-delete-confirm input{accent-color:var(--sb-brand)}
-.sb-app .customer-vault-success,.sb-light .customer-vault-success{color:var(--sb-ink)}
-.sb-app .customer-vault-source,.sb-light .customer-vault-source{border:1px solid var(--sb-line-strong);color:var(--sb-ink)}
-.sb-app .customer-vault-rotate,.sb-light .customer-vault-rotate{border:1px solid var(--sb-line-strong)}
-.sb-app .customer-vault-rotate p,.sb-light .customer-vault-rotate p{color:var(--sb-brand)}
 .sb-app,.sb-light{--sb-focus:var(--sb-ink);--sb-field:var(--sb-ink-3);--sb-field-border:var(--sb-ink-2);--sb-error:var(--sb-danger)}
 .sb-app :where(input,.sb-light :where(input,.sb-app select,.sb-light select,.sb-app textarea),.sb-light textarea){accent-color:var(--sb-brand);caret-color:var(--sb-line-strong)}
 .sb-app :where(input,.sb-light :where(input,.sb-app textarea)::placeholder,.sb-light textarea)::placeholder{color:var(--sb-brand)}
@@ -711,44 +427,17 @@
 .sb-app :where(.payment-input,.sb-light :where(.payment-input,.sb-app .tx-input,.sb-light .tx-input,.sb-app .field input,.sb-light .field input,.sb-app .field select):focus-visible,.sb-light .field select):focus-visible{outline:3px solid var(--sb-line-strong);border-color:var(--sb-line-strong)}
 @media(prefers-contrast:more){
 .sb-app,.sb-light{--line:var(--sb-line-strong);--muted:var(--sb-ink)}
-.sb-app .payment-card,.sb-light .payment-card,.sb-app .form-panel,.sb-light .form-panel,.sb-app .insight-panel,.sb-light .insight-panel,.sb-app .routing-board,.sb-light .routing-board{border-color:var(--sb-line-strong)}
-.sb-app .payment-hint,.sb-light .payment-hint,.sb-app .payment-card p,.sb-light .payment-card p,.sb-app .hero-note,.sb-light .hero-note{color:var(--sb-ink)}
+.sb-app .form-panel,.sb-light .form-panel,.sb-app .insight-panel,.sb-light .insight-panel,.sb-app .routing-board,.sb-light .routing-board{border-color:var(--sb-line-strong)}
+.sb-app .hero-note,.sb-light .hero-note{color:var(--sb-ink)}
 }
 @media(max-width:800px){
 .sb-app .nav-links.nav-open,.sb-light .nav-links.nav-open{box-shadow:0 20px 55px rgba(15,28,36,0.084)}
 }
-.sb-app .payment-hint,.sb-light .payment-hint{color:var(--sb-brand)}
-.sb-app .customer-vault-record,.sb-light .customer-vault-record{background:color-mix(in srgb, var(--sb-surface-2) 65.0%, transparent)}
-.sb-app .customer-vault .payment-input,.sb-light .customer-vault .payment-input{background:var(--sb-surface-3);color:var(--sb-ink);border:1px solid var(--sb-line-strong)}
-.sb-app .customer-vault input[type="file"]::file-selector-button,.sb-light .customer-vault input[type="file"]::file-selector-button{border:1px solid var(--sb-line-strong);background:var(--sb-surface-3);color:var(--sb-ink)}
-@media(max-width:520px){
-.sb-app .account-nav-scroll,.sb-light .account-nav-scroll{scrollbar-color:var(--sb-brand) var(--sb-ink-3)}
-}
-.sb-app .instruction-list > li,.sb-light .instruction-list > li{border-top:1px solid var(--border, var(--sb-line-strong))}
 .sb-app .instruction-details,.sb-light .instruction-details{border:1px solid var(--border, var(--sb-line-strong))}
-.sb-app .account-security,.sb-light .account-security{color:var(--sb-ink)}
-.sb-app .account-security-heading>svg,.sb-light .account-security-heading>svg{color:var(--sb-brand)}
-.sb-app .account-security p,.sb-light .account-security p{color:var(--sb-ink)}
-.sb-app .account-security-row,.sb-light .account-security-row{border-top:1px solid color-mix(in srgb, var(--sb-line-strong) 30.2%, transparent)}
-.sb-app .account-security-value>strong,.sb-light .account-security-value>strong{color:var(--sb-ink)}
-.sb-app .account-security-short,.sb-light .account-security-short{color:var(--sb-brand)}
-.sb-app .account-security summary,.sb-light .account-security summary{color:var(--sb-brand)}
-.sb-app .account-security summary:focus-visible,.sb-light .account-security summary:focus-visible{outline:2px solid var(--sb-line-strong)}
 .sb-app .account-security-gates dt,.sb-light .account-security-gates dt{color:var(--sb-ink)}
 .sb-app .account-security-gates dd,.sb-light .account-security-gates dd{color:var(--sb-ink)}
-.sb-app .account-security-infrastructure,.sb-light .account-security-infrastructure{background:var(--sb-surface-2);border:1px solid color-mix(in srgb, var(--sb-line-strong) 30.2%, transparent)}
-.sb-app .account-security .account-security-summary,.sb-light .account-security .account-security-summary{color:var(--sb-ink)}
-.sb-app .account-security .account-security-error,.sb-light .account-security .account-security-error{color:var(--sb-danger)}
 .sb-app .account-security-artifacts li,.sb-light .account-security-artifacts li{border-top:1px solid color-mix(in srgb, var(--sb-line-strong) 20.0%, transparent)}
 .sb-app .account-security-artifacts span,.sb-light .account-security-artifacts span{color:var(--sb-ink)}
-.sb-app .account-security .account-security-boundary,.sb-light .account-security .account-security-boundary{border-top:1px solid color-mix(in srgb, var(--sb-line-strong) 30.2%, transparent)}
-.sb-app .beneficiary-bar,.sb-light .beneficiary-bar{border:1px solid var(--sb-line-strong);background:var(--sb-surface-2)}
-.sb-app .beneficiary-chip,.sb-light .beneficiary-chip{border:1px solid var(--sb-line-strong);background:var(--sb-surface-3)}
-.sb-app .beneficiary-chip>button:first-child,.sb-light .beneficiary-chip>button:first-child{color:var(--sb-ink)}
-.sb-app .beneficiary-chip>button:first-child:hover,.sb-light .beneficiary-chip>button:first-child:hover{background:var(--sb-surface-3)}
-.sb-app .beneficiary-chip>button:first-child small,.sb-light .beneficiary-chip>button:first-child small{color:var(--sb-brand)}
-.sb-app .beneficiary-chip-remove,.sb-light .beneficiary-chip-remove{border-left:1px solid var(--sb-line-strong);color:var(--sb-ink)}
-.sb-app .beneficiary-chip-remove:hover,.sb-light .beneficiary-chip-remove:hover{background:var(--sb-surface-3);color:var(--sb-danger)}
 .sb-app .lifecycle-step,.sb-light .lifecycle-step{border:1px solid var(--sb-line-strong);color:var(--sb-ink-2);background:var(--sb-surface-2)}
 .sb-app .lifecycle-step[data-status="done"],.sb-light .lifecycle-step[data-status="done"]{border-color:var(--sb-line-strong);color:var(--sb-ink);background:var(--sb-surface-3)}
 .sb-app .lifecycle-step[data-status="current"],.sb-light .lifecycle-step[data-status="current"]{border-color:var(--sb-line-strong);color:var(--sb-ink);background:var(--sb-surface-3)}
@@ -757,5 +446,3 @@
 .sb-app .lifecycle-details summary,.sb-light .lifecycle-details summary{color:var(--sb-brand)}
 .sb-app .lifecycle-details code,.sb-light .lifecycle-details code{color:var(--sb-ink)}
 .sb-app .lifecycle-events,.sb-light .lifecycle-events{color:var(--sb-ink)}
-.sb-app .business-ops-strip a,.sb-light .business-ops-strip a{border:1px solid var(--sb-line-strong);background:var(--sb-surface-2);color:var(--sb-ink)}
-.sb-app .business-ops-strip a:hover,.sb-light .business-ops-strip a:hover{border-color:var(--sb-line-strong);background:var(--sb-surface-3)}

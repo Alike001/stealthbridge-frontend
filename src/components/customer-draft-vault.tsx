@@ -1,7 +1,6 @@
 "use client";
 import {useCallback,useEffect,useRef,useState} from "react";
 import {FileDown,FileUp,LockKeyhole,RefreshCw,ShieldCheck,Trash2} from "lucide-react";
-import {Button} from "@/components/ui/button";
 import {encryptCustomerDraft,decryptCustomerDraft,reencryptCustomerDraft,validCustomerDraft,validEncryptedCustomerDraft,validEncryptedDraftDirectory,type CustomerDraft,type CustomerEncryptedDraftRecord} from "@/lib/private-draft-vault";
 const MAX_FILE=6000;
 type Props={address:string;draft:CustomerDraft|null;onRestore:(draft:CustomerDraft)=>Promise<void>};
@@ -144,57 +143,61 @@ export function CustomerDraftVault({address,draft,onRestore}:Props){
   }catch(e){setError(e instanceof Error?e.message:"Delete failed.");}
   finally{setBusy(false);}
  }
- return <section className="payment-card customer-vault" aria-label="Customer encrypted draft vault">
-  <div className="payment-card-heading"><div><span className="payment-eyebrow">Private continuity</span>
-   <h2>Save an encrypted payment draft</h2></div><LockKeyhole size={22} aria-hidden/></div>
-  <p>Keep unfinished payment details for later. Your browser encrypts them before an optional sync or backup. This is not a transfer, quote, wallet signature or zero-knowledge payment proof.</p>
-  <label className="payment-label" htmlFor="draft-vault-password">Vault passphrase</label>
-  <input className="payment-input" id="draft-vault-password" type="password" autoComplete="new-password"
-   maxLength={256} value={password} onChange={e=>setPassword(e.target.value)}
-   placeholder="At least 14 characters"/>
-  <p className="payment-hint">For unlock or update, enter the existing passphrase. For a new draft or backup, choose a long unique one. StealthBridge cannot reset passphrases or decrypt backups. Passwords never leave this tab.</p>
-  {source?<p role="status" className="customer-vault-source">{source.origin==="cloud"?
-   `Editing saved encrypted draft ${source.id.slice(0,8)}… (revision ${source.revision}). Save will require its existing passphrase.`:
-   "Working from an imported encrypted backup. Save to account creates a new encrypted slot; the original backup is unchanged."}
-   <Button size="sm" variant="ghost" type="button" disabled={busy} onClick={()=>setSource(null)}>Save as a new draft instead</Button></p>:null}
-  <div className="customer-vault-actions">
-   <Button size="sm" variant="outline" type="button" disabled={busy||!syncAvailable||!draft||(!currentSource&&entries.length>=8)}
-    onClick={()=>void save("sync")}>{currentSource?"Update saved encrypted draft":source?.origin==="backup"?"Save backup as new encrypted draft":"Save encrypted to account"}</Button>
-   <Button size="sm" variant="outline" type="button" disabled={busy||!draft}
-    onClick={()=>void save("backup")}><FileDown size={15} aria-hidden/> Download encrypted backup</Button>
+ return <section className="sb-card" aria-label="Customer encrypted draft vault">
+  <div className="sb-card-intro"><h2>Save an encrypted payment draft</h2>
+   <p>Keep unfinished details for later. Your browser encrypts them first. This isn&apos;t a transfer or on-chain privacy.</p></div>
+  <div className="sb-form-stack">
+   <label className="sb-field" htmlFor="draft-vault-password"><span>Vault passphrase</span>
+    <input className="sb-input" id="draft-vault-password" type="password" autoComplete="new-password"
+     maxLength={256} value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 14 characters"/>
+    <span className="sb-field-hint">Use the existing passphrase to unlock or update. It never leaves this tab and can&apos;t be reset.</span>
+   </label>
+   {source?<p role="status" className="sb-alert" data-tone="info" style={{margin:0}}><span>{source.origin==="cloud"?
+    `Editing saved encrypted draft ${source.id.slice(0,8)}… (revision ${source.revision}). Saving needs its existing passphrase.`:
+    "Working from an imported backup. Saving creates a new encrypted slot; the backup is unchanged."}{" "}
+    <button className="sb-link" type="button" disabled={busy} onClick={()=>setSource(null)}>Save as a new draft instead</button></span></p>:null}
+   <div className="sb-form-actions">
+    <button className="sb-btn sb-btn-primary sb-btn-sm" type="button" disabled={busy||!syncAvailable||!draft||(!currentSource&&entries.length>=8)}
+     onClick={()=>void save("sync")}>{currentSource?"Update saved encrypted draft":source?.origin==="backup"?"Save backup as new encrypted draft":"Save encrypted to account"}</button>
+    <button className="sb-btn sb-btn-secondary sb-btn-sm" type="button" disabled={busy||!draft}
+     onClick={()=>void save("backup")}><FileDown size={14} aria-hidden/> Download encrypted backup</button>
+   </div>
+   {!draft?<span className="sb-field-hint">Fill in the transfer above to save a draft.</span>:null}
+   {currentSource?<details className="sb-inline-details" aria-label="Change encrypted draft passphrase">
+    <summary>Change this draft’s passphrase</summary>
+    <div className="sb-form-stack" style={{marginTop:8}}>
+     <label className="sb-field" htmlFor="customer-vault-new-password"><span>New passphrase</span>
+      <input className="sb-input" id="customer-vault-new-password" type="password" autoComplete="new-password"
+       maxLength={256} value={nextPassword} onChange={e=>setNextPassword(e.target.value)}/></label>
+     <label className="sb-field" htmlFor="customer-vault-confirm-password"><span>Confirm new passphrase</span>
+      <input className="sb-input" id="customer-vault-confirm-password" type="password" autoComplete="new-password"
+       maxLength={256} value={confirmNextPassword} onChange={e=>setConfirmNextPassword(e.target.value)}/></label>
+     <span className="sb-field-hint">The current passphrase unlocks it first; only new ciphertext is uploaded.</span>
+     <div><button className="sb-btn sb-btn-secondary sb-btn-sm" type="button" disabled={busy||!password||!nextPassword||!confirmNextPassword}
+      onClick={()=>void rotate()}>Change draft passphrase</button></div>
+    </div>
+   </details>:null}
   </div>
-  {currentSource?<div className="customer-vault-rotate" aria-label="Change encrypted draft passphrase">
-   <h3>Change this saved draft’s passphrase</h3>
-   <p>The old passphrase must unlock the current ciphertext first. Rotation writes a new salt, IV and ciphertext to the same slot using its exact revision. No plaintext is uploaded.</p>
-   <label className="payment-label" htmlFor="customer-vault-new-password">New passphrase</label>
-   <input className="payment-input" id="customer-vault-new-password" type="password" autoComplete="new-password"
-    maxLength={256} value={nextPassword} onChange={e=>setNextPassword(e.target.value)}/>
-   <label className="payment-label" htmlFor="customer-vault-confirm-password">Confirm new passphrase</label>
-   <input className="payment-input" id="customer-vault-confirm-password" type="password" autoComplete="new-password"
-    maxLength={256} value={confirmNextPassword} onChange={e=>setConfirmNextPassword(e.target.value)}/>
-   <Button size="sm" variant="outline" type="button" disabled={busy||!password||!nextPassword||!confirmNextPassword}
-    onClick={()=>void rotate()}>Change draft passphrase</Button>
-  </div>:null}
-  <div className="customer-vault-directory">
-   <div className="customer-vault-directory-head"><strong>Encrypted drafts in your account ({entries.length}/8)</strong>
-    <Button size="sm" variant="ghost" type="button" onClick={()=>void refresh()} disabled={busy||loading}><RefreshCw size={14} aria-hidden/> Refresh</Button></div>
-   {loading?<p role="status">Checking your encrypted vault…</p>:null}
-   {!loading&&syncAvailable&&entries.length===0?<p>No saved drafts yet. Only your encrypted backups exist until you save one.</p>:null}
-   {entries.map(item=><div className="customer-vault-record" key={item.id}>
-    <span><strong>Encrypted draft</strong> <code>{item.id.slice(0,8)}…</code><small>{new Date(item.updated_at_unix*1000).toLocaleString()}</small></span>
-    <div><Button size="sm" variant="outline" type="button" disabled={busy} onClick={()=>void restore(item.id,item.encrypted,item.revision,"cloud")}>Unlock and restore</Button>
-    <Button size="sm" variant="ghost" type="button" disabled={busy||!deleteConfirm}
-     onClick={()=>void remove(item)}><Trash2 size={14} aria-hidden/> Delete</Button></div>
-   </div>)}
-   {entries.length>0?<label className="customer-vault-delete-confirm"><input type="checkbox" checked={deleteConfirm}
-    onChange={e=>setDeleteConfirm(e.target.checked)}/> I understand deletion permanently removes the server copy.</label>:null}
+  {error?<p role="alert" className="sb-alert" data-tone="danger">{error}</p>:null}
+  {message?<p role="status" className="sb-alert" data-tone="success"><ShieldCheck size={15} aria-hidden/><span>{message}</span></p>:null}
+  <div className="sb-subhead-row">
+   <h3 className="sb-subhead" style={{margin:0}}>Saved drafts ({entries.length}/8)</h3>
+   <button className="sb-btn sb-btn-ghost sb-btn-sm" type="button" onClick={()=>void refresh()} disabled={busy||loading}><RefreshCw size={14} aria-hidden/> Refresh</button>
   </div>
-  <div className="customer-vault-import">
-   <label className="payment-label" htmlFor="customer-vault-file"><FileUp size={15} aria-hidden/> Restore an encrypted backup file</label>
-   <input ref={fileRef} id="customer-vault-file" type="file" accept=".json,application/json" disabled={busy}
-    onChange={e=>{void importBackup(e.target.files?.item(0)??null);e.target.value="";}}/>
-  </div>
-  {error?<p role="alert" className="payment-field-error">{error}</p>:null}
-  {message?<p role="status" className="customer-vault-success"><ShieldCheck size={15} aria-hidden/>{message}</p>:null}
+  {loading?<div role="status" aria-label="Checking your encrypted vault"><span className="sb-skeleton" style={{display:"block",height:40}}/></div>:null}
+  {!loading&&syncAvailable&&entries.length===0?<p className="sb-subtle" style={{margin:0}}>No saved drafts yet.</p>:null}
+  {entries.length?<ul className="sb-list sb-list-inset" style={{marginTop:8}}>{entries.map(item=><li className="sb-row" key={item.id}>
+   <span className="sb-row-icon"><LockKeyhole size={15} aria-hidden/></span>
+   <span className="sb-row-main"><strong>Encrypted draft</strong><span><span className="sb-mono">{item.id.slice(0,8)}…</span> · {new Date(item.updated_at_unix*1000).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"})}</span></span>
+   <span className="sb-row-end sb-row-actions">
+    <button className="sb-btn sb-btn-secondary sb-btn-sm" type="button" disabled={busy} onClick={()=>void restore(item.id,item.encrypted,item.revision,"cloud")}>Unlock and restore</button>
+    <button className="sb-btn sb-btn-ghost sb-btn-sm" type="button" disabled={busy||!deleteConfirm} onClick={()=>void remove(item)}><Trash2 size={14} aria-hidden/> Delete</button>
+   </span>
+  </li>)}</ul>:null}
+  {entries.length>0?<label className="sb-check" style={{marginTop:12}}><input type="checkbox" checked={deleteConfirm}
+   onChange={e=>setDeleteConfirm(e.target.checked)}/> <span>I understand deletion permanently removes the server copy.</span></label>:null}
+  <label className="sb-field" htmlFor="customer-vault-file" style={{marginTop:16}}><span className="sb-iconline"><FileUp size={14} aria-hidden/> Restore an encrypted backup file</span>
+   <input ref={fileRef} id="customer-vault-file" className="sb-file" type="file" accept=".json,application/json" disabled={busy}
+    onChange={e=>{void importBackup(e.target.files?.item(0)??null);e.target.value="";}}/></label>
  </section>;
 }

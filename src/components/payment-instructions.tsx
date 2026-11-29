@@ -2,7 +2,6 @@
 import {useCallback,useEffect,useRef,useState} from "react";
 import Link from "next/link";
 import {Clock3,FileLock2,RefreshCw} from "lucide-react";
-import {Button} from "@/components/ui/button";
 import {encryptCustomerDraft,decryptCustomerDraft,type CustomerDraft} from "@/lib/private-draft-vault";
 import {fingerprintInstructionRoute,listPaymentInstructions,savePaymentInstruction,cancelPaymentInstruction,type PaymentInstruction,type PaymentInstructionInput} from "@/lib/payment-instructions";
 import type {CustomerCorridor} from "@/lib/customer-corridors";
@@ -71,44 +70,63 @@ export function PaymentInstructions({address,draft=null,route=null}:Props){
   }catch(e){if(epoch.current===generation)setError(e instanceof Error?e.message:"Cancellation could not be verified.");}
   finally{if(epoch.current===generation)setBusy(false);}
  }
- return <section className="payment-card instruction-workspace" aria-label="Saved payment instructions">
-  <div className="payment-card-heading"><div><span className="payment-eyebrow">Payment preparation</span><h2>Your payment instructions</h2></div><FileLock2 size={22} aria-hidden/></div>
-  <p>Keep an encrypted instruction with an expiry and cancellation history. Signing in lets you manage these records; it does not give StealthBridge permission to spend.</p>
-  <p className="payment-hint">Recipient, amount and reference stay encrypted. StealthBridge can see your public account, selected route and record timing. Keep your passphrase safe; it cannot be reset.</p>
-  <label className="payment-label" htmlFor="instruction-password">Instruction passphrase</label>
-  <input className="payment-input" id="instruction-password" type="password" autoComplete="new-password" maxLength={256} disabled={busy}
-   value={password} onChange={e=>{setPassword(e.target.value);pending.current=null;}} placeholder="At least 14 characters"/>
-  {draft&&route?<div className="instruction-create">
-   <label className="payment-label" htmlFor="instruction-expiry">Keep this instruction valid for</label>
-   <select className="payment-input" id="instruction-expiry" value={ttl} disabled={busy} onChange={e=>setTtl(Number(e.target.value))}>
-    <option value={3600}>One hour</option><option value={86400}>One day</option>
-   </select>
-   <Button type="button" disabled={busy||loading||!available||password.length<14||rows.length>=50} onClick={()=>void save()}>Save payment instruction</Button>
-   <p className="payment-hint">Save the reviewed details as an immutable record. To change them, prepare a new instruction. Business records belong to this account and do not represent team approval.</p>
-  </div>:<p className="payment-hint">To create an instruction, <Link href="/app/send">prepare and review payment details</Link> first. You can view and cancel saved records here.</p>}
-  <Button type="button" variant="outline" size="sm" disabled={busy||loading} onClick={()=>{setLoading(true);void refresh().catch(e=>{setAvailable(false);setError(e instanceof Error?e.message:"Refresh failed.");}).finally(()=>setLoading(false));}}><RefreshCw size={15} aria-hidden/> Refresh instructions</Button>
-  {loading?<p role="status">Loading your saved instructions…</p>:null}
-  {error?<p role="alert" className="state-error">{error}</p>:null}
-  {message?<p role="status">{message}</p>:null}
-  {!loading&&available&&!error&&rows.length===0?<div className="instruction-empty"><Clock3 size={20} aria-hidden/><p>No payment instructions saved yet.</p></div>:null}
-  <ul className="instruction-list">{rows.map(row=>{
+ const when=(unix:number)=><time dateTime={new Date(unix*1000).toISOString()}>{new Date(unix*1000).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"})}</time>;
+ const tone={saved:"success",expired:"neutral",cancelled:"neutral"} as Record<string,string>;
+ const reload=()=>{setLoading(true);void refresh().catch(e=>{setAvailable(false);setError(e instanceof Error?e.message:"Refresh failed.");}).finally(()=>setLoading(false));};
+ return <section className="sb-card" aria-label="Saved payment instructions">
+  <div className="sb-card-row sb-card-intro" style={{alignItems:"flex-start"}}>
+   <div><h2>Saved payment instructions</h2>
+    <p>Recipient, amount and reference are encrypted in your browser. Saving never authorizes a payment.</p></div>
+   <button type="button" className="sb-btn sb-btn-secondary sb-btn-sm" disabled={busy||loading} onClick={reload}><RefreshCw size={14} aria-hidden/> Refresh instructions</button>
+  </div>
+  <div className="sb-form-stack">
+   <label className="sb-field" htmlFor="instruction-password"><span>Instruction passphrase</span>
+    <input className="sb-input" id="instruction-password" type="password" autoComplete="new-password" maxLength={256} disabled={busy}
+     value={password} onChange={e=>{setPassword(e.target.value);pending.current=null;}} placeholder="At least 14 characters"/>
+    <span className="sb-field-hint">Needed to save or unlock. It can&apos;t be reset.</span>
+   </label>
+   {draft&&route?<>
+    <label className="sb-field" htmlFor="instruction-expiry"><span>Keep this instruction valid for</span>
+     <select className="sb-input" id="instruction-expiry" value={ttl} disabled={busy} onChange={e=>setTtl(Number(e.target.value))}>
+      <option value={3600}>One hour</option><option value={86400}>One day</option>
+     </select>
+    </label>
+    <div className="sb-form-actions">
+     <button type="button" className="sb-btn sb-btn-primary" disabled={busy||loading||!available||password.length<14||rows.length>=50} onClick={()=>void save()}>Save payment instruction</button>
+     <span className="sb-subtle">To change details later, save a new instruction.</span>
+    </div>
+   </>:<p className="sb-subtle" style={{margin:0}}>To save one, <Link className="sb-link" href="/app/routes">prepare and review payment details</Link> first.</p>}
+  </div>
+  {error?<p role="alert" className="sb-alert" data-tone="danger">{error}</p>:null}
+  {message?<p role="status" className="sb-alert" data-tone="info">{message}</p>:null}
+  {loading?<div role="status" aria-label="Loading your saved instructions" style={{marginTop:16}}><span className="sb-skeleton" style={{display:"block",height:44}}/></div>:null}
+  {!loading&&available&&!error&&rows.length===0?<div className="sb-empty sb-empty-compact"><span className="sb-empty-icon"><Clock3 size={20} aria-hidden/></span><p>No payment instructions saved yet.</p></div>:null}
+  {rows.length?<ul className="sb-list sb-list-inset" style={{marginTop:16}}>{rows.map(row=>{
    const status=row.state==="saved"&&clock>=row.expires_at_unix?"expired":row.state;
-   return <li key={row.id}>
-    <div className="instruction-row-heading"><strong>Instruction {row.id.slice(0,8)}</strong><span className="instruction-state">{status}</span></div>
-    <dl><div><dt>Created</dt><dd><time dateTime={new Date(row.created_at_unix*1000).toISOString()}>{new Date(row.created_at_unix*1000).toLocaleString()}</time></dd></div>
-     <div><dt>Expires</dt><dd><time dateTime={new Date(row.expires_at_unix*1000).toISOString()}>{new Date(row.expires_at_unix*1000).toLocaleString()}</time></dd></div>
-     {row.cancelled_at_unix?<div><dt>Cancelled</dt><dd>{new Date(row.cancelled_at_unix*1000).toLocaleString()}</dd></div>:null}</dl>
-    <div className="customer-vault-actions"><Button type="button" variant="outline" size="sm" disabled={busy||password.length<14} onClick={()=>void unlock(row)}>Unlock details</Button>
-     {status==="saved"?<Button type="button" variant="ghost" size="sm" disabled={busy||!available} onClick={()=>setCancelTarget(row.id)}>Cancel instruction</Button>:null}</div>
-    {cancelTarget===row.id&&status==="saved"?<div role="group" aria-label="Confirm instruction cancellation"><p>Cancel this saved instruction? Its record will remain in your history.</p>
-     <Button type="button" variant="danger" size="sm" disabled={busy} onClick={()=>void cancel(row)}>Confirm cancellation</Button>
-     <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={()=>setCancelTarget(null)}>Keep instruction</Button></div>:null}
-    {details?.id===row.id?<div className="instruction-details"><h3>Unlocked on this device</h3><dl>
-     <div><dt>Recipient</dt><dd>{details.draft.recipient}</dd></div><div><dt>Entered amount</dt><dd>{details.draft.amount}</dd></div>
-     {details.draft.reference?<div><dt>Reference</dt><dd>{details.draft.reference}</dd></div>:null}</dl>
-     <Button type="button" variant="ghost" size="sm" onClick={()=>setDetails(null)}>Hide details</Button></div>:null}
+   return <li key={row.id} className="sb-instruction">
+    <div className="sb-instruction-head">
+     <span className="sb-row-icon"><FileLock2 size={16} aria-hidden/></span>
+     <span className="sb-row-main"><strong>Instruction <span className="sb-mono">{row.id.slice(0,8)}</span></strong>
+      <span>Saved {when(row.created_at_unix)} · {row.cancelled_at_unix?<>cancelled {when(row.cancelled_at_unix)}</>:<>expires {when(row.expires_at_unix)}</>}</span></span>
+     <span className="sb-badge instruction-state" data-tone={tone[status]??"neutral"}>{status}</span>
+    </div>
+    <div className="sb-inline-actions" style={{marginTop:0}}>
+     <button type="button" className="sb-btn sb-btn-secondary sb-btn-sm" disabled={busy||password.length<14} onClick={()=>void unlock(row)}>Unlock details</button>
+     {status==="saved"?<button type="button" className="sb-btn sb-btn-ghost sb-btn-sm" disabled={busy||!available} onClick={()=>setCancelTarget(row.id)}>Cancel instruction</button>:null}
+    </div>
+    {cancelTarget===row.id&&status==="saved"?<div role="group" aria-label="Confirm instruction cancellation" className="sb-alert" data-tone="warning">
+     <span>Cancel this instruction? Its record stays in your history.</span>
+     <span className="sb-inline-actions" style={{marginTop:0}}>
+      <button type="button" className="sb-btn sb-btn-danger sb-btn-sm" disabled={busy} onClick={()=>void cancel(row)}>Confirm cancellation</button>
+      <button type="button" className="sb-btn sb-btn-ghost sb-btn-sm" disabled={busy} onClick={()=>setCancelTarget(null)}>Keep instruction</button>
+     </span></div>:null}
+    {details?.id===row.id?<div className="instruction-details sb-unlocked"><h3>Unlocked on this device</h3><dl className="sb-details">
+     <dt>Recipient</dt><dd className="sb-mono sb-break">{details.draft.recipient}</dd>
+     <dt>Entered amount</dt><dd>{details.draft.amount}</dd>
+     {details.draft.reference?<><dt>Reference</dt><dd>{details.draft.reference}</dd></>:null}</dl>
+     <button type="button" className="sb-link" onClick={()=>setDetails(null)}>Hide details</button></div>:null}
    </li>;
-  })}</ul>
-  <p className="payment-hint">Up to 50 records per account in this Testnet release. Saved instructions are not quotes, signed transfers, private on-chain payments or payout receipts.</p>
+  })}</ul>:null}
+  <p className="sb-subtle" style={{marginTop:16,marginBottom:0}}>Up to 50 records. Instructions aren&apos;t quotes, transfers or receipts.</p>
  </section>;
 }

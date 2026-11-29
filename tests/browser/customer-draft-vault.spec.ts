@@ -142,6 +142,7 @@ test("customer updates an encrypted draft in place, rotates its passphrase and r
  await expect(page.getByLabel("Amount")).toHaveValue("51.25");
  await expect(page.getByRole("button",{name:"Review payment details"})).toBeDisabled();
  await page.getByLabel("Vault passphrase").fill("wrong-old-passphrase-rejected");
+ await page.getByText("Change this draft’s passphrase").click();
  await page.getByLabel("New passphrase",{exact:true}).fill("private-rotated-phrase-on-another-device");
  await page.getByLabel("Confirm new passphrase").fill("private-rotated-phrase-on-another-device");
  await page.getByRole("button",{name:"Change draft passphrase"}).click();

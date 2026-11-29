@@ -62,7 +62,7 @@ test("signed-in transfer verifies a classic account only on consent, and retains
  await page.getByRole("button",{name:"Check recipient account"}).click();
  await expect(page.getByText(/Stellar account found on Testnet/)).toBeVisible();
  await page.getByRole("checkbox",{name:/I have checked this full address/}).check();
- await expect(page.locator(".payment-summary-card")).toContainText("Family");
+ await expect(page.getByRole("region",{name:"Transfer summary"})).toContainText("Family");
  await expect(page.getByRole("button",{name:"Confirm and send"})).toBeDisabled();
  expect(recipientCalls).toEqual(["GET /api/public/classic-recipient/"+recipient]);
  expect(page.url()).not.toMatch(/Family|42\.50|recipient=/);
@@ -77,7 +77,7 @@ test("business corridor deep link renders the payment workspace, not hidden deve
   route.fulfill({json:{items:[record],next_cursor:null}}));
  await page.route("**/api/public/status",route=>route.fulfill({json:status()}));
  await page.goto("/app/business/payments?corridor="+id);
- await expect(page.getByRole("heading",{name:"Your business, across borders."})).toBeVisible();
+ await expect(page.getByRole("heading",{level:1,name:"Business payments"})).toBeVisible();
  await expect(page.getByRole("heading",{name:"New business payment"})).toBeVisible();
  await expect(page.getByLabel("Payment route")).toHaveValue(id);
  await expect(page.getByText("Explore Testnet payment preparation (not yet enabled)")).toHaveCount(0);

@@ -2,8 +2,8 @@
 
 import {useCallback,useEffect,useRef,useState} from "react";
 import Link from "next/link";
-import {ArrowLeft,ArrowRight,Clock3,RefreshCw,ShieldCheck,UsersRound} from "lucide-react";
-import {Button} from "@/components/ui/button";
+import {ArrowRight,Building2,RefreshCw,ShieldCheck} from "lucide-react";
+import {PageHeader} from "@/components/app/page-header";
 import {loadOrganizationTeam,OrganizationTeamReadError,type OrganizationTeam} from "@/lib/organization-team";
 import {OrganizationReference} from "@/components/organization-reference";
 import {TeamInvitations} from "@/components/team-invitations";
@@ -90,137 +90,90 @@ export function OrganizationTeamWorkspace({
  const organization=view.data?.organization;
  const canInvite=Boolean(invitationsEnabled&&view.data?.invitation_issuance_enabled&&
   organization?.status==="active"&&["owner","admin"].includes(organization.your_role));
- return <div className="team-workspace">
-  <Link href="/app/business" className="team-back">
-   <ArrowLeft size={16} aria-hidden/> Back to Business
-  </Link>
-  <div className="team-page-heading">
-   <div>
-    <span className="section-index">BUSINESS / ORGANIZATION DETAILS</span>
-    <h1>Your organization and team.</h1>
-    <p>Review your organization’s status, the people with recorded access, and what your role allows here.</p>
-   </div>
-   <span className="team-heading-symbol"><UsersRound size={28} aria-hidden/></span>
-  </div>
-  {view.state==="loading"?<div role="status" className="team-feedback">
-   <Clock3 size={22} aria-hidden/><p>Checking the live organization record…</p>
+ const pending=organization?.status==="pending";
+ const inviteText=canInvite?
+  "Viewer invitations are enabled for your current role. An offer becomes membership only after acceptance.":
+  pending?"Unavailable while your application is pending. Activation is required before an owner or administrator can invite viewers.":
+  !invitationsEnabled?"Invitations are not enabled on this site.":
+  "Invitation issuance is not enabled for this organization. No invitation permission has been assumed.";
+ return <div className="sb-page" style={{gap:"var(--sb-space-5)"}}>
+  <PageHeader title="Team and access"/>
+  {view.state==="loading"?<div className="sb-card" role="status" aria-label="Checking the live organization record">
+   <span className="sb-skeleton" style={{display:"block",height:22,width:"40%"}}/>
+   <span className="sb-skeleton" style={{display:"block",height:14,width:"65%",marginTop:14}}/>
   </div>:null}
-  {view.state==="error"?<div role="alert" className="team-feedback">
-   <ShieldCheck size={23} aria-hidden/><h2>{view.problem==="denied"?"Team access not available.":
-    view.problem==="session"?"Sign in again to view your team.":"Organization details unavailable."}</h2>
-   <p>{view.problem==="denied"?
-    "This organization may not be available to your account. Team details require an active owner or administrator membership, or ownership of your pending application.":
-    view.problem==="session"?"Your session could not be verified. Sign in again before reviewing organization records.":
-    "We couldn't verify the current organization record or permissions. Refresh to try again. Team details and invitations are hidden until verified."}</p>
-   {view.problem==="session"?<Link href="/login" className="team-open-link">Sign in</Link>:null}
-   <Button type="button" variant="outline" onClick={refresh}>
-    <RefreshCw size={16} aria-hidden/> Try again
-   </Button>
+  {view.state==="error"?<div role="alert" className="sb-card sb-error-card">
+   <span className="sb-org-icon" data-tone="warning"><ShieldCheck size={20} aria-hidden/></span>
+   <div>
+    <h2>{view.problem==="denied"?"Team access not available.":
+     view.problem==="session"?"Sign in again to view your team.":"Organization details unavailable."}</h2>
+    <p>{view.problem==="denied"?
+     "Team details need an active owner or administrator membership, or ownership of your pending application.":
+     view.problem==="session"?"Your session could not be verified.":
+     "We couldn't verify the organization record or permissions. Team details and invitations stay hidden until verified."}</p>
+    <div className="sb-inline-actions">
+     {view.problem==="session"?<Link href="/login" className="sb-btn sb-btn-primary sb-btn-sm">Sign in</Link>:null}
+     <button type="button" className="sb-btn sb-btn-secondary sb-btn-sm" onClick={refresh}><RefreshCw size={14} aria-hidden/> Try again</button>
+    </div>
+   </div>
   </div>:null}
   {view.state==="ready"&&view.data?<>
-   <section className="team-overview" aria-labelledby="team-org-name">
-    <div>
-     <span className="section-index">YOUR BUSINESS WORKSPACE</span>
-     <h2 id="team-org-name">{view.data.organization.display_name}</h2>
-     <p>{view.data.organization.status==="pending"?
-      "Your application is saved. Organization activation is still pending.":
-      "Your organization is internally active. This status does not establish legal or regulatory verification."}</p>
-     <OrganizationReference id={view.data.organization.id}/>
+   <section className="sb-card sb-org" aria-labelledby="team-org-name">
+    <div className="sb-org-head">
+     <span className="sb-org-icon" data-tone={pending?"warning":undefined}><Building2 size={20} aria-hidden/></span>
+     <div className="sb-org-name">
+      <h2 id="team-org-name">{view.data.organization.display_name}</h2>
+      <span className="sb-subtle">Your role: <strong style={{color:"var(--sb-ink)"}}>{view.data.organization.your_role}</strong></span>
+     </div>
+     <span className="sb-badge" data-tone={pending?"warning":"success"}>{pending?"Application pending":"Workspace active"}</span>
     </div>
-    <div className="team-overview-status">
-     <span className={view.data.organization.status==="pending"?"team-pill team-pill-pending":"team-pill"}>
-      <Clock3 size={14} aria-hidden/>
-      {view.data.organization.status==="pending"?"Application pending":"Workspace active"}
-     </span>
-     <p>Your recorded role: <strong>{view.data.organization.your_role}</strong></p>
-    </div>
+    <p className="sb-muted" style={{margin:0}}>{pending?"Your application is saved. Activation is still pending.":
+     "Active inside StealthBridge. This is not legal or regulatory verification."}</p>
+    <OrganizationReference id={view.data.organization.id}/>
    </section>
-   <section className="team-access" aria-labelledby="team-access-title">
-    <div><span className="section-index">YOUR ACCESS</span>
+
+   <section className="sb-card" aria-labelledby="team-access-title">
+    <div className="sb-card-intro">
      <h2 id="team-access-title">{organization?.your_role==="owner"?"Owner":"Administrator"} access</h2>
-     <p>{organization?.status==="pending"?
-      "You can review your own application and membership. Return to Business to see available application actions.":
-      "You can review the team roster and recorded roles for this organization."}</p>
+     <p>{pending?"You can review your own application and membership.":"You can review the team roster and recorded roles."}</p>
     </div>
-    <ul>
-     <li>{canInvite?"You can offer viewer access and revoke pending invitations below.":
-      "You cannot issue invitations from this workspace right now."}</li>
-     <li>Role changes and removal of existing members are not available here.</li>
-     <li>Recorded roles do not authorize payments, settlement or financial approvals.</li>
-    </ul>
+    <dl className="sb-setting-rows">
+     <div><dt>Business verification</dt><dd><span className="sb-badge" data-tone="neutral">Not verified</span><span className="sb-subtle">No KYC, legal-entity or regulatory approval is established by these records.</span></dd></div>
+     <div><dt>Team invitations</dt><dd><span className="sb-badge" data-tone={canInvite?"success":"neutral"}>{canInvite?"Enabled":"Unavailable"}</span><span className="sb-subtle">{inviteText}</span>
+      <span className="sb-subtle">{canInvite?"You can offer viewer access and revoke pending invitations below.":"You cannot issue invitations from this workspace right now."}</span></dd></div>
+     <div><dt>Payments</dt><dd><span className="sb-badge" data-tone="neutral">Off</span><span className="sb-subtle">Transfers, settlement, fiat payouts and platform fee claims remain disabled.</span></dd></div>
+     <div><dt>Roles</dt><dd><span className="sb-subtle">Role changes and removal of existing members are not available here. Recorded roles do not authorize payments, settlement or financial approvals.</span></dd></div>
+    </dl>
    </section>
-   <div className="team-columns">
-    <section className="team-roster" aria-labelledby="team-members-title">
-     <div className="team-panel-heading">
-      <div><span className="section-index">TEAM MEMBERSHIP</span>
-       <h2 id="team-members-title">Who's on your team</h2>
-       <p>{organization?.status==="pending"?
-        "Only your applicant membership is shown while this organization is pending.":
-        "Current membership records available to your account. Names and identity verification are not provided by these records."}</p>
-      </div>
-      <Button variant="outline" type="button" size="sm" onClick={refresh}
-       disabled={view.paging}><RefreshCw size={15} aria-hidden/> Refresh</Button>
-     </div>
-     {view.data.members.length===0?
-      <p className="team-empty">No members on this page. Refresh to verify the roster.</p>:
-      <ul className="team-member-list" aria-label="Recorded team members">
-       {view.data.members.map(member=><li key={member.account_address} className="team-member">
-        <div className="team-member-avatar" aria-hidden>{member.account_address.slice(1,3)}</div>
-        <div className="team-member-main">
-         <strong>{member.account_address===address?"You":"Team member"}</strong>
-         <code>{abbreviated(member.account_address)}</code>
-         <p className="team-role-context">{roleContext[member.role]}</p>
-         <details className="team-account-details"><summary>View member account</summary>
-          <code>{member.account_address}</code>
-         </details>
-         <span>Recorded {registeredOn(member.joined_at_unix)}</span>
-        </div>
-        <span className="team-member-role">{member.role}</span>
-       </li>)}
-      </ul>}
-     <p className="team-roster-end" role="status">{view.data.members.length} membership {view.data.members.length===1?"record":"records"} shown{view.data.next_cursor?"; more may be available.":"."}</p>
-     {view.data.next_cursor?<div className="team-load">
-      <p>More members may be recorded in this organization.</p>
-      <Button type="button" variant="outline" disabled={view.paging}
-       onClick={()=>void more()}>{view.paging?"Loading members…":"Load more members"}
-       <ArrowRight size={16} aria-hidden/></Button>
-     </div>:<p className="team-roster-end">End of currently accessible membership records.</p>}
-     {view.nextError?<p role="alert" className="team-error">{view.nextError}</p>:null}
-    </section>
-    <section className="team-readiness" aria-labelledby="team-readiness-title">
-     <span className="section-index">TRUST & CONTROLS</span>
-     <h2 id="team-readiness-title">Organization review</h2>
-     <div className="team-readiness-item">
-      <Clock3 size={20} aria-hidden/><div><strong>Registration</strong>
-       <p>{view.data.organization.status==="pending"?
-        "Your application exists, but it has not been activated.":
-        "The workspace is active internally. That does not establish legal verification."}</p>
-      </div>
-     </div>
-     <div className="team-readiness-item">
-      <ShieldCheck size={20} aria-hidden/><div><strong>Business verification</strong>
-       <p>Not verified. No KYC, legal-entity or regulatory approval is established by these records.</p></div>
-     </div>
-     <div className="team-readiness-item">
-      <UsersRound size={20} aria-hidden/><div><strong>Team invitations</strong>
-       <p>{canInvite?
-        "Viewer invitations are enabled for your current role. Check the live invitation records below; an offer becomes membership only after acceptance.":
-        organization?.status==="pending"?
-        "Unavailable while your application is pending. Activation is required before an owner or administrator can invite viewers.":
-        !invitationsEnabled?"Invitations are not enabled on this site. Your existing membership records remain available to review.":
-        "Invitation issuance is not enabled for this organization. No invitation permission has been assumed."}</p></div>
-     </div>
-     <div className="team-readiness-item">
-      <ShieldCheck size={20} aria-hidden/><div><strong>International payments</strong>
-       <p>Transfers, settlement, fiat payouts and platform fee claims remain disabled.</p></div>
-     </div>
-    </section>
-   </div>
-   {canInvite?
-     <TeamInvitations organizationId={organizationId} address={address}/>:null}
-   <div className="team-security-note">
-    <ShieldCheck size={18} aria-hidden/><p>Organization roles describe recorded membership only. Even an owner of an active workspace is not automatically a verified business, authorized payment operator, or Stellar contract administrator. This screen never requests transaction signatures.</p>
-   </div>
+
+   <section className="sb-card sb-card-flush" aria-labelledby="team-members-title">
+    <div className="sb-card-head">
+     <div><h2 id="team-members-title">Who&apos;s on your team</h2>
+      <p className="sb-subtle" style={{margin:"2px 0 0"}}>{pending?"Only your applicant membership is shown while this organization is pending.":
+       "Membership records available to your account. No names or identity checks."}</p></div>
+     <button className="sb-btn sb-btn-secondary sb-btn-sm" type="button" onClick={refresh} disabled={view.paging}><RefreshCw size={14} aria-hidden/> Refresh</button>
+    </div>
+    {view.data.members.length===0?
+     <div className="sb-empty sb-empty-compact"><p>No members on this page. Refresh to verify the roster.</p></div>:
+     <ul className="sb-list" aria-label="Recorded team members">
+      {view.data.members.map(member=><li key={member.account_address} className="sb-member">
+       <span className="sb-avatar" aria-hidden>{member.account_address.slice(1,3)}</span>
+       <span className="sb-row-main">
+        <strong>{member.account_address===address?"You":"Team member"} <span className="sb-mono sb-subtle">{abbreviated(member.account_address)}</span></strong>
+        <span>{roleContext[member.role]} Recorded {registeredOn(member.joined_at_unix)}.</span>
+        <details className="sb-inline-details"><summary>View member account</summary><code className="sb-mono sb-break">{member.account_address}</code></details>
+       </span>
+       <span className="sb-badge" data-tone="neutral">{member.role}</span>
+      </li>)}
+     </ul>}
+    <div className="sb-card-foot">
+     <span role="status" className="sb-subtle">{view.data.members.length} membership {view.data.members.length===1?"record":"records"} shown{view.data.next_cursor?"; more may be available.":"."}</span>
+     {view.data.next_cursor?<button type="button" className="sb-btn sb-btn-secondary sb-btn-sm" disabled={view.paging}
+      onClick={()=>void more()}>{view.paging?"Loading members…":"Load more members"} <ArrowRight size={14} aria-hidden/></button>:null}
+    </div>
+    {view.nextError?<p role="alert" className="sb-alert team-error" data-tone="danger" style={{margin:"0 20px 20px"}}>{view.nextError}</p>:null}
+   </section>
+   {canInvite?<TeamInvitations organizationId={organizationId} address={address}/>:null}
   </>:null}
  </div>;
 }
