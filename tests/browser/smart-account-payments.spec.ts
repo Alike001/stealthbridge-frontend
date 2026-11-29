@@ -65,7 +65,8 @@ test("passkey approves the exact reviewed payment and the UI waits for chain con
   }
   const body=JSON.parse(req.postData()??"{}");
   if(body.action==="prepare"){
-   expect(body).toEqual({action:"prepare",contract_address:ACCOUNT,destination:DEST,asset:"XLM",amount_stroops:125_000_000});
+   // Exact fields, plus a per-attempt idempotency key so retries cannot create a second payment.
+   expect(body).toEqual({action:"prepare",contract_address:ACCOUNT,destination:DEST,asset:"XLM",amount_stroops:125_000_000,idempotency_key:expect.stringMatching(/^[A-Za-z0-9_-]{16,64}$/)});
    return route.fulfill({status:201,json:prepared()});
   }
   submitted=body;

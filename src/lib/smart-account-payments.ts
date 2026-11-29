@@ -58,9 +58,16 @@ export async function listPayments(account: string): Promise<PaymentDirectory> {
   return data;
 }
 
-export async function preparePayment(input: { contract_address: string; destination: string; asset: string; amount_stroops: number }): Promise<PreparedPayment> {
+/**
+ * Prepares (or, for a repeated idempotency key, returns the same) payment.
+ * 201 = new payment; 200 = the earlier payment for this key. A reused key with
+ * different details is refused by the backend (IDEMPOTENCY_CONFLICT).
+ */
+export async function preparePayment(input: { contract_address: string; destination: string; asset: string; amount_stroops: number; idempotency_key?: string }): Promise<PreparedPayment> {
   const { res, data, code } = await call("POST", { action: "prepare", ...input });
-  if (res.status !== 201 || !validPreparedPayment(data)) throw new Error(paymentErrorMessage(res.status, code));
+  if (code === "IDEMPOTENCY_CONFLICT") throw new Error("These details changed since you started. Review the payment again.");
+  if (res.status === 200 && data?.status !== "prepared") throw new Error("This payment was already sent. Check Activity for its status.");
+  if ((res.status !== 201 && res.status !== 200) || !validPreparedPayment(data)) throw new Error(paymentErrorMessage(res.status, code));
   return data;
 }
 

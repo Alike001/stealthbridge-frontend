@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, CircleCheck, CircleX, Copy, ExternalLink, Fingerprint, Loader2, Send, ShieldCheck } from "lucide-react";
 import {
   assetLabel,
@@ -36,6 +36,9 @@ export function SmartAccountPayment({ address }: { address: string }) {
   const [step, setStep] = useState<Step>({ kind: "recipient" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // One idempotency key per payment attempt: a retried review (double click,
+  // dropped connection) returns the same payment instead of creating another.
+  const attempt = useRef<{ key: string; details: string } | null>(null);
 
   const selected = from || money.accounts[0]?.contract_address || "";
   const available = useMemo(
@@ -66,7 +69,9 @@ export function SmartAccountPayment({ address }: { address: string }) {
     if (overBalance) return setError("The amount is more than this account's available balance.");
     setBusy(true);
     try {
-      const prepared = await preparePayment({ contract_address: selected, destination: to, asset, amount_stroops: stroops });
+      const details = `${selected}|${to}|${asset}|${stroops}`;
+      if (attempt.current?.details !== details) attempt.current = { key: crypto.randomUUID(), details };
+      const prepared = await preparePayment({ contract_address: selected, destination: to, asset, amount_stroops: stroops, idempotency_key: attempt.current.key });
       setStep({ kind: "review", prepared });
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong.");
@@ -97,6 +102,7 @@ export function SmartAccountPayment({ address }: { address: string }) {
   }
 
   function restart() {
+    attempt.current = null;
     setStep({ kind: "recipient" });
     setAmount("");
     setTo("");

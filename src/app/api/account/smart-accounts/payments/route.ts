@@ -18,7 +18,10 @@ function validAction(v: unknown): boolean {
   const r = v as Record<string, unknown>;
   const keys = Object.keys(r).sort().join(",");
   if (r.action === "prepare") {
-    return keys === "action,amount_stroops,asset,contract_address,destination" &&
+    // An optional client-chosen idempotency key makes retries return the same payment.
+    const base = "action,amount_stroops,asset,contract_address,destination";
+    return (keys === base || (keys === "action,amount_stroops,asset,contract_address,destination,idempotency_key" &&
+        typeof r.idempotency_key === "string" && /^[A-Za-z0-9_-]{16,64}$/.test(r.idempotency_key))) &&
       typeof r.contract_address === "string" && /^C[A-Z2-7]{55}$/.test(r.contract_address) &&
       typeof r.destination === "string" && /^[GC][A-Z2-7]{55}$/.test(r.destination) &&
       typeof r.asset === "string" && /^(XLM|[A-Za-z0-9]{1,12}:G[A-Z2-7]{55})$/.test(r.asset) &&
