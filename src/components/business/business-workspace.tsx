@@ -129,12 +129,12 @@ export function BusinessWorkspace({ address, invitationsEnabled }: { address: st
             </div>
             <div className="sb-org-cell">
               <h3><SquarePen size={15} aria-hidden /> Payments</h3>
-              <Link className="sb-link" href="/app/business/payments">Prepare one payment <ArrowRight size={14} aria-hidden /></Link>
+              <Link className="sb-link" href={`/app/business/${active.id}/payments`}>Payment approvals <ArrowRight size={14} aria-hidden /></Link>
               <Link className="sb-link" href="/app/business/batch">Plan a batch <FileSpreadsheet size={14} aria-hidden /></Link>
             </div>
             <div className="sb-org-cell">
-              <h3><LockKeyhole size={15} aria-hidden /> Money movement</h3>
-              <p className="sb-subtle">Off. Membership doesn&apos;t authorize payments.</p>
+              <h3><LockKeyhole size={15} aria-hidden /> How payments are approved</h3>
+              <p className="sb-subtle">Another member approves each payment, then the requester signs it with their passkey.</p>
             </div>
           </div>
           <OrganizationReference id={active.id} />

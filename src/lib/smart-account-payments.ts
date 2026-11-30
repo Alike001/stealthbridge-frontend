@@ -36,6 +36,11 @@ export function paymentErrorMessage(status: number, code?: string): string {
     case "AUTHORIZATION_EXPIRED": return "This approval expired. Review the payment again.";
     case "PAYMENT_NOT_PENDING": return "This payment was already submitted.";
     case "NETWORK_UNAVAILABLE": case "SUBMISSION_REJECTED": return "Stellar didn't accept the request. Please try again shortly.";
+    case "BUSINESS_REQUEST_NOT_APPROVED": return "This payment isn't approved yet, or it's already being paid.";
+    case "BUSINESS_REQUEST_MISMATCH": return "The payment doesn't match what was approved. Nothing was sent.";
+    case "BUSINESS_REQUEST_EXPIRED": return "This approved request has expired. Create a new request.";
+    case "ROLE_CANNOT_EXECUTE": return "Your role in this business can no longer send payments.";
+    case "BUSINESS_PAYMENTS_DISABLED": return "Payment approvals aren't switched on for this environment yet.";
   }
   if (status === 401) return "Your session ended. Sign in again to continue.";
   if (status === 400) return "Check the recipient, asset and amount.";
@@ -63,7 +68,7 @@ export async function listPayments(account: string): Promise<PaymentDirectory> {
  * 201 = new payment; 200 = the earlier payment for this key. A reused key with
  * different details is refused by the backend (IDEMPOTENCY_CONFLICT).
  */
-export async function preparePayment(input: { contract_address: string; destination: string; asset: string; amount_stroops: number; idempotency_key?: string }): Promise<PreparedPayment> {
+export async function preparePayment(input: { contract_address: string; destination: string; asset: string; amount_stroops: number; idempotency_key?: string; business_request_id?: string }): Promise<PreparedPayment> {
   const { res, data, code } = await call("POST", { action: "prepare", ...input });
   if (code === "IDEMPOTENCY_CONFLICT") throw new Error("These details changed since you started. Review the payment again.");
   if (res.status === 200 && data?.status !== "prepared") throw new Error("This payment was already sent. Check Activity for its status.");

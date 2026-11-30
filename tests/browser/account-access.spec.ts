@@ -144,7 +144,7 @@ test("SEP-53 signed challenge creates real short-lived session; invalid proof an
  // Business records are unavailable here (no onboarding fixture yet): planning tools stay reachable via tabs.
  await expect(page.getByText("We couldn't load your business applications. Nothing was changed.")).toBeVisible();
  await expect(page.getByRole("heading",{name:"Set up your business"})).toHaveCount(0);
- await expect(page.getByRole("navigation",{name:"Business sections"}).getByRole("link",{name:"Payments",exact:true})).toHaveAttribute("href","/app/business/payments");
+ await expect(page.getByRole("navigation",{name:"Business sections"}).getByRole("link",{name:"Route planning",exact:true})).toHaveAttribute("href","/app/business/payments");
  await expect(page.getByRole("heading",{name:"New business payment"})).toHaveCount(0);
  await expect(page.getByRole("heading",{name:"Invitations for you"})).toBeVisible();
  await expect(page.getByText("Invitation Test Only")).toBeVisible();
@@ -309,10 +309,10 @@ test("SEP-53 signed challenge creates real short-lived session; invalid proof an
  await page.getByRole("button",{name:"Permanently withdraw application"}).click();
  await expect(page.getByRole("heading",{name:"Browser Corrected Ltd"})).toHaveCount(0);
  await expect(page.getByRole("heading",{name:"Awaiting review"})).toHaveCount(0);
- await page.getByRole("link",{name:/Prepare one payment/}).click();
+ await page.getByRole("navigation",{name:"Business sections"}).getByRole("link",{name:"Route planning"}).click();
  await expect(page).toHaveURL(/\/app\/business\/payments$/);
  await expect(page.getByRole("heading",{name:"New business payment"})).toBeVisible();
- await expect(page.getByRole("navigation",{name:"Business sections"}).getByRole("link",{name:"Payments",exact:true})).toHaveAttribute("aria-current","page");
+ await expect(page.getByRole("navigation",{name:"Business sections"}).getByRole("link",{name:"Route planning",exact:true})).toHaveAttribute("aria-current","page");
  await expect(page.getByRole("button",{name:"Submit settlement"})).toBeDisabled();
  const logout=await page.request.post("/api/auth/logout",{headers:{origin}});
  expect(logout.status()).toBe(200);
@@ -441,7 +441,7 @@ test("Business snapshot distinguishes real records, empty state and API failure"
  await page.getByRole("button",{name:"Refresh business records"}).click();
  await expect(page.getByRole("heading",{name:"Actual Organization"})).toBeVisible();
  await expect(page.getByText("Current membership")).toBeVisible();
- await expect(page.getByText(/Membership doesn.t authorize payments/)).toBeVisible();
+ await expect(page.getByText(/Another member approves each payment, then the requester signs it/)).toBeVisible();
  await expect(page.getByRole("article",{name:"Saved Business Example"}).getByText("Awaiting review")).toBeVisible();
  await expect(page.getByRole("heading",{name:"Set up your business"})).toHaveCount(0);
  // Viewers do not get team management.

@@ -15,7 +15,8 @@ test("business workspace depends on verified account-scoped records only",async(
  assert.match(c,/directory\?\.has_more/);
  assert.match(c,/Awaiting review/);
  assert.match(c,/doesn&apos;t establish legal identity or approve payments/);
- assert.match(c,/Membership doesn&apos;t authorize payments/);
+ // Membership alone never authorizes a payment: another member approves, the requester signs.
+ assert.match(c,/Another member approves each payment, then the requester signs it with their passkey/);
  assert.doesNotMatch(c,/localStorage|mockOrganization|fakeBalance|sendTransaction|approveTransfer|verified business/i);
  assert.match(page,/<BusinessWorkspace address=\{identity.address\}/);
 });

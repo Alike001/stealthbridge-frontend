@@ -16,18 +16,22 @@ const B64URL = /^[A-Za-z0-9_-]{1,3000}$/;
 function validAction(v: unknown): boolean {
   if (!v || typeof v !== "object" || Array.isArray(v)) return false;
   const r = v as Record<string, unknown>;
-  const keys = Object.keys(r).sort().join(",");
   if (r.action === "prepare") {
-    // An optional client-chosen idempotency key makes retries return the same payment.
-    const base = "action,amount_stroops,asset,contract_address,destination";
-    return (keys === base || (keys === "action,amount_stroops,asset,contract_address,destination,idempotency_key" &&
-        typeof r.idempotency_key === "string" && /^[A-Za-z0-9_-]{16,64}$/.test(r.idempotency_key))) &&
+    // Optional: a client-chosen idempotency key (retries return the same payment)
+    // and the approved business request this payment executes.
+    const base = ["action", "amount_stroops", "asset", "contract_address", "destination"];
+    const optional = ["business_request_id", "idempotency_key"];
+    const extra = Object.keys(r).filter((k) => !base.includes(k));
+    return base.every((k) => k in r) && extra.every((k) => optional.includes(k)) &&
+      (!("idempotency_key" in r) || (typeof r.idempotency_key === "string" && /^[A-Za-z0-9_-]{16,64}$/.test(r.idempotency_key))) &&
+      (!("business_request_id" in r) || (typeof r.business_request_id === "string" && UUID.test(r.business_request_id))) &&
       typeof r.contract_address === "string" && /^C[A-Z2-7]{55}$/.test(r.contract_address) &&
       typeof r.destination === "string" && /^[GC][A-Z2-7]{55}$/.test(r.destination) &&
       typeof r.asset === "string" && /^(XLM|[A-Za-z0-9]{1,12}:G[A-Z2-7]{55})$/.test(r.asset) &&
       Number.isSafeInteger(r.amount_stroops) && (r.amount_stroops as number) > 0;
   }
   if (r.action === "submit") {
+    const keys = Object.keys(r).sort().join(",");
     return keys === "action,authenticator_data,client_data_json,id,signature" &&
       typeof r.id === "string" && UUID.test(r.id) &&
       [r.authenticator_data, r.client_data_json, r.signature].every((x) => typeof x === "string" && B64URL.test(x));

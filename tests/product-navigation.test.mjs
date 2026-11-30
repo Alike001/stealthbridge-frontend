@@ -27,7 +27,9 @@ test("the customer product has separate Home, Business and planning journeys",as
  // Business tools appear in the business context, not the customer's primary list.
  assert.doesNotMatch(shell.slice(shell.indexOf("const PRIMARY"),shell.indexOf("const BUSINESS")),/business/);
  assert.match(nav,/aria-current=\{isActive\(pathname, href\)/);
- assert.match(nav,/\^\\\/app\\\/business\\\/\[0-9a-f-\]\{36\}\$/);
+ // Organization-scoped tabs (Approvals) come from a strict UUID path match.
+ assert.match(nav,/ORG_PATH = \/\^\\\/app\\\/business\\\/\(\[0-9a-f\]\{8\}/);
+ assert.match(nav,/label: "Approvals"/);
  assert.doesNotMatch(nav,/walletSecret|fakeBalance|submitPayment/);
 });
 test("business corridor links use dedicated payment planner",async()=>{

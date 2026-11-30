@@ -82,7 +82,7 @@ test("signed-in product navigation stays usable on a narrow phone, with no payme
  await sheet.getByRole("link",{name:"Business"}).click();
  await expect(page).toHaveURL(/\/app\/business$/);
  await expect(sheet).toBeHidden();
- await page.getByRole("navigation",{name:"Business sections"}).getByRole("link",{name:"Payments"}).click();
+ await page.getByRole("navigation",{name:"Business sections"}).getByRole("link",{name:"Route planning"}).click();
  await expect(page).toHaveURL(/\/app\/business\/payments$/);
  await expect(page.getByRole("heading",{name:"New business payment"})).toBeVisible();
  await expect(page.getByRole("button",{name:"Submit settlement"})).toBeDisabled();
