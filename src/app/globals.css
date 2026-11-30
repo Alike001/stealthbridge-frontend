@@ -3,8 +3,8 @@
  /* Tailwind colours are the semantic design tokens (design-system.css), so every
     utility follows the light/dark theme. Legacy names alias the same tokens. */
  --color-background: var(--sb-canvas); --color-foreground: var(--sb-ink);
- --font-sans: var(--font-geist-sans), Inter, "Helvetica Neue", Arial, sans-serif;
- --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+ --font-sans: var(--font-plex-sans), "Helvetica Neue", Arial, sans-serif;
+ --font-mono: var(--font-plex-mono), ui-monospace, monospace;
  --color-sb-bg: var(--sb-canvas); --color-sb-surface: var(--sb-surface); --color-sb-surface-2: var(--sb-surface-2); --color-sb-surface-3: var(--sb-surface-3);
  --color-sb-ink: var(--sb-ink); --color-sb-ink-2: var(--sb-ink-2); --color-sb-ink-3: var(--sb-ink-3);
  --color-sb-line: var(--sb-line); --color-sb-line-strong: var(--sb-line-strong);

@@ -1,5 +1,5 @@
 import type {Metadata,Viewport} from "next";
-import {Geist,Geist_Mono} from "next/font/google";
+import {IBM_Plex_Sans,IBM_Plex_Mono} from "next/font/google";
 import "./globals.css";
 import "./app-light.css";
 import "./design-system.css";
@@ -21,9 +21,11 @@ export const metadata:Metadata={
   url:"/"
  }
 };
-const geistSans=Geist({subsets:["latin"],variable:"--font-geist-sans",display:"swap"});
-const geistMono=Geist_Mono({subsets:["latin"],variable:"--font-geist-mono",display:"swap"});
+// IBM Plex: a finance-grade sans with clear numerals; Plex Mono only for addresses and IDs.
+// next/font self-hosts both and sizes the fallback to match, so loading causes no layout shift.
+const plexSans=IBM_Plex_Sans({subsets:["latin"],weight:["400","500","600","700"],variable:"--font-plex-sans",display:"swap"});
+const plexMono=IBM_Plex_Mono({subsets:["latin"],weight:["400","500"],variable:"--font-plex-mono",display:"swap"});
 export const viewport:Viewport={themeColor:[{media:"(prefers-color-scheme: light)",color:"#f5f7f8"},{media:"(prefers-color-scheme: dark)",color:"#0b1720"}]};
 export default function RootLayout({children}:Readonly<{children:React.ReactNode}>){
- return <html lang="en" suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable}`}><head><script dangerouslySetInnerHTML={{__html:THEME_SCRIPT}}/></head><body><a className="skip-link" href="#main-content">Skip to main content</a>{children}<SiteEnhancements/></body></html>;
+ return <html lang="en" suppressHydrationWarning className={`${plexSans.variable} ${plexMono.variable}`}><head><script dangerouslySetInnerHTML={{__html:THEME_SCRIPT}}/></head><body><a className="skip-link" href="#main-content">Skip to main content</a>{children}<SiteEnhancements/></body></html>;
 }

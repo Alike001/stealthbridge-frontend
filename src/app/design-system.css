@@ -54,16 +54,19 @@
   --sb-privacy-unavailable: var(--sb-ink-3);
 
   /* ---- Type (Geist everywhere; tight, scannable scale) ---- */
-  --sb-font: var(--font-geist-sans), "Inter", "Helvetica Neue", Arial, sans-serif;
-  --sb-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
-  --sb-text-xs: 12px;
-  --sb-text-sm: 13.5px;
-  --sb-text-md: 15px;
-  --sb-text-lg: 17px;
-  --sb-text-xl: 21px;
-  --sb-text-2xl: 27px;
-  --sb-display: clamp(34px, 4.6vw, 56px);
-  --sb-leading: 1.55;
+  /* Type: IBM Plex Sans for everything; Plex Mono only for addresses, IDs and hashes.
+     One role scale (rem, so it follows browser zoom and user font size). */
+  --sb-font: var(--font-plex-sans), "Helvetica Neue", Arial, sans-serif;
+  --sb-mono: var(--font-plex-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --sb-text-xs: 0.8125rem;   /* 13  metadata, captions */
+  --sb-text-sm: 0.875rem;    /* 14  labels, secondary text, dense rows */
+  --sb-text-md: 1rem;        /* 16  body: the floor for reading text */
+  --sb-text-lg: 1.125rem;    /* 18  card and panel titles */
+  --sb-text-xl: 1.375rem;    /* 22  section titles inside the app */
+  --sb-text-2xl: 1.75rem;    /* 28  page titles */
+  --sb-text-3xl: clamp(1.75rem, 1.2rem + 1.6vw, 2.375rem);  /* marketing section titles */
+  --sb-display: clamp(2.5rem, 1.6rem + 3.4vw, 4rem);         /* marketing hero only */
+  --sb-leading: 1.6;
 
   /* ---- Space, shape, depth, motion ---- */
   --sb-space-1: 4px;
@@ -74,9 +77,10 @@
   --sb-space-6: 32px;
   --sb-space-7: 48px;
   --sb-space-8: 72px;
-  --sb-radius-sm: 8px;
-  --sb-radius-md: 12px;
-  --sb-radius-lg: 16px;
+  /* Fintech precision: tighter radii; pills only for badges and small chips. */
+  --sb-radius-sm: 8px;    /* controls, inputs, buttons */
+  --sb-radius-md: 10px;   /* inner panels, rows */
+  --sb-radius-lg: 14px;   /* cards */
   --sb-radius-pill: 999px;
   --sb-shadow-1: 0 1px 2px rgba(15, 28, 36, 0.05);
   --sb-shadow-2: 0 10px 28px -12px rgba(15, 28, 36, 0.18), 0 2px 6px rgba(15, 28, 36, 0.04);
@@ -181,11 +185,11 @@ body:has(.sb-app), body:has(.sb-light) { background: var(--sb-canvas); }
 .sb-sidebar-brand { display: flex; align-items: center; gap: 10px; padding: 4px 10px; font-weight: 650; letter-spacing: -0.03em; font-size: 17px; color: var(--sb-navy-text); }
 .sb-sidebar-brand img { width: 28px; height: 28px; }
 .sb-nav { display: flex; flex-direction: column; gap: 2px; }
-.sb-nav-label { margin: var(--sb-space-4) 10px 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sb-ink-3); }
+.sb-nav-label { margin: var(--sb-space-4) 10px 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.01em; color: var(--sb-ink-3); }
 .sb-nav-item { display: flex; align-items: center; gap: 11px; padding: 9px 12px; border-radius: var(--sb-radius-sm); color: var(--sb-navy-muted); font-size: 14px; font-weight: 520; transition: background var(--sb-duration) var(--sb-ease), color var(--sb-duration) var(--sb-ease); }
 .sb-nav-item svg { flex-shrink: 0; opacity: 0.85; }
 .sb-nav-item:hover { background: var(--sb-navy-raised); color: var(--sb-navy-text); }
-.sb-nav-item[aria-current="page"] { background: var(--sb-navy-raised); color: #fff; font-weight: 600; box-shadow: inset 3px 0 0 var(--sb-mint); }
+.sb-nav-item[aria-current="page"] { background: var(--sb-navy-raised); color: #fff; font-weight: 600; }
 .sb-nav-item[aria-current="page"] svg { color: var(--sb-mint); opacity: 1; }
 .sb-nav-divider { height: 1px; margin: 10px 12px; background: var(--sb-navy-line); }
 .sb-nav-secondary { margin-top: auto; }
@@ -249,7 +253,7 @@ body:has(.sb-app), body:has(.sb-light) { background: var(--sb-canvas); }
 .sb-stat-value small { font-size: 15px; color: var(--sb-ink-3); margin-left: 6px; letter-spacing: 0; }
 
 /* ============ Buttons */
-.sb-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--sb-space-2); min-height: 42px; padding: 0 22px; border-radius: var(--sb-radius-pill); border: 1px solid transparent; font-size: 14px; font-weight: 600; line-height: 1; cursor: pointer; white-space: nowrap; text-decoration: none; transition: background var(--sb-duration) var(--sb-ease), border-color var(--sb-duration) var(--sb-ease), transform 120ms var(--sb-ease); }
+.sb-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--sb-space-2); min-height: 44px; padding: 0 20px; border-radius: var(--sb-radius-sm); border: 1px solid transparent; font-size: 14px; font-weight: 600; line-height: 1; cursor: pointer; white-space: nowrap; text-decoration: none; transition: background var(--sb-duration) var(--sb-ease), border-color var(--sb-duration) var(--sb-ease), transform 120ms var(--sb-ease); }
 .sb-btn:active:not(:disabled) { transform: translateY(1px) scale(0.99); }
 .sb-btn-primary { background: var(--sb-primary); color: var(--sb-on-primary); }
 .sb-btn-primary:hover:not(:disabled) { background: var(--sb-primary-hover); }
@@ -675,3 +679,43 @@ select.sb-input { appearance: none; background-image: url("data:image/svg+xml,%3
 .sb-route-result:last-child { border-bottom: 0; }
 .sb-route-result h3 { margin: 0; font-size: 16px; font-weight: 640; color: var(--sb-ink); }
 .sb-empty h3 { margin: 0; font-size: 15px; font-weight: 620; color: var(--sb-ink); }
+
+/* ============ Craft layer v4 (impeccable craft floor, web-interface guidelines,
+   accessible-animation). Browser surfaces, wrapping, data roles, feedback motion. */
+::selection { background: color-mix(in srgb, var(--sb-brand) 26%, transparent); color: var(--sb-ink); }
+html { caret-color: var(--sb-brand); scrollbar-color: var(--sb-line-strong) transparent; -webkit-tap-highlight-color: transparent; }
+body { font-size: var(--sb-text-md); line-height: var(--sb-leading); touch-action: manipulation; }
+:where(h1, h2, h3, h4) { text-wrap: balance; font-family: var(--sb-font); }
+:where(p, li, dd) { text-wrap: pretty; }
+:where(h1, h2, h3)[id] { scroll-margin-top: 88px; }
+:where(a) { text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+:focus-visible { outline: 2px solid var(--sb-brand); outline-offset: 2px; }
+
+/* Data roles: money in tabular sans figures; addresses and IDs in Plex Mono. */
+.sb-money { font-family: var(--sb-font); font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; letter-spacing: -0.01em; }
+.sb-id { font-family: var(--sb-mono); font-size: 0.92em; letter-spacing: 0; overflow-wrap: anywhere; }
+
+/* Feedback: buttons step on hover and press on click; links draw their underline;
+   a linked card lifts its surface 2px (the card itself never moves under the pointer). */
+.sb-btn { transition: background-color 150ms var(--sb-ease), border-color 150ms var(--sb-ease), color 150ms var(--sb-ease), transform 120ms var(--sb-ease); }
+.sb-btn:active:not(:disabled) { transform: scale(0.98); }
+.sb-draw { background-image: linear-gradient(currentColor, currentColor); background-size: 0% 1px; background-repeat: no-repeat; background-position: 0 100%; text-decoration: none; transition: background-size 220ms var(--sb-ease); }
+.sb-draw:hover, .sb-draw:focus-visible { background-size: 100% 1px; }
+.sb-lift { display: block; }
+.sb-lift > .sb-lift-surface { transition: transform 200ms var(--sb-ease), border-color 200ms var(--sb-ease); }
+.sb-lift:hover > .sb-lift-surface { transform: translateY(-2px); border-color: var(--sb-line-strong); }
+
+/* Reduced motion, tiered: movement goes (tier 1-2), colour and opacity feedback stays (tier 3).
+   0.01ms (not 0s) so transitionend/animationend still fire. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+  .sb-btn:active:not(:disabled) { transform: none; }
+  .sb-lift:hover > .sb-lift-surface { transform: none; }
+}
+@media (pointer: fine) { html { overscroll-behavior: none; } }
+
+/* Marketing type roles (one scale; size and weight carry hierarchy, never a coloured phrase). */
+.sb-h-display { font-size: var(--sb-display); line-height: 1.04; letter-spacing: -0.032em; font-weight: 600; }
+.sb-h-section { font-size: var(--sb-text-3xl); line-height: 1.15; letter-spacing: -0.024em; font-weight: 600; }
+.sb-h-card { font-size: var(--sb-text-lg); line-height: 1.35; letter-spacing: -0.012em; font-weight: 600; }
+.sb-lead { font-size: 1.125rem; line-height: 1.65; max-width: 58ch; }

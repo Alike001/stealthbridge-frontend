@@ -84,7 +84,7 @@ export function Dashboard({ address, profilesEnabled }: { address: string; profi
             <Link className="sb-btn sb-btn-mint" href="/app/send"><Send size={16} aria-hidden /> Send</Link>
             <Link className="sb-btn sb-btn-on-navy" href="/app/receive"><ArrowDownLeft size={16} aria-hidden /> Receive</Link>
           </div>
-          <span className="sb-balance-note">Stellar Testnet · test assets only</span>
+          <span className="sb-balance-note">Stellar Testnet, test assets only</span>
         </motion.section>
       )}
 

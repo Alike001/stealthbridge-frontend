@@ -92,7 +92,7 @@ export function AppShell({ address, profilesEnabled, children }: { address: stri
         <nav className="sb-nav sb-nav-secondary" aria-label="More">
           {extra.map((item) => <NavLink key={item.href} item={item} pathname={pathname} />)}
         </nav>
-        <p className="sb-sidebar-foot">Stellar Testnet · test assets only</p>
+        <p className="sb-sidebar-foot">Stellar Testnet, test assets only</p>
       </aside>
 
       <div className="sb-main-col">

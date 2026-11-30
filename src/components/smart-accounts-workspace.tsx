@@ -189,7 +189,6 @@ export function SmartAccountsWorkspace({ address }: { address: string }) {
     <div className="sb-page">
       <header className="sb-page-header">
         <div>
-          <span className="sb-eyebrow">Account · Smart accounts</span>
           <h1>Smart accounts</h1>
           <p>
             A smart account is a Stellar account controlled by a passkey on your phone or laptop instead of a recovery phrase.

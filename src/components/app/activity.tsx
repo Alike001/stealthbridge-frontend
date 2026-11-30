@@ -113,7 +113,6 @@ export function Activity({ address }: { address: string }) {
     <div className="sb-page">
       <header className="sb-page-header">
         <div>
-          <span className="sb-eyebrow">Money</span>
           <h1>Activity</h1>
           <p>Every payment you&apos;ve authorised, with its current status.</p>
         </div>

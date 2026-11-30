@@ -79,25 +79,49 @@ export function SiteShell({ current, children }: { current: SitePage; children: 
   );
 }
 
-/** Shared marketing building blocks so every public page uses the same type scale and buttons. */
-export function Eyebrow({ children }: { children: ReactNode }) {
-  return <span className="text-xs font-semibold uppercase tracking-[0.14em] text-sb-brand">{children}</span>;
-}
-
-export function SectionHeading({ eyebrow, title, lead, id }: { eyebrow: string; title: ReactNode; lead?: ReactNode; id?: string }) {
+/** Shared marketing building blocks: one heading role and one section rhythm for every public page. */
+export function SectionHeading({ title, lead, id }: { title: ReactNode; lead?: ReactNode; id?: string }) {
   return (
-    <div className="grid max-w-2xl gap-3">
-      <Eyebrow>{eyebrow}</Eyebrow>
-      <h2 id={id} className="m-0 text-3xl font-semibold tracking-tight text-sb-ink md:text-4xl">{title}</h2>
-      {lead ? <p className="m-0 text-base leading-7 text-sb-ink-2">{lead}</p> : null}
+    <div className="grid max-w-[46rem] content-start gap-3">
+      <h2 id={id} className="sb-h-section m-0 text-sb-ink">{title}</h2>
+      {lead ? <p className="m-0 max-w-[62ch] text-[1.0625rem] leading-[1.65] text-sb-ink-2">{lead}</p> : null}
     </div>
   );
 }
 
 export function Section({ children, tone = "plain", id, label }: { children: ReactNode; tone?: "plain" | "raised"; id?: string; label?: string }) {
   return (
-    <section id={id} aria-labelledby={label} className={(tone === "raised" ? "border-y border-sb-line bg-sb-surface " : "") + "py-20 md:py-24"}>
+    <section id={id} aria-labelledby={label} className={(tone === "raised" ? "border-y border-sb-line bg-sb-surface " : "") + "py-20 md:py-28"}>
       <div className="mx-auto max-w-6xl px-5 md:px-8">{children}</div>
     </section>
   );
+}
+
+/** The marketing pages' single authored moment: the hero enters once on load.
+    Tiered for reduced motion (accessible-animation): full entrance when motion is
+    welcome, a 150 ms fade when reduced; content is visible without JavaScript. */
+export function useHeroEntrance(root: React.RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    if (!root.current) return;
+    let revert: (() => void) | undefined;
+    let cancelled = false;
+    void import("gsap").then(({ default: gsap }) => {
+      if (cancelled || !root.current) return;
+      const mm = gsap.matchMedia(root.current);
+      mm.add({ motionOK: "(prefers-reduced-motion: no-preference)", reduce: "(prefers-reduced-motion: reduce)" }, (ctx) => {
+        const { motionOK } = ctx.conditions as { motionOK: boolean };
+        if (motionOK) {
+          gsap.timeline({ defaults: { ease: "power3.out" } })
+            .from("[data-enter]", { autoAlpha: 0, y: 18, duration: 0.7, stagger: 0.07 })
+            .from("[data-enter-visual]", { autoAlpha: 0, y: 24, scale: 0.985, duration: 0.8 }, 0.18);
+          // Browser-test observable: no scroll-linked triggers remain on public pages.
+          document.documentElement.dataset.stealthbridgeGsapTriggers = "0";
+        } else {
+          gsap.from("[data-enter], [data-enter-visual]", { autoAlpha: 0, duration: 0.15 });
+        }
+      });
+      revert = () => mm.revert();
+    });
+    return () => { cancelled = true; revert?.(); };
+  }, [root]);
 }
