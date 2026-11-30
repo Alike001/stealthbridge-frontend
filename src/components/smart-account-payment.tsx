@@ -12,6 +12,7 @@ import {
   type PreparedPayment,
 } from "@/lib/smart-account-payments";
 import { EXPLORER, short, useMoney } from "@/lib/use-money";
+import { isPayable, listAccountBeneficiaries, type AccountBeneficiary } from "@/lib/account-beneficiaries";
 
 type Step =
   | { kind: "recipient" }
@@ -26,10 +27,21 @@ function stepIndex(s: Step) {
   return s.kind === "recipient" ? 0 : s.kind === "amount" ? 1 : s.kind === "review" || s.kind === "processing" ? 2 : 3;
 }
 
-export function SmartAccountPayment({ address }: { address: string }) {
+export function SmartAccountPayment({ address, initialTo = "" }: { address: string; initialTo?: string }) {
   const money = useMoney(address, { pollWhilePending: true });
   const [from, setFrom] = useState("");
-  const [to, setTo] = useState("");
+  const [to, setTo] = useState(initialTo);
+  const [saved, setSaved] = useState<AccountBeneficiary[]>([]);
+  // Saved recipients the payment path can reach (G or C). Optional: if the
+  // directory is unavailable the address field still works on its own.
+  useEffect(() => {
+    const ctl = new AbortController();
+    listAccountBeneficiaries(address, ctl.signal)
+      .then((d) => { if (!ctl.signal.aborted) setSaved(d.items.filter((i) => i.flow === "personal" && isPayable(i))); })
+      .catch(() => undefined);
+    return () => ctl.abort();
+  }, [address]);
+  const savedName = (a: string) => saved.find((r) => r.recipient_address === a)?.label;
   const [toTouched, setToTouched] = useState(false);
   const [asset, setAsset] = useState("XLM");
   const [amount, setAmount] = useState("");
@@ -158,6 +170,20 @@ export function SmartAccountPayment({ address }: { address: string }) {
                     {money.accounts.map((a) => <option key={a.contract_address} value={a.contract_address}>{a.label} · {short(a.contract_address, 4)}</option>)}
                   </select>
                 </label>
+                {saved.length ? (
+                  <div className="sb-span-2" role="group" aria-label="Saved recipients">
+                    <span className="sb-field-hint">Saved recipients</span>
+                    <div className="sb-chips">
+                      {saved.map((r) => (
+                        <span key={r.id} className="sb-chip" data-selected={to === r.recipient_address || undefined}>
+                          <button type="button" aria-pressed={to === r.recipient_address} onClick={() => { setTo(r.recipient_address); setToTouched(true); }}>
+                            <strong>{r.label}</strong> <small className="sb-mono">{r.recipient_address.slice(0, 4)}…{r.recipient_address.slice(-4)}</small>
+                          </button>
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
                 <label className="sb-field sb-span-2">
                   Recipient Stellar address
                   <input className="sb-input sb-num" value={to} onChange={(e) => setTo(e.target.value.trim().toUpperCase())} onBlur={() => setToTouched(true)}
@@ -221,7 +247,7 @@ export function SmartAccountPayment({ address }: { address: string }) {
               </div>
               <dl className="sb-details">
                 <dt>From</dt><dd>{account?.label} <span className="sb-mono" style={{ color: "var(--sb-ink-3)" }}>{short(step.prepared.contract_address, 6)}</span></dd>
-                <dt>To</dt><dd className="sb-mono">{step.prepared.destination}</dd>
+                <dt>To</dt><dd>{savedName(step.prepared.destination) ? <strong>{savedName(step.prepared.destination)} </strong> : null}<span className="sb-mono sb-break">{step.prepared.destination}</span></dd>
                 <dt>Network</dt><dd>Stellar Testnet (no real money)</dd>
                 <dt>Network fee</dt><dd>Paid by StealthBridge (about {formatStroops(step.prepared.fee_estimate_stroops)} XLM)</dd>
                 <dt>Approved by</dt><dd>Your passkey on this device</dd>

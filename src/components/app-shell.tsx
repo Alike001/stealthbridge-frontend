@@ -3,19 +3,23 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Building2, EyeOff, FileLock2, Fingerprint, Globe2, House, LayoutGrid, Receipt, Send, Settings2, X } from "lucide-react";
+import { ArrowDownLeft, Building2, EyeOff, FileLock2, Fingerprint, Globe2, House, LayoutGrid, Receipt, Send, Settings2, UsersRound, X } from "lucide-react";
 import { AccountLogout } from "@/components/account-logout";
 import { AppMotion, PageEnter } from "@/components/app/motion";
 
 type Item = { href: string; label: string; Icon: typeof House };
 
-/** The four things a customer does every day. */
+/** What a customer does with money. */
 const PRIMARY: Item[] = [
   { href: "/app", label: "Home", Icon: House },
   { href: "/app/send", label: "Send", Icon: Send },
+  { href: "/app/receive", label: "Receive", Icon: ArrowDownLeft },
   { href: "/app/activity", label: "Activity", Icon: Receipt },
+  { href: "/app/recipients", label: "Recipients", Icon: UsersRound },
   { href: "/app/accounts", label: "Accounts", Icon: Fingerprint },
 ];
+/** The mobile tab bar keeps four; the rest live in the More sheet. */
+const TABS = ["/app", "/app/send", "/app/activity", "/app/accounts"];
 const BUSINESS: Item = { href: "/app/business", label: "Business", Icon: Building2 };
 
 function secondary(profilesEnabled: boolean): Item[] {
@@ -35,6 +39,8 @@ function isActive(pathname: string, href: string) {
 const TITLES: [RegExp, string][] = [
   [/^\/app$/, "Home"],
   [/^\/app\/send/, "Send"],
+  [/^\/app\/receive/, "Receive"],
+  [/^\/app\/recipients/, "Recipients"],
   [/^\/app\/activity/, "Activity"],
   [/^\/app\/accounts/, "Accounts"],
   [/^\/app\/routes/, "Cross-border routes"],
@@ -111,7 +117,7 @@ export function AppShell({ address, profilesEnabled, children }: { address: stri
       </div>
 
       <nav className="sb-tabbar" aria-label="Quick navigation">
-        {PRIMARY.map(({ href, label, Icon }) => (
+        {PRIMARY.filter((p) => TABS.includes(p.href)).map(({ href, label, Icon }) => (
           <Link key={href} href={href} aria-current={isActive(pathname, href) ? "page" : undefined}>
             <Icon size={20} aria-hidden />
             {label}
@@ -135,7 +141,7 @@ export function AppShell({ address, profilesEnabled, children }: { address: stri
               </button>
             </div>
             <nav className="sb-nav sb-nav-sheet" aria-label="More destinations">
-              {[BUSINESS, ...extra].map((item) => <NavLink key={item.href} item={item} pathname={pathname} onClick={() => setMore(false)} />)}
+              {[...PRIMARY.filter((p) => !TABS.includes(p.href)), BUSINESS, ...extra].map((item) => <NavLink key={item.href} item={item} pathname={pathname} onClick={() => setMore(false)} />)}
             </nav>
             <div style={{ marginTop: 16 }}><AccountLogout /></div>
           </div>

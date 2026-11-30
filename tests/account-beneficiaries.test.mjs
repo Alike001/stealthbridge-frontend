@@ -79,3 +79,21 @@ test("account beneficiaries client, proxy, and workspace never use browser stora
   assert.match(proxy, /stealthbridge-account-beneficiaries-v1/);
   assert.match(workspace, /listAccountBeneficiaries/);
 });
+
+test("payable must agree with the address kind; M/W addresses are never payable", async () => {
+  const { validBeneficiaryRecord, payableKind, isPayable } = await import("../src/lib/account-beneficiaries.ts");
+  const base = {
+    id: "9a1a395f-249c-4907-b657-d48df4b38d28",
+    recipient_address: "GAAACAQDAQCQMBYIBEFAWDANBYHRAEISCMKBKFQXDAMRUGY4DUPB7JZX",
+    recipient_kind: "classic", label: "Mum", flow: "personal",
+    created_at_unix: 1800000000, updated_at_unix: 1800000000,
+  };
+  assert.equal(validBeneficiaryRecord(base), true);
+  assert.equal(validBeneficiaryRecord({ ...base, payable: true }), true);
+  assert.equal(validBeneficiaryRecord({ ...base, payable: false }), false);
+  assert.equal(validBeneficiaryRecord({ ...base, payable: "yes" }), false);
+  assert.equal(payableKind("contract"), true);
+  assert.equal(payableKind("muxed-classic"), false);
+  assert.equal(payableKind("muxed-contract"), false);
+  assert.equal(isPayable(base), true);
+});

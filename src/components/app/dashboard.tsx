@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowDownLeft, ArrowUpRight, Check, Copy, Fingerprint, Receipt, RefreshCw, Send } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Fingerprint, Receipt, RefreshCw, Send } from "lucide-react";
 import { loadCustomerProfile, type CustomerProfile } from "@/lib/account-profile";
 import { assetLabel, formatStroops } from "@/lib/smart-account-payments";
 import { short, statusMeta, totalOf, useMoney, when } from "@/lib/use-money";
@@ -18,7 +18,6 @@ function Skeleton({ h = 16, w = "100%" }: { h?: number; w?: number | string }) {
 export function Dashboard({ address, profilesEnabled }: { address: string; profilesEnabled: boolean }) {
   const money = useMoney(address, { pollWhilePending: true });
   const [profile, setProfile] = useState<CustomerProfile | null>(null);
-  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (!profilesEnabled) return;
@@ -34,10 +33,6 @@ export function Dashboard({ address, profilesEnabled }: { address: string; profi
   const assets = money.payments?.assets ?? ["XLM"];
   const recent = money.payments?.payments.slice(0, 5) ?? [];
 
-  async function copyAddress() {
-    if (!account) return;
-    try { await navigator.clipboard.writeText(account.contract_address); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch { /* clipboard denied */ }
-  }
 
   return (
     <div className="sb-page sb-home">
@@ -87,9 +82,7 @@ export function Dashboard({ address, profilesEnabled }: { address: string; profi
           </div>
           <div className="sb-balance-actions">
             <Link className="sb-btn sb-btn-mint" href="/app/send"><Send size={16} aria-hidden /> Send</Link>
-            <button type="button" className="sb-btn sb-btn-on-navy" onClick={() => void copyAddress()} aria-live="polite">
-              {copied ? <Check size={16} aria-hidden /> : <ArrowDownLeft size={16} aria-hidden />} {copied ? "Address copied" : "Receive"}
-            </button>
+            <Link className="sb-btn sb-btn-on-navy" href="/app/receive"><ArrowDownLeft size={16} aria-hidden /> Receive</Link>
           </div>
           <span className="sb-balance-note">Stellar Testnet · test assets only</span>
         </motion.section>

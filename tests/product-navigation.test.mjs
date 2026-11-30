@@ -22,7 +22,7 @@ test("the customer product has separate Home, Business and planning journeys",as
  assert.match(root,/className="skip-link" href="#main-content"/);
  assert.doesNotMatch(shell,/className="account-skip-link"/);
  for(const route of ["/app","/app/send","/app/activity","/app/accounts","/app/routes","/app/business",
-  "/app/business/payments","/app/business/batch","/app/settings","/app/privacy","/app/instructions"])
+  "/app/business/payments","/app/business/batch","/app/settings","/app/privacy","/app/instructions","/app/receive","/app/recipients"])
   assert.ok(nav.includes('href: "'+route+'"'),"Missing navigation route "+route);
  // Business tools appear in the business context, not the customer's primary list.
  assert.doesNotMatch(shell.slice(shell.indexOf("const PRIMARY"),shell.indexOf("const BUSINESS")),/business/);

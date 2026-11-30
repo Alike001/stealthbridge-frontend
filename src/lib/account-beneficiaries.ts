@@ -18,10 +18,21 @@ export interface AccountBeneficiary {
   id: string;
   recipient_address: string;
   recipient_kind: BeneficiaryRecipientKind;
+  /** A passkey payment can reach this address today (G or C only). */
+  payable?: boolean;
   label: string;
   flow: BeneficiaryFlow;
   created_at_unix: number;
   updated_at_unix: number;
+}
+
+/** Destinations the payment path can encode; routing-ID (M/W) addresses can be saved, not paid. */
+export function payableKind(kind: string): boolean {
+  return kind === "classic" || kind === "contract";
+}
+
+export function isPayable(b: AccountBeneficiary): boolean {
+  return payableKind(b.recipient_kind);
 }
 
 export interface BeneficiaryDirectory {
@@ -74,19 +85,10 @@ export function validDeleteBeneficiaryInput(input: unknown): input is { id: stri
 export function validBeneficiaryRecord(item: unknown): item is AccountBeneficiary {
   if (!item || typeof item !== "object" || Array.isArray(item)) return false;
   const v = item as Record<string, unknown>;
-  if (
-    !exactKeys(v, [
-      "id",
-      "recipient_address",
-      "recipient_kind",
-      "label",
-      "flow",
-      "created_at_unix",
-      "updated_at_unix",
-    ])
-  ) {
-    return false;
-  }
+  const base = ["id", "recipient_address", "recipient_kind", "label", "flow", "created_at_unix", "updated_at_unix"];
+  // `payable` is optional (older backends omit it) but must agree with the kind.
+  if (!exactKeys(v, base) && !exactKeys(v, [...base, "payable"])) return false;
+  if ("payable" in v && v.payable !== payableKind(String(v.recipient_kind))) return false;
   const parsed =
     typeof v.recipient_address === "string" ? parseStellarAddress(v.recipient_address) : null;
   return (
