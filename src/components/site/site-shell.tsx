@@ -98,8 +98,10 @@ export function Section({ children, tone = "plain", id, label }: { children: Rea
 }
 
 /** The marketing pages' single authored moment: the hero enters once on load.
-    Tiered for reduced motion (accessible-animation): full entrance when motion is
-    welcome, a 150 ms fade when reduced; content is visible without JavaScript. */
+    It runs only under (prefers-reduced-motion: no-preference). With reduced motion
+    the page renders as it is: on first load nothing changes state, so there is
+    nothing to soften, and content is fully visible at once (motion-regression spec).
+    Content is also visible without JavaScript. */
 export function useHeroEntrance(root: React.RefObject<HTMLElement | null>) {
   useEffect(() => {
     if (!root.current) return;
@@ -108,17 +110,12 @@ export function useHeroEntrance(root: React.RefObject<HTMLElement | null>) {
     void import("gsap").then(({ default: gsap }) => {
       if (cancelled || !root.current) return;
       const mm = gsap.matchMedia(root.current);
-      mm.add({ motionOK: "(prefers-reduced-motion: no-preference)", reduce: "(prefers-reduced-motion: reduce)" }, (ctx) => {
-        const { motionOK } = ctx.conditions as { motionOK: boolean };
-        if (motionOK) {
-          gsap.timeline({ defaults: { ease: "power3.out" } })
-            .from("[data-enter]", { autoAlpha: 0, y: 18, duration: 0.7, stagger: 0.07 })
-            .from("[data-enter-visual]", { autoAlpha: 0, y: 24, scale: 0.985, duration: 0.8 }, 0.18);
-          // Browser-test observable: no scroll-linked triggers remain on public pages.
-          document.documentElement.dataset.stealthbridgeGsapTriggers = "0";
-        } else {
-          gsap.from("[data-enter], [data-enter-visual]", { autoAlpha: 0, duration: 0.15 });
-        }
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.timeline({ defaults: { ease: "power3.out" } })
+          .from("[data-enter]", { autoAlpha: 0, y: 18, duration: 0.7, stagger: 0.07 })
+          .from("[data-enter-visual]", { autoAlpha: 0, y: 24, scale: 0.985, duration: 0.8 }, 0.18);
+        // Browser-test observable: no scroll-linked triggers remain on public pages.
+        document.documentElement.dataset.stealthbridgeGsapTriggers = "0";
       });
       revert = () => mm.revert();
     });
