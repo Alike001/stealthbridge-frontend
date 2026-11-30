@@ -4,7 +4,7 @@ import {expect,test} from "@playwright/test";
 
 const productPages=[
  {route:"/discover/business",name:"Business"},
- {route:"/discover/send",name:"Send"}
+ {route:"/discover/send",name:"Personal"}
 ] as const;
 
 for(const product of productPages){
@@ -15,14 +15,14 @@ for(const product of productPages){
   expect(response?.status()).toBe(200);
   // Small viewports intentionally hide the navigation until the accessible toggle opens it.
   if(testInfo.project.name==="chromium-mobile"){
-   const menu=page.getByRole("button",{name:"Open menu"});
+   const menu=page.getByRole("button",{name:"Open navigation"});
    await expect(menu).toBeVisible();
    await menu.click();
-   await expect(page.getByRole("button",{name:"Close menu"})).toHaveAttribute("aria-expanded","true");
+   await expect(page.getByRole("button",{name:"Close navigation"})).toHaveAttribute("aria-expanded","true");
   }
-  const navigation=page.getByRole("navigation",{name:"Product navigation"});
+  // The shared site header is the only navigation; it marks the current product.
+  const navigation=page.getByRole("navigation",{name:"Main navigation"});
   await expect(navigation).toHaveCount(1);
-  await expect(navigation).toHaveAttribute("data-slot","product-navigation");
   await expect(navigation.getByRole("link",{name:product.name}))
    .toHaveAttribute("aria-current","page");
   await expect(page.locator('[data-slot="editorial-section-heading"]')).toHaveCount(3);

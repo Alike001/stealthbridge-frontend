@@ -1,12 +1,12 @@
 "use client";
 
-import {useEffect,useRef,useState} from "react";
+import {useEffect,useRef} from "react";
 import Link from "next/link";
 import gsap from "gsap";
 import {ScrollTrigger} from "gsap/ScrollTrigger";
-import {ArrowRight,ArrowUpRight,Check,ChevronDown,EyeOff,Globe2,Layers3,LockKeyhole,Menu,ShieldCheck,X} from "lucide-react";
-import {Brand} from "@/components/brand";
-import {ProductNavigation,EditorialSectionHeading,StoryActionGroup,NarrativeFeatureBlock} from "@/components/marketing/primitives";
+import {ArrowRight,ArrowUpRight,Check,ChevronDown,Globe2,Layers3,LockKeyhole} from "lucide-react";
+import {SiteShell} from "@/components/site/site-shell";
+import {EditorialSectionHeading,StoryActionGroup,NarrativeFeatureBlock} from "@/components/marketing/primitives";
 
 type Product = "business" | "send" | "platform";
 type Story = {
@@ -98,106 +98,96 @@ const stories:Record<Product,Story>={
 
 export function ProductStory({product}:{product:Product}){
  const page=useRef<HTMLDivElement>(null);
- const [menuOpen,setMenuOpen]=useState(false);
- useEffect(()=>{
-  if(!menuOpen)return;
-  const onKey=(event:KeyboardEvent)=>{if(event.key==="Escape")setMenuOpen(false);};
-  window.addEventListener("keydown",onKey);
-  return ()=>window.removeEventListener("keydown",onKey);
- },[menuOpen]);
  const data=stories[product];
  useEffect(()=>{
   if(!page.current||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   gsap.registerPlugin(ScrollTrigger);
   const ctx=gsap.context(()=>{
-   gsap.timeline({defaults:{ease:"power3.out"}})
-    .fromTo(".story-nav",{opacity:0,y:-18},{opacity:1,y:0,duration:.7})
-    .fromTo(".story-enter",{opacity:0,y:55,filter:"blur(9px)"},{opacity:1,y:0,filter:"blur(0px)",duration:1,stagger:.12},-.3)
-    .fromTo(".story-art",{opacity:0,scale:.88,y:28},{opacity:1,scale:1,y:0,duration:1.2},-.7);
-   gsap.to(".story-halo",{scale:1.18,opacity:.65,duration:4,repeat:-1,yoyo:true,ease:"sine.inOut"});
-   gsap.to(".story-core",{rotation:360,duration:45,repeat:-1,ease:"none",transformOrigin:"50% 50%"});
-   gsap.to(".story-float",{y:-13,duration:4.2,repeat:-1,yoyo:true,ease:"sine.inOut"});
+   gsap.fromTo(".story-enter",{opacity:0,y:28},{opacity:1,y:0,duration:.8,stagger:.08,ease:"power3.out"});
+   gsap.fromTo(".sb-story-art",{opacity:0,y:24,scale:.97},{opacity:1,y:0,scale:1,duration:.9,ease:"power3.out",delay:.15});
    gsap.utils.toArray<HTMLElement>(".story-reveal").forEach(item=>{
-    gsap.fromTo(item,{opacity:0,y:48},{opacity:1,y:0,duration:1.1,ease:"power3.out",scrollTrigger:{trigger:item,start:"top 90%",once:true}});
+    if(item.getBoundingClientRect().top<window.innerHeight)return;
+    ScrollTrigger.create({trigger:item,start:"top 90%",once:true,
+     onEnter:()=>gsap.fromTo(item,{opacity:0,y:20},{opacity:1,y:0,duration:.6,ease:"expo.out",clearProps:"transform,opacity"})});
    });
   },page);
-  // Browser-test observable count: never expose wallet or network state.
-  // Compare repeated client-side navigation to detect retained ScrollTriggers.
+  // Browser-test observable count: compare repeated navigation for retained ScrollTriggers.
   document.documentElement.dataset.stealthbridgeGsapTriggers=String(ScrollTrigger.getAll().length);
   return ()=>{
    ctx.revert();
    document.documentElement.dataset.stealthbridgeGsapTriggers=String(ScrollTrigger.getAll().length);
   };
  },[product]);
- return <div className={"story-page story-"+product} ref={page}>
- <div className="story-grain" aria-hidden="true"/>
- <header className="story-nav container-wide"><Brand/>
-  <ProductNavigation current={product} menuOpen={menuOpen} onNavigate={()=>setMenuOpen(false)}/>
-  <Link href="/" className="story-back">Back to home <ArrowUpRight size={15} aria-hidden/></Link>
-  <button className="mobile-toggle story-mobile-toggle" aria-label={menuOpen?"Close menu":"Open menu"} aria-expanded={menuOpen} onClick={()=>setMenuOpen(!menuOpen)}>{menuOpen?<X/>:<Menu/>}</button>
- </header>
- <main id="main-content">
-  <section className="story-hero container-wide">
-   <div className="story-content">
-    <span className="section-index story-enter"><span className="signal-dot"/> {data.eyebrow}</span>
-    <h1 className="story-enter">{data.word}<br/><em>{data.emph}</em></h1>
-    <p className="story-enter">{data.description}</p>
-    <StoryActionGroup/>
-    {product!=="platform"?<Link className="story-primary story-wallet-entry" href={"/login?next=/app/"+product}>Sign in to StealthBridge <ArrowUpRight size={16} aria-hidden/></Link>:null}
-    {product!=="platform"?<Link className="story-route-entry" href="/routes">
-     Explore configured corridors <ArrowRight size={16} aria-hidden/>
-    </Link>:null}
-   </div>
-   <div className="story-art" role="img" aria-label={"Conceptual illustration for "+data.label+", not a live transaction"}>
-    <div className="story-halo"/>
-    <div className="story-ring story-ring-outer"/>
-    <div className="story-ring story-ring-inner"/>
-    <div className="story-orbit-track story-core"><span className="story-orbit-point"/></div>
-    <div className="story-shield story-float">{product==="business"?<Layers3 size={42} strokeWidth={1.4}/>:product==="send"?<Globe2 size={42} strokeWidth={1.4}/>:<LockKeyhole size={42} strokeWidth={1.4}/>}</div>
-    <div className="story-side-note story-note-one story-float"><ShieldCheck size={15}/> Thoughtful privacy</div>
-    <div className="story-side-note story-note-two"><EyeOff size={15}/> Responsible disclosure</div>
-    <div className="story-art-caption">{data.label} <span>— Product concept</span></div>
-   </div>
-  </section>
-  <section id="story-perspective" className="story-overview">
-   <div className="container-wide">
-    <EditorialSectionHeading eyebrow="WHAT WE'RE BUILDING" title={data.visualTitle} description={data.visualSub}/>
-    <div className="story-flow story-reveal" aria-label="Illustrative product journey">
-     {data.legs.map((name,index)=><div className="story-flow-item" key={name}>
-       <span className="flow-index">0{index+1}</span>
-       <div className="story-flow-icon">{index===1?<LockKeyhole size={26}/>:index===0?<Layers3 size={26}/>:<Check size={26}/>}</div>
-       <strong>{name}</strong>
-       {index!==2&&<span className="flow-connector" aria-hidden="true"><ArrowRight size={19}/></span>}
-     </div>)}
+ const Icon=product==="business"?Layers3:product==="send"?Globe2:LockKeyhole;
+ const legIcons=[Layers3,LockKeyhole,Check];
+ return <div ref={page}><SiteShell current={product}>
+  <section className="relative overflow-hidden">
+   <div aria-hidden className="pointer-events-none absolute right-[-12rem] top-10 h-[440px] w-[440px] rounded-full bg-sb-brand-soft opacity-70 blur-3xl"/>
+   <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pb-20 pt-16 md:grid-cols-[1.1fr_0.9fr] md:px-8 md:pb-24 md:pt-24">
+    <div className="grid gap-6">
+     <span className="story-enter text-xs font-semibold uppercase tracking-[0.14em] text-sb-brand">{data.eyebrow}</span>
+     <h1 className="story-enter m-0 text-5xl font-semibold leading-[1.03] tracking-[-0.045em] text-sb-ink md:text-6xl">{data.word}<br/><span className="text-sb-brand">{data.emph}</span></h1>
+     <p className="story-enter m-0 max-w-xl text-lg leading-8 text-sb-ink-2">{data.description}</p>
+     <StoryActionGroup signInHref={product!=="platform"?"/login?next=/app/"+product:undefined}/>
+     {product!=="platform"?<Link className="story-enter inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-sb-brand hover:underline" href="/routes">Explore configured routes <ArrowRight size={15} aria-hidden/></Link>:null}
+    </div>
+    <div className="sb-story-art rounded-3xl border border-sb-line bg-sb-surface p-8 shadow-[var(--sb-shadow-2)]" role="img" aria-label={"Conceptual illustration for "+data.label+", not a live transaction"}>
+     <span className="grid h-14 w-14 place-items-center rounded-2xl bg-sb-brand-soft text-sb-brand"><Icon size={26} aria-hidden/></span>
+     <p className="mb-1 mt-6 text-lg font-semibold text-sb-ink">{data.label}</p>
+     <p className="m-0 text-sm text-sb-ink-3">Product concept · not a live transaction</p>
+     <ol className="m-0 mt-7 grid list-none gap-3 p-0">
+      {data.legs.map((leg,i)=><li key={leg} className="flex items-center gap-3 rounded-xl bg-sb-surface-2 px-4 py-3 text-sm font-medium text-sb-ink"><span className="font-mono text-xs text-sb-ink-3">0{i+1}</span>{leg}</li>)}
+     </ol>
     </div>
    </div>
   </section>
-  <section className="story-chapters container-wide">
-   {data.sections.map((section,index)=><article className="story-chapter story-reveal" key={section.number}>
-    <span className="story-chapter-number">{section.number}<span>/03</span></span>
-    <div><span className="section-index">{section.eyebrow}</span><h2>{section.title}</h2></div>
-    <p>{section.description}</p>
-   </article>)}
-  </section>
-  <section className="story-values">
-   <div className="container-wide"><EditorialSectionHeading eyebrow="OUR PRODUCT PRINCIPLES" title="Considered at every layer." description="Designed around the real responsibilities of moving value."/>
-    <div className="story-value-grid">{data.features.map(x=><NarrativeFeatureBlock key={x.index} index={x.index} title={x.title} body={x.body}/>)}</div>
+
+  <section id="story-perspective" className="border-y border-sb-line bg-sb-surface py-20 md:py-24">
+   <div className="mx-auto max-w-6xl px-5 md:px-8">
+    <EditorialSectionHeading eyebrow="What we're building" title={data.visualTitle} description={data.visualSub}/>
+    <div className="story-reveal mt-10 grid gap-4 md:grid-cols-3" aria-label="Illustrative product journey">
+     {data.legs.map((name,index)=>{const LegIcon=legIcons[index]!;return <div key={name} className="flex items-center gap-4 rounded-2xl border border-sb-line bg-sb-bg p-6">
+      <span className="grid h-11 w-11 place-items-center rounded-xl bg-sb-brand-soft text-sb-brand"><LegIcon size={20} aria-hidden/></span>
+      <div className="grid"><span className="font-mono text-xs text-sb-ink-3">0{index+1}</span><strong className="text-sb-ink">{name}</strong></div>
+     </div>;})}
+    </div>
    </div>
   </section>
-  <section className="story-faq container-wide" aria-labelledby="product-questions">
-   <EditorialSectionHeading eyebrow="QUESTIONS WORTH ASKING" title="Clarity at every step." id="product-questions" description="Know what StealthBridge is building, what privacy can and cannot mean, and what is not yet available."/>
-   <div className="story-faq-list">
-    {data.faqs.map((item,index)=><details className="story-faq-item story-reveal" key={item.question}>
-      <summary><span className="story-faq-index">0{index+1}</span><span>{item.question}</span><ChevronDown size={21} aria-hidden="true"/></summary>
-      <p>{item.answer}</p>
-    </details>)}
+
+  <section className="py-20 md:py-24">
+   <div className="mx-auto grid max-w-6xl gap-4 px-5 md:px-8">
+    {data.sections.map(section=><article className="story-reveal grid gap-4 border-b border-sb-line pb-10 pt-4 md:grid-cols-[0.15fr_0.85fr_1fr] md:gap-10" key={section.number}>
+     <span className="font-mono text-sm text-sb-ink-3">{section.number}</span>
+     <div className="grid content-start gap-2"><span className="text-xs font-semibold uppercase tracking-[0.12em] text-sb-brand">{section.eyebrow.replace(/^\d+ \/ /,"")}</span><h2 className="m-0 text-2xl font-semibold tracking-tight text-sb-ink">{section.title}</h2></div>
+     <p className="m-0 leading-7 text-sb-ink-2">{section.description}</p>
+    </article>)}
    </div>
   </section>
-  <section className="story-ending container-wide story-reveal">
-   <div><span className="section-index">STEALTHBRIDGE · LOOKING AHEAD</span><h2>{data.closing}</h2><p>{data.closingSub}</p></div>
-   <Link className="story-primary" href={data.nextHref}>{data.nextLabel}<ArrowUpRight size={18}/></Link>
+
+  <section className="border-y border-sb-line bg-sb-surface py-20 md:py-24">
+   <div className="mx-auto max-w-6xl px-5 md:px-8">
+    <EditorialSectionHeading eyebrow="Product principles" title="Considered at every layer." description="Designed around the real responsibilities of moving value."/>
+    <div className="mt-10 grid gap-5 md:grid-cols-3">{data.features.map(x=><NarrativeFeatureBlock key={x.index} index={x.index} title={x.title} body={x.body}/>)}</div>
+   </div>
   </section>
- </main>
- <footer className="story-footer container-wide"><Brand/><nav aria-label="Footer navigation"><Link href="/platform">Platform</Link><Link href="/business">Business</Link><Link href="/send">Send</Link><Link href="/">Home</Link></nav><span>Confidential payments. Without borders.</span></footer>
- </div>;
+
+  <section className="py-20 md:py-24" aria-labelledby="product-questions">
+   <div className="mx-auto max-w-6xl px-5 md:px-8">
+    <EditorialSectionHeading eyebrow="Questions" title="Clarity at every step." id="product-questions" description="What StealthBridge is building, what privacy can and cannot mean, and what is not available yet."/>
+    <div className="mt-10 grid gap-3">
+     {data.faqs.map(item=><details className="story-reveal group rounded-2xl border border-sb-line bg-sb-surface open:border-sb-brand" key={item.question}>
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-5 text-[15px] font-semibold text-sb-ink [&::-webkit-details-marker]:hidden">{item.question}<ChevronDown size={18} aria-hidden className="shrink-0 text-sb-ink-3 transition-transform group-open:rotate-180"/></summary>
+      <p className="m-0 px-6 pb-6 text-sm leading-7 text-sb-ink-2">{item.answer}</p>
+     </details>)}
+    </div>
+   </div>
+  </section>
+
+  <section className="border-t border-sb-line py-20 md:py-24">
+   <div className="story-reveal mx-auto flex max-w-6xl flex-col items-start gap-6 px-5 md:flex-row md:items-center md:justify-between md:px-8">
+    <div className="grid max-w-xl gap-3"><h2 className="m-0 text-3xl font-semibold tracking-tight text-sb-ink md:text-4xl">{data.closing}</h2><p className="m-0 text-sb-ink-2">{data.closingSub}</p></div>
+    <Link className="sb-btn sb-btn-primary sb-btn-lg" href={data.nextHref}>{data.nextLabel}<ArrowUpRight size={16} aria-hidden/></Link>
+   </div>
+  </section>
+ </SiteShell></div>;
 }

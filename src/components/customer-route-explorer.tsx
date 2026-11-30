@@ -2,8 +2,7 @@
 
 import {useCallback,useEffect,useRef,useState,type FormEvent} from "react";
 import Link from "next/link";
-import {ArrowRight,Check,Clock3,Globe2,LockKeyhole,RefreshCw,Search,ShieldCheck} from "lucide-react";
-import {Button} from "@/components/ui/button";
+import {ArrowRight,Clock3,Globe2,LockKeyhole,RefreshCw,ShieldCheck} from "lucide-react";
 import {COUNTRIES,countryName} from "@/lib/customer-countries";
 import {
  loadCustomerCorridors,validCustomerCorridorFilters,
@@ -138,106 +137,92 @@ export function CustomerRouteExplorer(){
   }
  };
  const narrowed=Boolean(filters.origin_country||filters.destination_country||filters.privacy_rail);
- return <div className="route-explorer">
-  <div className="route-explorer-grid">
-   <section className="route-filter-panel" aria-labelledby="routes-filter-title">
-    <div className="route-mini-label"><Search size={16} aria-hidden/> FIND YOUR WAY</div>
-    <h2 id="routes-filter-title">Where are you sending money?</h2>
-    <p className="route-filter-description">Choose where money starts and where it needs to go. We only show routes we can verify—never invented prices or availability.</p>
-    <div className="route-intent" role="group" aria-label="What are you planning?">
-     <button type="button" aria-pressed={intent==="personal"}
-      onClick={()=>setIntent("personal")}>For myself</button>
-     <button type="button" aria-pressed={intent==="business"}
-      onClick={()=>setIntent("business")}>For my business</button>
+ const seg=(on:boolean)=>"flex-1 rounded-full px-4 py-2 text-sm font-semibold transition-colors "+(on?"bg-sb-primary text-sb-on-primary":"text-sb-ink-2 hover:text-sb-ink");
+ return <div className="grid gap-5">
+  <div className="grid items-start gap-5 lg:grid-cols-[0.85fr_1.15fr]">
+   <section className="sb-card" aria-labelledby="routes-filter-title">
+    <div className="sb-card-intro"><h2 id="routes-filter-title">Where are you sending money?</h2>
+     <p>We only show routes we can verify, never invented prices or availability.</p></div>
+    <div className="flex rounded-full border border-sb-line bg-sb-bg p-1" role="group" aria-label="What are you planning?">
+     <button type="button" className={seg(intent==="personal")} aria-pressed={intent==="personal"} onClick={()=>setIntent("personal")}>For myself</button>
+     <button type="button" className={seg(intent==="business")} aria-pressed={intent==="business"} onClick={()=>setIntent("business")}>For my business</button>
     </div>
-    <form onSubmit={apply} className="route-filter-form">
-     <label htmlFor="route-origin">Sending from</label>
-     <select id="route-origin" value={origin} onChange={e=>setOrigin(e.target.value)}>
-      <option value="">Any sending country</option>
-      {COUNTRIES.map(([code,name])=><option key={code} value={code}>{name}</option>)}
-     </select>
-     <label htmlFor="route-destination">Receiving in</label>
-     <select id="route-destination" value={destination} onChange={e=>setDestination(e.target.value)}>
-      <option value="">Any receiving country</option>
-      {COUNTRIES.map(([code,name])=><option key={code} value={code}>{name}</option>)}
-     </select>
-
-     {validation?<p role="alert" className="route-filter-error">{validation}</p>:null}
-     <div className="route-filter-actions">
-      <Button type="submit">Check this route <ArrowRight size={16} aria-hidden/></Button>
-      <Button type="button" variant="outline" onClick={reset}>Clear</Button>
+    <form onSubmit={apply} className="sb-form-stack" style={{marginTop:20}}>
+     <label className="sb-field" htmlFor="route-origin"><span>Sending from</span>
+      <select className="sb-input" id="route-origin" value={origin} onChange={e=>setOrigin(e.target.value)}>
+       <option value="">Any sending country</option>
+       {COUNTRIES.map(([code,name])=><option key={code} value={code}>{name}</option>)}
+      </select></label>
+     <label className="sb-field" htmlFor="route-destination"><span>Receiving in</span>
+      <select className="sb-input" id="route-destination" value={destination} onChange={e=>setDestination(e.target.value)}>
+       <option value="">Any receiving country</option>
+       {COUNTRIES.map(([code,name])=><option key={code} value={code}>{name}</option>)}
+      </select></label>
+     {validation?<p role="alert" className="sb-field-error" style={{margin:0}}>{validation}</p>:null}
+     <div className="sb-form-actions">
+      <button type="submit" className="sb-btn sb-btn-primary">Check this route <ArrowRight size={15} aria-hidden/></button>
+      <button type="button" className="sb-btn sb-btn-ghost" onClick={reset}>Clear</button>
      </div>
     </form>
-    <div className="route-filter-footnote"><ShieldCheck size={17} aria-hidden/>
-     <span>No account needed to explore. Your recipient and amount stay private.</span>
-    </div>
+    <p className="sb-signin-note"><ShieldCheck size={14} aria-hidden/> No account needed to explore. Nothing you choose here is saved.</p>
    </section>
-   <section className="route-results" aria-labelledby="routes-results-title">
-    <div className="route-results-heading">
-     <div><div className="route-mini-label"><Globe2 size={16} aria-hidden/> PAYMENT ROUTES</div>
-      <h2 id="routes-results-title">Your route information</h2>
-      <p>We show only configurations we can verify. A listed route is not yet an open payment service.</p>
-     </div>
-     <Button type="button" variant="outline" size="sm"
-      disabled={state.status==="loading"||state.paging} onClick={refresh}>
-      <RefreshCw size={15} aria-hidden/> Refresh
-     </Button>
+   <section className="sb-card sb-card-flush" aria-labelledby="routes-results-title">
+    <div className="sb-card-head">
+     <div><h2 id="routes-results-title">Your route information</h2>
+      <p className="sb-subtle" style={{margin:"2px 0 0"}}>A listed route is not yet an open payment service.</p></div>
+     <button type="button" className="sb-btn sb-btn-secondary sb-btn-sm" disabled={state.status==="loading"||state.paging} onClick={refresh}>
+      <RefreshCw size={14} aria-hidden/> Refresh</button>
     </div>
-    <div className="route-result-meta" role="status" aria-live="polite">
-     {state.status==="loading"?"Checking the live catalog…":
+    <div className="sb-card-foot" role="status" aria-live="polite" style={{paddingTop:12,paddingBottom:12,borderBottom:"1px solid var(--sb-line)"}}>
+     <span className="sb-subtle">{state.status==="loading"?"Checking the live catalog…":
       state.status==="error"?"Catalog unavailable":
-      `${state.rows.length} configured route${state.rows.length===1?"":"s"} loaded`}
-     {state.checkedAt?<span>Last checked at {state.checkedAt}</span>:null}
+      `${state.rows.length} configured route${state.rows.length===1?"":"s"} loaded`}</span>
+     {state.checkedAt?<span className="sb-subtle">Last checked at {state.checkedAt}</span>:null}
     </div>
-    {state.status==="loading"?<div className="route-state" role="status">
-     <Clock3 size={26} aria-hidden/><p>Checking current route configurations.</p>
+    {state.status==="loading"?<div className="sb-empty sb-empty-compact" role="status">
+     <span className="sb-empty-icon"><Clock3 size={20} aria-hidden/></span><p>Checking current route configurations.</p>
     </div>:null}
-    {state.status==="error"?<div className="route-state route-state-error" role="alert">
-     <Globe2 size={28} aria-hidden/>
-     <h3>We can't verify routes right now.</h3>
-     <p>{state.error} We won't show made-up availability or rates.</p>
-     <Button type="button" variant="outline" onClick={refresh}>Try again</Button>
+    {state.status==="error"?<div className="sb-empty sb-empty-compact" role="alert">
+     <span className="sb-empty-icon"><Globe2 size={20} aria-hidden/></span>
+     <h3>We can&apos;t verify routes right now.</h3>
+     <p>{state.error} We won&apos;t show made-up availability or rates.</p>
+     <button type="button" className="sb-btn sb-btn-secondary sb-btn-sm" onClick={refresh}>Try again</button>
     </div>:null}
-    {state.status==="ready"&&state.rows.length===0?<div className="route-state" role="status">
-     <Globe2 size={29} aria-hidden/>
+    {state.status==="ready"&&state.rows.length===0?<div className="sb-empty sb-empty-compact" role="status">
+     <span className="sb-empty-icon"><Globe2 size={20} aria-hidden/></span>
      <h3>{narrowed?"We aren’t ready to offer this route yet.":"We’re preparing our first payment routes."}</h3>
-     <p>{narrowed?"Try another sending or receiving country. We do not show routes that have not been configured.":"As we verify partners and routes, they will appear here. We are not accepting transfers yet."}</p>
+     <p>{narrowed?"Try another sending or receiving country. We don't show routes that haven't been configured.":"As we verify partners and routes, they will appear here. We are not accepting transfers yet."}</p>
     </div>:null}
-    {state.status==="ready"&&state.rows.length>0?<div className="route-results-list">
-     {state.rows.map(row=><article className="route-card" key={row.id}>
-      <div className="route-card-top"><span className="route-record-tag"><Check size={14} aria-hidden/> Configured for review</span>
-       <span className="route-record-network">Transfers not open yet</span></div>
-      <h3 aria-label={row.origin_country+" to "+row.destination_country}>
-       <span className="route-city">{countryName(row.origin_country)}</span>
-       <span aria-hidden className="route-city-arrow">→</span>
-       <span className="route-city">{countryName(row.destination_country)}</span></h3>
-      <p className="route-card-detail">Sending asset: <strong>{row.asset_code}</strong></p>
-      <p className="route-card-detail"><LockKeyhole size={14} aria-hidden/> {privacyText(row.privacy_rail)}</p>
-      <div className="route-card-availability"><Clock3 size={16} aria-hidden/>
-       <span>Pricing and transfers are not open on this route yet.</span></div>
-      <Link className="route-card-prepare" href={"/login?"+new URLSearchParams({
+    {state.status==="ready"&&state.rows.length>0?<ul className="sb-list">
+     {state.rows.map(row=><li className="sb-route-result" key={row.id}>
+      <div className="sb-card-row" style={{alignItems:"center"}}>
+       <h3 aria-label={row.origin_country+" to "+row.destination_country}>
+        {countryName(row.origin_country)} <span aria-hidden className="sb-subtle">→</span> {countryName(row.destination_country)}</h3>
+       <span className="sb-badge" data-tone="neutral">Transfers not open yet</span>
+      </div>
+      <p className="sb-subtle" style={{margin:0}}>Sending asset <strong style={{color:"var(--sb-ink)"}}>{row.asset_code}</strong> · {privacyText(row.privacy_rail)}</p>
+      <p className="sb-subtle sb-iconline" style={{margin:0}}><Clock3 size={13} aria-hidden/> Pricing and transfers are not open on this route yet.</p>
+      <Link className="sb-link" href={"/login?"+new URLSearchParams({
        next:(intent==="business"?"/app/business/payments":"/app/send")+"?corridor="+row.id
-      }).toString()}>{intent==="business"?"Review for my business":"Review personal transfer"} <ArrowRight size={15} aria-hidden/></Link>
-     </article>)}
-    </div>:null}
-    {state.status==="ready"&&state.pageError?<p role="alert" className="route-filter-error">
-     {state.pageError}</p>:null}
-    {state.status==="ready"&&state.next?<div className="route-pagination">
-     <p>There are more matching records to load. Results so far are not the full catalog.</p>
-     <Button type="button" variant="outline" disabled={state.paging} onClick={()=>void nextPage()}>
-      {state.paging?"Loading more…":"Load more routes"} <ArrowRight size={16} aria-hidden/>
-     </Button>
+      }).toString()}>{intent==="business"?"Review for my business":"Review personal transfer"} <ArrowRight size={14} aria-hidden/></Link>
+     </li>)}
+    </ul>:null}
+    {state.status==="ready"&&state.pageError?<p role="alert" className="sb-alert" data-tone="danger" style={{margin:16}}>{state.pageError}</p>:null}
+    {state.status==="ready"&&state.next?<div className="sb-card-foot">
+     <span className="sb-subtle">More matching routes are available.</span>
+     <button type="button" className="sb-btn sb-btn-secondary sb-btn-sm" disabled={state.paging} onClick={()=>void nextPage()}>
+      {state.paging?"Loading more…":"Load more routes"} <ArrowRight size={14} aria-hidden/></button>
     </div>:null}
     {state.status==="ready"&&state.rows.length>0&&!state.next&&!state.pageError?
-     <p className="route-end-note">You've reached the end of the matching configured records.</p>:null}
+     <div className="sb-card-foot"><span className="sb-subtle">That&apos;s every matching configured route.</span></div>:null}
    </section>
   </div>
-  <aside className="route-explorer-note" aria-label="Route availability and pricing">
-   <LockKeyhole size={23} aria-hidden/><div>
-    <h2>What will my recipient actually receive?</h2>
-    <p>You deserve to see the exact receiving amount, exchange rate, fees and delivery estimate before paying. We are not issuing quotes or accepting transfers until those can be confirmed with real providers.</p>
-    <div className="route-note-links"><Link href="/send">About personal transfers <ArrowRight size={14} aria-hidden/></Link>
-     <Link href="/business">For businesses <ArrowRight size={14} aria-hidden/></Link></div>
+  <aside className="sb-card sb-iconline" aria-label="Route availability and pricing" style={{gap:14}}>
+   <LockKeyhole size={20} aria-hidden style={{color:"var(--sb-brand)"}}/><div className="grid gap-2">
+    <h2 className="sb-section-title" style={{fontSize:16}}>What will my recipient actually receive?</h2>
+    <p className="sb-muted" style={{margin:0}}>You should see the exact receiving amount, exchange rate, fees and delivery estimate before paying. We won&apos;t issue quotes or accept transfers until real providers can confirm them.</p>
+    <div className="flex flex-wrap gap-4"><Link className="sb-link" href="/send">About personal transfers <ArrowRight size={14} aria-hidden/></Link>
+     <Link className="sb-link" href="/business">For businesses <ArrowRight size={14} aria-hidden/></Link></div>
    </div>
   </aside>
  </div>;

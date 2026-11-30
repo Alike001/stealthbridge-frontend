@@ -3,29 +3,32 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight, ArrowUpRight, BadgeCheck, ChevronDown, Coins, Eye, EyeOff, Fingerprint, Globe2, KeyRound,
-  Layers3, LockKeyhole, Menu, QrCode, Receipt, Repeat2, ShieldCheck, Sparkles, X,
+  Layers3, LockKeyhole, QrCode, Receipt, Repeat2, ShieldCheck, Sparkles,
 } from "lucide-react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import gsap from "gsap";
-import { Brand } from "./brand";
-import { Button } from "./ui/button";
+import { Section, SectionHeading, SiteShell } from "@/components/site/site-shell";
 
 /**
- * Public home. Statements of fact describe what runs on Stellar Testnet today;
- * everything else is labelled "in development" or "planned". Illustrations carry
- * no amounts, balances or real account data.
+ * Public home. Facts describe what runs on Stellar Testnet today; everything
+ * else is labelled planned or not available. Illustrations carry no real data.
  *
- * Motion (GSAP): a one-time hero intro; ambient hero loops that pause off-screen;
- * a few scroll-triggered reveals that play once and only below the fold; a
- * sticky "how it works" device that follows the step in view; a scrubbed
- * roadmap line. Content is fully visible
- * without JavaScript and under prefers-reduced-motion (no GSAP runs at all).
+ * Motion (GSAP): a one-time hero intro and once-only reveals below the fold.
+ * Content is fully visible without JavaScript and under reduced motion.
  */
 
 const STEPS = [
-  { Icon: Fingerprint, title: "Create a passkey account", body: "Your phone or laptop creates a passkey, and it becomes the only key to your new Stellar account. The private key never leaves your device, and there's no seed phrase to lose.", screen: "Passkey registered", hint: "Face ID, fingerprint or device PIN" },
-  { Icon: KeyRound, title: "Review, then approve", body: "Enter a recipient and amount, check the details, and approve that one payment with your passkey. We pay the network fee, but we can't move your money.", screen: "Approve with your passkey", hint: "One approval, one payment" },
-  { Icon: BadgeCheck, title: "Confirmed by the ledger", body: "A payment counts as sent only once Stellar records it. You get a receipt with the details of what was sent.", screen: "Confirmed on Stellar", hint: "Verified against the ledger" },
+  { Icon: Fingerprint, title: "Create a passkey account", body: "Your phone or laptop creates a passkey, and it becomes the only key to your new Stellar account. No seed phrase to lose." },
+  { Icon: KeyRound, title: "Review, then approve", body: "Check the recipient and amount, then approve that one payment with your passkey. We pay the network fee but can't move your money." },
+  { Icon: BadgeCheck, title: "Confirmed by the ledger", body: "A payment counts as sent only once Stellar records it. You get a receipt with the details of what was sent." },
+] as const;
+
+const TODAY = [
+  { Icon: Fingerprint, label: "Passkey accounts" },
+  { Icon: KeyRound, label: "Device-approved payments" },
+  { Icon: Coins, label: "Network fees covered" },
+  { Icon: Receipt, label: "Ledger-confirmed receipts" },
+  { Icon: LockKeyhole, label: "Encrypted saved drafts" },
 ] as const;
 
 /** What any observer can read from a StealthBridge payment today. */
@@ -37,17 +40,23 @@ const PUBLIC_TODAY = [
 ] as const;
 
 /** Mirrors the canonical privacy lock: neither private-payment rail is available (NO_GO). */
-const PRIVACY_RESEARCH = [
-  { title: "Personal private payments", body: "A shielded pool that could hide who pays whom inside the pool. Deposits and withdrawals would still be public." },
-  { title: "Business confidential amounts", body: "Confidential tokens that could hide amounts between known businesses. Who pays whom stays visible." },
+const PRIVACY_LATER = [
+  { title: "Personal private payments", body: "Could hide who pays whom inside a shielded pool. Deposits and withdrawals would still be public." },
+  { title: "Business confidential amounts", body: "Could hide amounts between known businesses. Who pays whom stays visible." },
+] as const;
+
+const PRINCIPLES = [
+  { Icon: ShieldCheck, title: "Evidence, not assertions", body: "“Confirmed” and “completed” come from what the ledger records, never from a screen that says so." },
+  { Icon: LockKeyhole, title: "Protected where it matters", body: "Keys stay on your device and drafts are encrypted. On-chain privacy only from audited, open systems." },
+  { Icon: Sparkles, title: "Open by default", body: "Contracts, backend, SDK and app are open source, so anyone can check how money and data move." },
 ] as const;
 
 const ROADMAP = [
-  { Icon: Coins, title: "USDC & trustlines", body: "Hold and send Testnet USDC from your account.", state: "Planned" },
-  { Icon: Repeat2, title: "Path payments", body: "Send one asset, deliver another, with a live quote before you approve.", state: "Planned" },
-  { Icon: Globe2, title: "Anchors", body: "Deposit and withdraw through licensed Stellar anchors.", state: "Planned" },
-  { Icon: QrCode, title: "Payment requests", body: "Share a link or QR code to get paid.", state: "Planned" },
-  { Icon: EyeOff, title: "Private payments", body: "Only after an audited system passes our release checks.", state: "Planned" },
+  { Icon: Coins, title: "USDC & trustlines", body: "Hold and send Testnet USDC from your account." },
+  { Icon: Repeat2, title: "Path payments", body: "Send one asset, deliver another, with a live quote first." },
+  { Icon: Globe2, title: "Anchors", body: "Deposit and withdraw through licensed Stellar anchors." },
+  { Icon: QrCode, title: "Payment requests", body: "Share a link to get paid." },
+  { Icon: EyeOff, title: "Private payments", body: "Only after an audited system passes our release checks." },
 ] as const;
 
 const FAQ = [
@@ -57,58 +66,42 @@ const FAQ = [
   ["Is it open source?", "Yes. Contracts, backend, SDK and app are open source. The TypeScript SDK is published on npm as @stealthbridge/sdk."],
 ] as const;
 
+const PRODUCTS = {
+  business: {
+    tab: "Business settlement", Icon: Layers3, title: "One workspace for business payments.",
+    body: "Organization profiles, team roles, and single or batch payment planning checked before anything is signed. Confidential amounts are not available yet.",
+    href: "/business", cta: "Discover StealthBridge Business", from: "Your business", to: "Supplier",
+  },
+  send: {
+    tab: "Personal remittance", Icon: Globe2, title: "A quieter way to send money home.",
+    body: "A passkey account you control, payments you approve one by one, and a receipt for each. Local-currency payouts need licensed partners and aren't live yet.",
+    href: "/send", cta: "Discover StealthBridge Send", from: "You", to: "Family",
+  },
+} as const;
+
 export function Home() {
   const root = useRef<HTMLDivElement>(null);
-  const [mobileMenu, setMobileMenu] = useState(false);
   const [rail, setRail] = useState<"business" | "send">("business");
-  const [step, setStep] = useState(0);
-
-  useEffect(() => {
-    if (!mobileMenu) return;
-    const handleKey = (event: KeyboardEvent) => { if (event.key === "Escape") setMobileMenu(false); };
-    window.addEventListener("keydown", handleKey);
-    return () => window.removeEventListener("keydown", handleKey);
-  }, [mobileMenu]);
+  const product = PRODUCTS[rail];
 
   useEffect(() => {
     if (!root.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     gsap.registerPlugin(ScrollTrigger);
     const ctx = gsap.context(() => {
-      // 1. Hero: one-time intro, never scroll-dependent.
       gsap.timeline({ defaults: { ease: "power3.out" } })
-        .fromTo(".site-header", { opacity: 0, y: -16 }, { opacity: 1, y: 0, duration: 0.7 })
-        .fromTo(".hero-reveal", { opacity: 0, y: 40, filter: "blur(10px)" }, { opacity: 1, y: 0, filter: "blur(0px)", stagger: 0.1, duration: 0.95 }, -0.35)
-        .fromTo(".routing-board", { opacity: 0, y: 40, rotateY: 10, scale: 0.95 }, { opacity: 1, y: 0, rotateY: -5, scale: 1, duration: 1.2, ease: "power4.out" }, -0.75)
-        .fromTo(".floating-receipt", { opacity: 0, x: -28, y: 16 }, { opacity: 1, x: 0, y: 0, duration: 0.9 }, -0.3);
-
-      // Ambient loops only while the hero is on screen.
-      const ambient = gsap.timeline({ paused: true });
-      ambient.to(".ambient-halo", { scale: 1.14, opacity: 0.7, duration: 4.7, repeat: -1, yoyo: true, ease: "sine.inOut" }, 0)
-        .to(".routing-board", { y: -10, duration: 5.5, repeat: -1, yoyo: true, ease: "sine.inOut" }, 0)
-        .to(".floating-receipt", { y: -14, duration: 3.8, repeat: -1, yoyo: true, ease: "sine.inOut" }, 0);
-      ScrollTrigger.create({ trigger: ".hero", start: "top bottom", end: "bottom top", onToggle: (self) => (self.isActive ? ambient.play() : ambient.pause()) });
-
-      // 2. A few chosen reveals: once, below the fold only, hidden only right before they run.
+        .fromTo(".hero-reveal", { opacity: 0, y: 28 }, { opacity: 1, y: 0, stagger: 0.08, duration: 0.8 })
+        .fromTo(".hero-card", { opacity: 0, y: 32, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.9 }, "-=0.55");
+      gsap.to(".hero-float", { y: -8, duration: 3.6, repeat: -1, yoyo: true, ease: "sine.inOut" });
       gsap.utils.toArray<HTMLElement>(".lp-reveal").forEach((el) => {
         if (el.getBoundingClientRect().top < window.innerHeight) return;
         const items = el.querySelectorAll<HTMLElement>(".lp-reveal-item");
         const targets: HTMLElement[] = items.length ? Array.from(items) : [el];
         ScrollTrigger.create({
           trigger: el, start: "top 88%", once: true,
-          onEnter: () => gsap.fromTo(targets, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.6, ease: "expo.out", stagger: 0.09, clearProps: "transform,opacity" }),
+          onEnter: () => gsap.fromTo(targets, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.55, ease: "expo.out", stagger: 0.08, clearProps: "transform,opacity" }),
         });
       });
-
-      // 3. "How it works": the sticky device follows whichever step is in view.
-      gsap.utils.toArray<HTMLElement>(".lp-step").forEach((el, index) => {
-        ScrollTrigger.create({ trigger: el, start: "top 62%", end: "bottom 62%", onToggle: (self) => { if (self.isActive) setStep(index); } });
-      });
-      gsap.fromTo(".lp-how-progress span", { scaleY: 0 }, { scaleY: 1, ease: "none", scrollTrigger: { trigger: ".lp-how-steps", start: "top 62%", end: "bottom 62%", scrub: true } });
-
-      // 4. Roadmap line draws with scroll (scrubbed: linear, no duration).
-      gsap.fromTo(".lp-road-line span", { scaleX: 0 }, { scaleX: 1, ease: "none", scrollTrigger: { trigger: ".lp-road-list", start: "top 85%", end: "bottom 60%", scrub: true } });
     }, root);
-    // Browser-test observable count: never expose wallet or network state.
     document.documentElement.dataset.stealthbridgeGsapTriggers = String(ScrollTrigger.getAll().length);
     return () => {
       ctx.revert();
@@ -118,140 +111,213 @@ export function Home() {
 
   useEffect(() => {
     if (!root.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const item = root.current.querySelector(".product-feature");
-    if (!item) return;
-    gsap.fromTo(item, { opacity: 0.6, y: 10, filter: "blur(2px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.45, ease: "power2.out", overwrite: true });
+    const el = root.current.querySelector(".product-feature");
+    if (el) gsap.fromTo(el, { opacity: 0.6, y: 8 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out", overwrite: true });
   }, [rail]);
 
-  const current = STEPS[step];
-  return <div ref={root} className="page-frame">
-    <div className="noise" aria-hidden="true" />
-    <header className="site-header container-wide"><Brand />
-      <nav id="stealthbridge-site-navigation" className={mobileMenu ? "nav-links nav-open" : "nav-links"} aria-label="Main navigation">
-        <Link href="/platform" onClick={() => setMobileMenu(false)}>Privacy & trust</Link>
-        <Link href="/business" onClick={() => setMobileMenu(false)}>For business</Link>
-        <Link href="/send" onClick={() => setMobileMenu(false)}>For people</Link>
-        <a href="#principles" onClick={() => setMobileMenu(false)}>Our approach</a>
-      </nav>
-      <div className="header-actions"><span className="network-chip"><i /> Live on Stellar Testnet</span>
-        <Link className="nav-cta" href="/login">Sign in <ArrowUpRight size={15} /></Link></div>
-      <button type="button" className="mobile-toggle" aria-controls="stealthbridge-site-navigation" aria-label={mobileMenu ? "Close navigation" : "Open navigation"} aria-expanded={mobileMenu} onClick={() => setMobileMenu(!mobileMenu)}>{mobileMenu ? <X /> : <Menu />}</button>
-    </header>
-
-    <main id="main-content">
-      <section className="hero container-wide">
-        <div className="hero-copy">
-          <div className="hero-reveal kicker"><span className="signal-dot" /> Passkey payments on Stellar <span className="kicker-rule" /></div>
-          <h1 className="hero-reveal">Money moves.<br /><span className="quiet-title">Life stays yours.</span></h1>
-          <p className="hero-reveal hero-lead">A Stellar account secured by your device&apos;s passkey, for people sending money home and businesses paying across borders. You approve every payment; nothing counts as sent until the ledger confirms it.</p>
-          <div className="hero-reveal hero-buttons">
-            <Button size="lg" asChild><Link href="/business">StealthBridge Business <ArrowUpRight size={17} /></Link></Button>
-            <Button size="lg" variant="outline" asChild><Link href="/send">StealthBridge Send <ArrowRight size={17} /></Link></Button>
-          </div>
-          <div className="hero-reveal hero-note"><ShieldCheck size={16} /><span>Stellar Testnet only: no real money moves. Payments are public on Stellar.</span></div>
-        </div>
-        <div className="hero-art" role="group" aria-label="Illustration of the StealthBridge payment journey, not real account data">
-          <div className="ambient-halo" /><div className="orbital orbital-one" aria-hidden="true" /><div className="orbital orbital-two" aria-hidden="true" />
-          <div className="routing-board">
-            <div className="board-top"><div><span className="board-eyebrow">YOUR MONEY, YOUR DEVICE</span>
-              <strong>One clear journey, start to finish.</strong></div><span className="board-live"><span /> Live on Testnet</span></div>
-            <div className="consumer-journey">
-              <div className="consumer-journey-hero"><span>01 · YOUR ACCOUNT</span><h3>Closer, even across borders.</h3>
-                <p>A smart account only your passkey can spend from.</p></div>
-              <div className="consumer-journey-step"><span className="consumer-step-symbol"><Fingerprint size={21} /></span><div><strong>Approve on your device</strong><small>Face ID, fingerprint or PIN</small></div><ArrowRight size={19} /></div>
-              <div className="consumer-journey-step"><span className="consumer-step-symbol"><ShieldCheck size={21} /></span><div><strong>Know before you approve</strong><small>Recipient, amount and fee, checked in your browser</small></div><ArrowRight size={19} /></div>
-              <div className="consumer-journey-step"><span className="consumer-step-symbol"><BadgeCheck size={21} /></span><div><strong>Confirmed by the ledger</strong><small>Complete only when Stellar records it</small></div><ArrowRight size={19} /></div>
-            </div>
-            <div className="board-footer"><span>Illustration · not real account data</span><Link href="/login">Open the app <ArrowRight size={14} /></Link></div>
-          </div>
-          <div className="floating-receipt"><div className="floating-icon"><ShieldCheck size={17} /></div><div><span>No imaginary delivery</span><strong>Ledger-verified</strong></div><span className="receipt-tag">Trust</span></div>
-        </div>
-      </section>
-
-      <section id="infrastructure" className="border-y border-sb-line bg-sb-deep/80" aria-label="Working today on Stellar Testnet">
-        <div className="container-wide flex flex-wrap items-center gap-x-10 gap-y-4 py-7">
-          <span className="inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.14em] text-sb-mint"><span className="signal-dot" /> Working today on Testnet</span>
-          <ul className="flex flex-1 flex-wrap justify-between gap-x-8 gap-y-3 text-[13px] font-semibold text-sb-muted [&_li]:inline-flex [&_li]:items-center [&_li]:gap-2 [&_svg]:text-sb-mint">
-            <li><Fingerprint size={16} aria-hidden /> Passkey smart accounts</li>
-            <li><KeyRound size={16} aria-hidden /> Device-approved payments</li>
-            <li><Coins size={16} aria-hidden /> Sponsored network fees</li>
-            <li><Receipt size={16} aria-hidden /> Ledger-verified receipts</li>
-            <li><LockKeyhole size={16} aria-hidden /> Encrypted payment drafts</li>
-          </ul>
-        </div>
-      </section>
-
-      <section id="how" className="container-wide py-28 max-md:py-20" aria-labelledby="how-title">
-        <div className="section-heading lp-reveal"><div><span className="section-index lp-reveal-item">How it works</span><h2 id="how-title" className="lp-reveal-item">Three steps.<br />No seed phrase.</h2></div>
-          <p className="lp-reveal-item">Sign in with a Stellar wallet once. From then on, every payment is a review and a tap on your own device.</p></div>
-        <div className="grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] items-start gap-16 max-lg:grid-cols-1 max-lg:gap-10">
-          <div className="sticky top-28 max-lg:static max-lg:hidden" aria-hidden="true">
-            <div className="relative mx-auto flex aspect-[9/14] w-full max-w-[340px] flex-col rounded-[34px] border border-sb-mint/25 bg-gradient-to-b from-sb-raised to-sb-deep p-6 shadow-[0_40px_90px_-40px_rgba(0,0,0,.85),0_0_0_8px_rgba(128,246,219,.04)]">
-              <div className="flex items-center justify-between text-xs font-semibold text-sb-muted"><span>StealthBridge</span><span className="rounded-full bg-sb-amber/15 px-2.5 py-1 text-[11px] font-bold text-sb-amber">Testnet</span></div>
-              <div className="my-auto grid animate-[sb-enter_420ms_var(--ease-sb-enter)_both] justify-items-center gap-3 text-center motion-reduce:animate-none" key={step}>
-                <span className="grid size-20 place-items-center rounded-[26px] border border-sb-mint/35 bg-sb-mint/10 text-sb-mint shadow-[0_0_60px_-12px_rgba(128,246,219,.45)]"><current.Icon size={30} strokeWidth={1.6} /></span>
-                <strong className="mt-2 text-lg tracking-tight text-sb-ink">{current.screen}</strong>
-                <small className="text-[13px] text-sb-subtle">{current.hint}</small>
+  return (
+    <div ref={root}>
+      <SiteShell current="home">
+        {/* Hero */}
+        <section className="relative overflow-hidden">
+          <div aria-hidden className="pointer-events-none absolute right-[-12rem] top-10 h-[480px] w-[480px] rounded-full bg-sb-brand-soft opacity-70 blur-3xl" />
+          <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-5 pb-20 pt-16 md:grid-cols-[1.05fr_0.95fr] md:px-8 md:pb-28 md:pt-24">
+            <div className="grid gap-6">
+              <span className="hero-reveal inline-flex w-fit items-center gap-2 rounded-full border border-sb-line bg-sb-surface px-3 py-1 text-xs font-semibold text-sb-ink-2">
+                <span className="h-1.5 w-1.5 rounded-full bg-sb-brand" /> Cross-border payments on Stellar
+              </span>
+              <h1 className="hero-reveal m-0 text-5xl font-semibold leading-[1.02] tracking-[-0.045em] text-sb-ink md:text-6xl">
+                Money moves.<br /><span className="text-sb-brand">Life stays yours.</span>
+              </h1>
+              <p className="hero-reveal m-0 max-w-xl text-lg leading-8 text-sb-ink-2">
+                A Stellar account secured by your device&apos;s passkey, for people sending money home and businesses paying across borders. You approve every payment; nothing counts as sent until the ledger confirms it.
+              </p>
+              <div className="hero-reveal flex flex-wrap items-center gap-3">
+                <Link href="/login" className="sb-btn sb-btn-primary sb-btn-lg">Get started <ArrowRight size={16} aria-hidden /></Link>
+                <a href="#how" className="sb-btn sb-btn-secondary sb-btn-lg">See how it works</a>
               </div>
-              <div className="flex justify-center gap-2">{STEPS.map((s, i) => <span key={s.title} data-active={i === step} className="h-1.5 w-1.5 rounded-full bg-sb-line transition-[width,background-color] duration-300 ease-sb-enter data-[active=true]:w-6 data-[active=true]:bg-sb-mint" />)}</div>
-              <span className="mt-4 text-center text-[11px] uppercase tracking-[0.12em] text-sb-subtle">Illustration</span>
+              <p className="hero-reveal m-0 flex items-center gap-2 text-sm text-sb-ink-3">
+                <ShieldCheck size={15} aria-hidden className="text-sb-brand" /> Stellar Testnet only: no real money moves. Payments are public on Stellar.
+              </p>
+            </div>
+            <div className="hero-card relative" role="group" aria-label="Illustration of a StealthBridge payment, not real account data">
+              <div className="rounded-3xl border border-sb-line bg-sb-surface p-6 shadow-[var(--sb-shadow-2)]">
+                <div className="flex items-center justify-between text-xs font-semibold text-sb-ink-3">
+                  <span>New payment</span><span className="rounded-full bg-sb-warning-soft px-2.5 py-1 text-sb-warning">Testnet</span>
+                </div>
+                <div className="mt-6 grid gap-3">
+                  {[["To", "Family · G…7JZX"], ["Amount", "125.00 XLM"], ["Network fee", "Covered by StealthBridge"]].map(([k, v]) => (
+                    <div key={k} className="flex items-center justify-between rounded-xl bg-sb-surface-2 px-4 py-3 text-sm">
+                      <span className="text-sb-ink-3">{k}</span><span className="font-medium text-sb-ink">{v}</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-5 flex items-center gap-3 rounded-xl border border-sb-line px-4 py-3">
+                  <span className="grid h-10 w-10 place-items-center rounded-xl bg-sb-brand-soft text-sb-brand"><Fingerprint size={20} aria-hidden /></span>
+                  <div className="grid text-sm"><strong className="text-sb-ink">Approve with your passkey</strong><span className="text-sb-ink-3">Face ID, fingerprint or PIN</span></div>
+                </div>
+                <p className="mb-0 mt-4 text-center text-[11px] uppercase tracking-[0.12em] text-sb-ink-3">Illustration · not real account data</p>
+              </div>
+              <div className="hero-float absolute -right-4 -top-5 hidden items-center gap-3 rounded-2xl border border-sb-line bg-sb-surface px-4 py-3 shadow-[var(--sb-shadow-2)] sm:flex">
+                <BadgeCheck size={18} aria-hidden className="text-sb-success" />
+                <div className="grid text-xs"><span className="text-sb-ink-3">Receipt</span><strong className="text-sb-ink">Confirmed on Stellar</strong></div>
+              </div>
             </div>
           </div>
-          <div className="lp-how-steps relative grid gap-5 pl-10">
-            <div className="lp-how-progress absolute top-2 bottom-2 left-3 w-px bg-sb-line [&>span]:block [&>span]:h-full [&>span]:w-full [&>span]:origin-top [&>span]:bg-sb-mint" aria-hidden="true"><span /></div>
-            {STEPS.map(({ Icon, title, body }, i) => (
-              <article key={title} className="lp-step group rounded-2xl border border-sb-line bg-sb-surface/60 p-7 transition-[border-color,background-color,opacity] duration-300 ease-sb-enter lg:min-h-[44vh] lg:opacity-55 lg:data-[active=true]:border-sb-mint/40 lg:data-[active=true]:bg-sb-surface lg:data-[active=true]:opacity-100" data-active={i === step}>
-                <span className="font-mono text-xs text-sb-subtle">0{i + 1}</span>
-                <span className="mt-5 grid size-11 place-items-center rounded-xl bg-sb-mint/10 text-sb-mint"><Icon size={20} aria-hidden /></span>
-                <h3 className="mt-5 text-2xl font-semibold tracking-[-0.03em] text-sb-ink">{title}</h3>
-                <p className="mt-3 max-w-xl text-[15px] leading-7 text-sb-muted">{body}</p>
-              </article>
+        </section>
+
+        {/* Working today */}
+        <section aria-label="Working today on Stellar Testnet" className="border-y border-sb-line bg-sb-surface">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-3 px-5 py-6 md:px-8">
+            <span className="text-xs font-semibold uppercase tracking-[0.14em] text-sb-brand">Working today on Testnet</span>
+            <ul className="m-0 flex flex-1 list-none flex-wrap gap-x-7 gap-y-2 p-0 text-sm font-medium text-sb-ink-2">
+              {TODAY.map(({ Icon, label }) => <li key={label} className="inline-flex items-center gap-2"><Icon size={15} aria-hidden className="text-sb-brand" />{label}</li>)}
+            </ul>
+          </div>
+        </section>
+
+        {/* How it works */}
+        <Section id="how" label="how-title">
+          <div className="lp-reveal">
+            <SectionHeading id="how-title" eyebrow="How it works" title="Three steps. No seed phrase." lead="Sign in with a Stellar wallet once. From then on, every payment is a review and a tap on your own device." />
+            <ol className="m-0 mt-12 grid list-none gap-5 p-0 md:grid-cols-3">
+              {STEPS.map(({ Icon, title, body }, i) => (
+                <li key={title} className="lp-reveal-item rounded-2xl border border-sb-line bg-sb-surface p-7">
+                  <div className="flex items-center justify-between">
+                    <span className="grid h-11 w-11 place-items-center rounded-xl bg-sb-brand-soft text-sb-brand"><Icon size={20} aria-hidden /></span>
+                    <span className="font-mono text-xs text-sb-ink-3">0{i + 1}</span>
+                  </div>
+                  <h3 className="mb-2 mt-6 text-lg font-semibold tracking-tight text-sb-ink">{title}</h3>
+                  <p className="m-0 text-[15px] leading-7 text-sb-ink-2">{body}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </Section>
+
+        {/* Products */}
+        <Section id="products" tone="raised" label="products-title">
+          <SectionHeading id="products-title" eyebrow="Our products" title="One purpose. Built for real life." lead="One account model, two experiences: people sending money home, and businesses paying across borders." />
+          <div className="mt-10 inline-flex rounded-full border border-sb-line bg-sb-bg p-1" role="group" aria-label="Product preview">
+            {(["business", "send"] as const).map((k) => (
+              <button key={k} type="button" aria-pressed={rail === k} onClick={() => setRail(k)}
+                className="rounded-full px-4 py-2 text-sm font-semibold text-sb-ink-2 transition-colors aria-pressed:bg-sb-primary aria-pressed:text-sb-on-primary">
+                {PRODUCTS[k].tab}
+              </button>
             ))}
           </div>
-        </div>
-      </section>
-
-      <section id="products" className="products-section container-wide"><div className="section-heading"><div><span className="section-index">Our products</span><h2>One purpose.<br />Built for real life.</h2></div><p>One account model, two experiences: for institutions settling across borders, and for people sending money home.</p></div>
-        <div className="product-switch" role="group" aria-label="Product preview"><button aria-pressed={rail === "business"} onClick={() => setRail("business")} className={rail === "business" ? "selected" : ""}>Business settlement</button><button aria-pressed={rail === "send"} onClick={() => setRail("send")} className={rail === "send" ? "selected" : ""}>Personal remittance</button></div>
-        <div className="product-feature"><div className="feature-text"><div className="feature-icon">{rail === "business" ? <Layers3 size={24} /> : <Globe2 size={24} />}</div><h3>{rail === "business" ? "One workspace for business payments." : "A quieter way to send money home."}</h3><p>{rail === "business" ? "A workspace for teams: organization profiles, roles, and single or batch payment planning checked before anything is signed. Confidential amounts are not available yet." : "A passkey account you control, payments you approve one by one, and a receipt for each. Local-currency payouts need licensed anchor partners and aren't live yet."}</p><Link href={rail === "business" ? "/business" : "/send"} className="text-link">Discover StealthBridge {rail === "business" ? "Business" : "Send"} <ArrowUpRight size={17} /></Link></div><div className="feature-visual"><span className="diagram-caption">PRODUCT CONCEPT · NOT LIVE PAYMENT DATA</span><div className="demo-path"><div className="path-node"><span>{rail === "business" ? "Institution A" : "Sender"}</span><strong>Origin</strong></div><div className="path-line"><i /><small>Stellar</small></div><div className="path-node"><BadgeCheck /><span>Ledger confirms</span></div><div className="path-line"><i /></div><div className="path-node"><span>{rail === "business" ? "Institution B" : "Recipient"}</span><strong>Destination</strong></div></div><div className="diagram-bottom"><span>Public on Stellar today</span><span>Concept · not payment data</span></div></div></div></section>
-
-      <section id="privacy" className="border-y border-sb-line bg-sb-deep py-24 max-md:py-16" aria-labelledby="privacy-title">
-        <div className="container-wide">
-          <div className="section-heading lp-reveal"><div><span className="section-index lp-reveal-item">Privacy, honestly</span><h2 id="privacy-title" className="lp-reveal-item">What the ledger sees.</h2></div>
-            <p className="lp-reveal-item">Stellar is a public ledger. Here is exactly what a StealthBridge payment reveals today, and where private payments really stand.</p></div>
-          <div className="grid grid-cols-[1.1fr_0.9fr] gap-5 max-lg:grid-cols-1">
-            <div className="rounded-3xl border border-sb-amber/25 bg-sb-surface/70 p-7">
-              <div className="mb-5 flex items-center gap-2.5 text-sb-ink [&>svg]:text-sb-muted"><Eye size={17} aria-hidden /><strong>Every payment today</strong><span className="ml-auto rounded-full bg-sb-amber/15 px-3 py-1 text-xs font-bold text-sb-amber">Public</span></div>
-              <dl className="divide-y divide-sb-line">{PUBLIC_TODAY.map(([k, v]) => <div key={k} className="grid grid-cols-[150px_1fr] gap-4 py-3.5 text-sm max-sm:grid-cols-1 max-sm:gap-1"><dt className="text-sb-subtle">{k}</dt><dd className="font-medium text-sb-amber">{v}</dd></div>)}</dl>
-              <p className="mt-5 text-[13px] leading-6 text-sb-subtle">Saved drafts are encrypted in your browser, but that isn&apos;t on-chain privacy.</p>
+          <div className="product-feature mt-6 grid overflow-hidden rounded-3xl border border-sb-line bg-sb-bg md:grid-cols-2">
+            <div className="grid content-start gap-4 p-8 md:p-10">
+              <span className="grid h-12 w-12 place-items-center rounded-2xl bg-sb-brand-soft text-sb-brand"><product.Icon size={22} aria-hidden /></span>
+              <h3 className="m-0 text-2xl font-semibold tracking-tight text-sb-ink">{product.title}</h3>
+              <p className="m-0 leading-7 text-sb-ink-2">{product.body}</p>
+              <Link href={product.href} className="inline-flex w-fit items-center gap-1.5 font-semibold text-sb-brand hover:underline">{product.cta} <ArrowUpRight size={16} aria-hidden /></Link>
             </div>
-            <div className="rounded-3xl border border-sb-line bg-sb-surface/50 p-7">
-              <div className="mb-5 flex items-center gap-2.5 text-sb-ink [&>svg]:text-sb-muted"><EyeOff size={17} aria-hidden /><strong>Private payments</strong><span className="ml-auto rounded-full bg-sb-raised px-3 py-1 text-xs font-bold text-sb-muted">Not available yet</span></div>
-              <ul className="grid gap-4">{PRIVACY_RESEARCH.map(({ title, body }) => <li key={title}><strong className="text-sm text-sb-ink">{title}</strong><p className="mt-1 text-[13px] leading-6 text-sb-muted">{body}</p></li>)}</ul>
-              <p className="mt-5 text-[13px] leading-6 text-sb-subtle">Neither protects any payment today. They ship only after independent audits and our release checks pass. <Link className="text-sb-mint underline-offset-4 hover:underline" href="/platform">How we decide</Link></p>
+            <div className="grid content-center gap-4 border-t border-sb-line bg-sb-surface p-8 md:border-l md:border-t-0 md:p-10">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-sb-ink-3">Product concept · not payment data</span>
+              <div className="flex items-center gap-3">
+                {[product.from, "Ledger confirms", product.to].map((label, i) => (
+                  <div key={label} className="contents">
+                    <div className={"grid flex-1 place-items-center gap-1 rounded-xl border px-3 py-4 text-center text-sm font-semibold " + (i === 1 ? "border-sb-brand bg-sb-brand-soft text-sb-brand" : "border-sb-line bg-sb-bg text-sb-ink")}>
+                      {i === 1 ? <BadgeCheck size={18} aria-hidden /> : null}{label}
+                    </div>
+                    {i < 2 ? <ArrowRight size={16} aria-hidden className="shrink-0 text-sb-ink-3" /> : null}
+                  </div>
+                ))}
+              </div>
+              <span className="text-xs text-sb-ink-3">Public on Stellar today</span>
             </div>
           </div>
-        </div>
-      </section>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link href="/business" className="sb-btn sb-btn-secondary">StealthBridge Business</Link>
+            <Link href="/send" className="sb-btn sb-btn-secondary">StealthBridge Send</Link>
+          </div>
+        </Section>
 
-      <section id="principles" className="principles-section !bg-sb-navy !text-sb-ink [&_.section-index]:!text-sb-mint [&_.section-heading>p]:!text-sb-muted [&_article]:!border-sb-line [&_article]:!bg-sb-surface/70 [&_article_svg]:!text-sb-mint [&_article_p]:!text-sb-muted"><div className="container-wide"><div className="section-heading"><div><span className="section-index">Built with restraint</span><h2>Privacy you can reason about.</h2></div><p>Progress without shortcuts. A privacy claim appears here only after the mechanism behind it is implemented and verified.</p></div><div className="principle-grid lp-reveal"><article className="lp-reveal-item"><ShieldCheck /><h3>Evidence, not assertions</h3><p>&ldquo;Completed&rdquo;, &ldquo;verified&rdquo; and &ldquo;private&rdquo; are derived from observed chain evidence, never from a client claim.</p></article><article className="lp-reveal-item"><LockKeyhole /><h3>Protected where it matters</h3><p>Keys stay on your device and drafts are encrypted. We will only offer on-chain privacy from audited, open systems, never home-made cryptography.</p></article><article className="lp-reveal-item"><Sparkles /><h3>Open by default</h3><p>Contracts, backend, SDK and app are open source, so anyone can check how money and data move.</p></article></div></div></section>
+        {/* Privacy, honestly */}
+        <Section id="privacy" label="privacy-title">
+          <div className="lp-reveal">
+            <SectionHeading id="privacy-title" eyebrow="Privacy, honestly" title="What the ledger sees." lead="Stellar is a public ledger. Here is exactly what a StealthBridge payment reveals today, and where private payments really stand." />
+            <div className="mt-10 grid gap-5 lg:grid-cols-[1.1fr_0.9fr]">
+              <div className="lp-reveal-item rounded-2xl border border-sb-line bg-sb-surface p-7">
+                <div className="mb-4 flex items-center gap-2.5"><Eye size={17} aria-hidden className="text-sb-ink-3" /><strong className="text-sb-ink">Every payment today</strong>
+                  <span className="ml-auto rounded-full bg-sb-warning-soft px-3 py-1 text-xs font-semibold text-sb-warning">Public</span></div>
+                <dl className="m-0 divide-y divide-sb-line">
+                  {PUBLIC_TODAY.map(([k, v]) => (
+                    <div key={k} className="grid grid-cols-[150px_1fr] gap-4 py-3 text-sm max-sm:grid-cols-1 max-sm:gap-1"><dt className="text-sb-ink-3">{k}</dt><dd className="m-0 font-medium text-sb-ink">{v}</dd></div>
+                  ))}
+                </dl>
+                <p className="mb-0 mt-4 text-sm text-sb-ink-3">Saved drafts are encrypted in your browser, but that isn&apos;t on-chain privacy.</p>
+              </div>
+              <div className="lp-reveal-item rounded-2xl border border-sb-line bg-sb-surface p-7">
+                <div className="mb-4 flex items-center gap-2.5"><EyeOff size={17} aria-hidden className="text-sb-ink-3" /><strong className="text-sb-ink">Private payments</strong>
+                  <span className="ml-auto rounded-full bg-sb-surface-2 px-3 py-1 text-xs font-semibold text-sb-ink-2">Not available yet</span></div>
+                <ul className="m-0 grid list-none gap-4 p-0">
+                  {PRIVACY_LATER.map(({ title, body }) => <li key={title}><strong className="text-sm text-sb-ink">{title}</strong><p className="mb-0 mt-1 text-sm leading-6 text-sb-ink-2">{body}</p></li>)}
+                </ul>
+                <p className="mb-0 mt-4 text-sm text-sb-ink-3">Neither protects any payment today. <Link className="font-medium text-sb-brand hover:underline" href="/platform">How we decide</Link></p>
+              </div>
+            </div>
+          </div>
+        </Section>
 
-      <section id="next" className="container-wide py-28 max-md:py-20" aria-labelledby="next-title">
-        <div className="section-heading"><div><span className="section-index">What&apos;s next</span><h2 id="next-title">Planned, not promised.</h2></div>
-          <p>Each item ships to Testnet first, with tests and on-chain evidence, before it is described as available.</p></div>
-        <div className="lp-road-line relative mb-8 h-px bg-sb-line max-lg:hidden [&>span]:absolute [&>span]:inset-0 [&>span]:origin-left [&>span]:bg-gradient-to-r [&>span]:from-sb-mint [&>span]:to-sb-sky" aria-hidden="true"><span /></div>
-        <ol className="lp-road-list grid grid-cols-5 gap-5 max-lg:grid-cols-2 max-sm:grid-cols-1">
-          {ROADMAP.map(({ Icon, title, body, state }) => <li key={title} className="flex flex-col gap-3 rounded-2xl border border-sb-line bg-sb-surface/50 p-5"><span className="grid size-10 place-items-center rounded-full border border-sb-mint/30 bg-sb-navy text-sb-mint"><Icon size={18} aria-hidden /></span><span className={"w-fit rounded-full px-2.5 py-0.5 text-[11px] font-bold " + "bg-sb-raised text-sb-subtle"}>{state}</span><h3 className="text-base font-semibold text-sb-ink">{title}</h3><p className="text-[13px] leading-6 text-sb-muted">{body}</p></li>)}
-        </ol>
-      </section>
+        {/* Principles */}
+        <Section id="principles" tone="raised" label="principles-title">
+          <div className="lp-reveal">
+            <SectionHeading id="principles-title" eyebrow="Our approach" title="Privacy you can reason about." lead="A privacy claim appears here only after the mechanism behind it is implemented and verified." />
+            <div className="mt-10 grid gap-5 md:grid-cols-3">
+              {PRINCIPLES.map(({ Icon, title, body }) => (
+                <article key={title} className="lp-reveal-item rounded-2xl border border-sb-line bg-sb-bg p-7">
+                  <Icon size={20} aria-hidden className="text-sb-brand" />
+                  <h3 className="mb-2 mt-5 text-lg font-semibold tracking-tight text-sb-ink">{title}</h3>
+                  <p className="m-0 text-[15px] leading-7 text-sb-ink-2">{body}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </Section>
 
-      <section id="faq" className="container-wide pb-28 max-md:pb-20" aria-labelledby="faq-title">
-        <div className="section-heading"><div><span className="section-index">Questions</span><h2 id="faq-title">Straight answers.</h2></div><p>What works, what doesn&apos;t yet, and who controls your money.</p></div>
-        <div className="grid gap-3">{FAQ.map(([q, a]) => <details key={q} className="group rounded-2xl border border-sb-line bg-sb-surface/60 open:border-sb-mint/30"><summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-2xl px-6 py-5 text-[15px] font-semibold text-sb-ink focus-visible:outline-2 focus-visible:outline-sb-mint [&::-webkit-details-marker]:hidden">{q}<ChevronDown size={18} aria-hidden className="shrink-0 text-sb-subtle transition-transform duration-200 ease-sb-enter group-open:rotate-180" /></summary><p className="px-6 pb-6 text-sm leading-7 text-sb-muted">{a}</p></details>)}</div>
-      </section>
+        {/* Roadmap */}
+        <Section id="next" label="next-title">
+          <SectionHeading id="next-title" eyebrow="What's next" title="Planned, not promised." lead="Each item ships to Testnet first, with tests and on-chain evidence, before it is described as available." />
+          <ol className="m-0 mt-10 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-5">
+            {ROADMAP.map(({ Icon, title, body }) => (
+              <li key={title} className="grid content-start gap-3 rounded-2xl border border-sb-line bg-sb-surface p-5">
+                <span className="grid h-9 w-9 place-items-center rounded-full bg-sb-surface-2 text-sb-ink-2"><Icon size={16} aria-hidden /></span>
+                <span className="w-fit rounded-full bg-sb-surface-2 px-2.5 py-0.5 text-[11px] font-semibold text-sb-ink-3">Planned</span>
+                <h3 className="m-0 text-base font-semibold text-sb-ink">{title}</h3>
+                <p className="m-0 text-sm leading-6 text-sb-ink-2">{body}</p>
+              </li>
+            ))}
+          </ol>
+        </Section>
 
-      <section className="closing-section container-wide"><div className="closing-panel"><div><span className="section-index">THE NEXT CHAPTER OF PAYMENTS</span><h2>The future of payments<br />doesn&apos;t need an audience.</h2></div><div className="flex flex-col items-start gap-4"><Button asChild size="lg"><Link href="/login">Open the app <ArrowUpRight size={17} /></Link></Button><Link className="text-link" href="/send">Discover StealthBridge Send <ArrowRight size={16} /></Link></div></div></section>
-    </main>
-    <footer className="site-footer container-wide"><Brand /><p>Confidential payments. Without borders.</p><div className="footer-links"><Link href="/business">Business</Link><Link href="/send">Send</Link><Link href="/platform">Privacy & trust</Link><Link href="/login">Sign in</Link></div><span>© {new Date().getFullYear()} StealthBridge · Stellar Testnet</span></footer>
-  </div>;
+        {/* FAQ */}
+        <Section id="faq" tone="raised" label="faq-title">
+          <SectionHeading id="faq-title" eyebrow="Questions" title="Straight answers." />
+          <div className="mt-10 grid gap-3">
+            {FAQ.map(([q, a]) => (
+              <details key={q} className="group rounded-2xl border border-sb-line bg-sb-bg open:border-sb-brand">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-5 text-[15px] font-semibold text-sb-ink [&::-webkit-details-marker]:hidden">
+                  {q}<ChevronDown size={18} aria-hidden className="shrink-0 text-sb-ink-3 transition-transform duration-200 group-open:rotate-180" />
+                </summary>
+                <p className="m-0 px-6 pb-6 text-sm leading-7 text-sb-ink-2">{a}</p>
+              </details>
+            ))}
+          </div>
+        </Section>
+
+        {/* Closing */}
+        <section className="py-20 md:py-24">
+          <div className="mx-auto flex max-w-6xl flex-col items-start gap-6 px-5 md:flex-row md:items-center md:justify-between md:px-8">
+            <h2 className="m-0 max-w-xl text-3xl font-semibold tracking-tight text-sb-ink md:text-4xl">Ready to try it on Testnet?</h2>
+            <div className="flex flex-wrap gap-3">
+              <Link href="/login" className="sb-btn sb-btn-primary sb-btn-lg">Open the app <ArrowUpRight size={16} aria-hidden /></Link>
+              <Link href="/send" className="sb-btn sb-btn-secondary sb-btn-lg">Explore personal transfers</Link>
+            </div>
+          </div>
+        </section>
+      </SiteShell>
+    </div>
+  );
 }

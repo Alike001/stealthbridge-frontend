@@ -4,9 +4,12 @@ test("homepage navigation and calls to action use product destinations",async({p
  await page.goto("/");
 
  await expect(page.getByRole("navigation",{name:"Main navigation"}).getByRole("link",{name:"Privacy & trust"})).toHaveAttribute("href","/platform");
- await expect(page.getByRole("navigation",{name:"Main navigation"}).getByRole("link",{name:"For business"})).toHaveAttribute("href","/business");
- await expect(page.getByRole("navigation",{name:"Main navigation"}).getByRole("link",{name:"For people"})).toHaveAttribute("href","/send");
- await expect(page.getByRole("navigation",{name:"Main navigation"}).getByRole("link",{name:"Our approach"})).toHaveAttribute("href","#principles");
+ await expect(page.getByRole("navigation",{name:"Main navigation"}).getByRole("link",{name:"Business"})).toHaveAttribute("href","/business");
+ await expect(page.getByRole("navigation",{name:"Main navigation"}).getByRole("link",{name:"Personal"})).toHaveAttribute("href","/send");
+ await expect(page.getByRole("navigation",{name:"Main navigation"}).getByRole("link",{name:"Routes"})).toHaveAttribute("href","/routes");
+ await expect(page.locator("#principles")).toBeVisible();
+ // One theme control and one primary action in the shared header.
+ await expect(page.getByRole("banner").getByRole("button",{name:/^Theme:/})).toBeVisible();
  await expect(page.getByRole("banner").getByRole("link",{name:"Sign in"})).toHaveAttribute("href","/login");
  await expect(page.getByRole("link",{name:"StealthBridge Business",exact:true})).toHaveAttribute("href","/business");
  await expect(page.getByRole("link",{name:"StealthBridge Send",exact:true})).toHaveAttribute("href","/send");
@@ -17,16 +20,16 @@ test("homepage navigation and calls to action use product destinations",async({p
 
 for(const route of [
  {path:"/discover/business",current:"Business",next:"Explore our approach",destination:"/platform"},
- {path:"/discover/send",current:"Send",next:"Discover StealthBridge Business",destination:"/business"}
+ {path:"/discover/send",current:"Personal",next:"Discover StealthBridge Business",destination:"/business"}
 ] as const){
  test(`${route.path} exposes its real product navigation`,async({page})=>{
   await page.goto(route.path);
 
-  const navigation=page.getByRole("navigation",{name:"Product navigation"});
+  const navigation=page.getByRole("navigation",{name:"Main navigation"});
   await expect(navigation.getByRole("link",{name:route.current,exact:true})).toHaveAttribute("aria-current","page");
   await expect(page.getByRole("link",{name:"Explore the experience"})).toHaveAttribute("href","#story-perspective");
   await expect(page.getByRole("link",{name:route.next})).toHaveAttribute("href",route.destination);
-  await expect(page.getByRole("link",{name:"Back to home"})).toHaveAttribute("href","/");
+  await expect(page.getByRole("banner").getByRole("link",{name:"StealthBridge home"})).toHaveAttribute("href","/");
  });
 }
 
@@ -41,7 +44,7 @@ test("keyboard focus is visible and activates navigation",async({page})=>{
  await page.keyboard.press("Tab");
  await expect(page.getByRole("banner").getByRole("link",{name:"StealthBridge home"})).toBeFocused();
  await page.keyboard.press("Tab");
- const platformLink=page.getByRole("navigation",{name:"Main navigation"}).getByRole("link",{name:"Privacy & trust"});
+ const platformLink=page.getByRole("navigation",{name:"Main navigation"}).getByRole("link",{name:"Personal"});
  await expect(platformLink).toBeFocused();
  const focusStyle=await platformLink.evaluate(element=>{
   const style=getComputedStyle(element);
@@ -51,7 +54,7 @@ test("keyboard focus is visible and activates navigation",async({page})=>{
  expect(focusStyle.width).toBeGreaterThanOrEqual(2);
 
  await page.keyboard.press("Enter");
- await expect(page).toHaveURL(/\/platform$/);
+ await expect(page).toHaveURL(/\/send$/);
 });
 
 test("product selector supports pointer and keyboard interaction",async({page})=>{

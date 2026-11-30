@@ -5,17 +5,31 @@ Version 3, 2026-11-28. **Single source of truth:** [`src/app/design-system.css`]
 - Tailwind theme colours in [`globals.css`](../src/app/globals.css) `@theme` (`bg-sb-navy`, `text-sb-mint`, …) are `var(--sb-*)` references.
 - [`app-light.css`](../src/app/app-light.css) is **generated** by `scripts/generate-app-light-css.py` (CI fails if stale). It maps every colour in legacy component CSS onto a canonical token by role, and introduces no colours of its own. Edit the generator or the tokens, never the output.
 
-## Identity
+## Identity and themes
 
-One product, two surfaces that share a brand:
+One product with one shell. Every public page (home, Personal, Business, Privacy & trust, Routes) and the login page use the shared `SiteShell` in `src/components/site/site-shell.tsx`:
 
-| Surface | Background | Accent |
+- the same header (navigation, theme toggle and a single "Sign in" action, with an accessible mobile menu);
+- the same footer, section rhythm and heading scale.
+
+Type is Geist everywhere; the old Arial body fallback and the serif accents are gone.
+
+**Light and dark themes.** `:root` holds the light tokens. The same names are redefined:
+- under `:root[data-theme="dark"]` (explicit choice);
+- under `prefers-color-scheme: dark` when no choice is stored ("System").
+
+`ThemeToggle` cycles Light → Dark → System and stores the choice per device in `localStorage` (`sb-theme`). A pre-paint script in `layout.tsx` applies it before render, so there's no flash.
+
+**Use semantic tokens only.** Tailwind colours are token aliases (`bg-sb-bg`, `bg-sb-surface`, `text-sb-ink`, `text-sb-ink-2`, `border-sb-line`, `text-sb-brand`, `bg-sb-primary` / `text-sb-on-primary`…), so every utility follows the theme. Never hard-code a hex colour in a component.
+
+| Role | Light | Dark |
 |---|---|---|
-| Public site | Navy brand canvas (`--sb-navy`) | Mint (`--sb-mint`), **only on navy** |
-| App chrome (sidebar), balance card | Navy (`--sb-navy`) | Mint |
-| App content | Neutral light canvas and white cards | Teal (`--sb-brand`), for links, active and verified states |
+| Page / card / raised | `#f5f7f8` / `#ffffff` / `#f0f3f5` | `#0b1720` / `#11222d` / `#172c39` |
+| Ink / secondary / tertiary | `#0f1c24` / `#43555f` / `#6c7d86` | `#e8f2f0` / `#a9bfc1` / `#7d9598` |
+| Accent (`--sb-brand`) | teal `#0d7867` | mint `#5fe3c3` |
+| Primary action | ink fill, white text | mint fill, ink text |
 
-Type is Geist everywhere. Money uses tabular figures in the sans face; Geist Mono is reserved for addresses and hashes.
+The app sidebar and balance card stay navy in both themes as brand chrome.
 
 ## Tokens
 

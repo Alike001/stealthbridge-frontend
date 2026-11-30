@@ -92,7 +92,7 @@ test("a real public corridor links into signed-in Send without leaking payment d
   .toBe("/app/send?corridor="+id);
  await link.click();
  await expect(page).toHaveURL(/\/login\?next=/);
- await expect(page.getByRole("heading",{name:/Your world of payments/})).toBeVisible();
+ await expect(page.getByRole("heading",{name:"Sign in to StealthBridge"})).toBeVisible();
 });
 test("business payment intent survives sign-in as a public corridor ID only",async({page})=>{
  const id="9a1a395f-249c-4907-b657-d48df4b38d28";

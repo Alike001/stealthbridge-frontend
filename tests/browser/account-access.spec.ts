@@ -36,7 +36,7 @@ test("unauthenticated dashboard and payment pages are redirected to sign-in",asy
   "/app/business/payments","/app/business/batch"]){
   await page.goto(path);
   await expect(page).toHaveURL(/\/login(?:\?|$)/);
-  await expect(page.getByRole("heading",{name:/Your world of payments/})).toBeVisible();
+  await expect(page.getByRole("heading",{name:"Sign in to StealthBridge"})).toBeVisible();
   await expect(page.getByRole("button",{name:/Connect a Stellar wallet/})).toBeVisible();
  }
  const withoutSession=await page.request.get("/api/account/directory");

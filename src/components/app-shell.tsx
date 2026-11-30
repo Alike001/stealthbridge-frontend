@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ArrowDownLeft, Building2, EyeOff, FileLock2, Fingerprint, Globe2, House, LayoutGrid, Receipt, Send, Settings2, UsersRound, X } from "lucide-react";
 import { AccountLogout } from "@/components/account-logout";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { AppMotion, PageEnter } from "@/components/app/motion";
 
 type Item = { href: string; label: string; Icon: typeof House };
@@ -102,6 +103,7 @@ export function AppShell({ address, profilesEnabled, children }: { address: stri
           </Link>
           <span className="sb-topbar-title">{title}</span>
           <span className="sb-topbar-spacer" />
+          <ThemeToggle />
           <span className="sb-network" title="All payments run on Stellar Testnet">
             <span className="sb-network-text">Testnet</span>
           </span>

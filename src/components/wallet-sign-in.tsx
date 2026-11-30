@@ -1,14 +1,11 @@
 "use client";
 import { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, CircleCheck, Fingerprint, Loader2, LockKeyhole, ShieldCheck, Wallet } from "lucide-react";
+import { ArrowRight, Loader2, ShieldCheck, Wallet } from "lucide-react";
 import { canonicalStellarAccountAddress } from "@/lib/stellar-address";
 import { validAccountDestination, type AccountDestination } from "@/lib/account-destination";
 import { TESTNET_PASSPHRASE, connectStellarWallet, proveAccountControl, walletNetwork, type WalletError } from "@/lib/stellar-wallets";
 
-/** A sample of the wallets the picker offers (shown for orientation; the picker is authoritative). */
-const WALLETS = ["Freighter (Varial)", "xBull", "LOBSTR", "Albedo", "Rabet", "Hana", "Klever", "OneKey", "Bitget", "Fordefi", "D'CENT"];
 
 export function WalletSignIn({ destination }: { destination: AccountDestination }) {
   const router = useRouter();
@@ -60,40 +57,15 @@ export function WalletSignIn({ destination }: { destination: AccountDestination 
   }
 
   return (
-    <section className="sb-card sb-signin" aria-label="Sign in methods">
-      <div className="sb-card-row" style={{ alignItems: "center" }}>
-        <span className="sb-row-icon" style={{ background: "var(--sb-brand-soft)", color: "var(--sb-brand)" }}><Wallet size={19} aria-hidden /></span>
-        <span className="sb-badge" data-tone="success">Available on Testnet</span>
-      </div>
-      <h2 className="sb-section-title" style={{ marginTop: 18, fontSize: 22 }}>Sign in with your Stellar wallet</h2>
-      <p className="sb-muted" style={{ marginTop: 6 }}>
-        Pick any Stellar wallet. You&apos;ll approve one sign-in request that proves you control your account. It can&apos;t move funds or make a payment.
-      </p>
-      <button type="button" className="sb-btn sb-btn-primary sb-btn-lg sb-btn-block" style={{ marginTop: 22 }} disabled={pending} onClick={() => void login()}>
+    <section className="sb-signin-card" aria-label="Sign in methods">
+      <button type="button" className="sb-btn sb-btn-primary sb-btn-lg sb-btn-block" disabled={pending} onClick={() => void login()}>
         {pending ? <Loader2 size={17} className="sb-spin" aria-hidden /> : <Wallet size={17} aria-hidden />}
         {pending ? "Signing you in…" : "Connect a Stellar wallet"}
         {!pending ? <ArrowRight size={16} aria-hidden /> : null}
       </button>
-      {step ? <p role="status" className="sb-subtle" style={{ marginTop: 12 }}>{step}…</p> : null}
+      {step ? <p role="status" className="sb-subtle" style={{ margin: "12px 0 0" }}>{step}…</p> : null}
       {error ? <div role="alert" className="sb-alert access-error" data-tone="danger" style={{ marginTop: 14 }}>{error}</div> : null}
-      <ul className="sb-wallet-chips" aria-label="Supported wallets">
-        {WALLETS.map((w) => <li key={w}>{w}</li>)}
-      </ul>
-      <ul className="sb-checklist" style={{ marginTop: 22 }}>
-        <li data-state="done"><CircleCheck size={16} aria-hidden /><span><strong>Message or challenge signature</strong>Wallets that can&apos;t sign messages approve a sign-in request that is invalid on the network by design.</span></li>
-        <li data-state="done"><ShieldCheck size={16} aria-hidden /><span><strong>Your keys stay in your wallet</strong>StealthBridge never sees a secret key or seed phrase.</span></li>
-      </ul>
-      <div className="sb-alert" style={{ marginTop: 20 }}>
-        <Fingerprint size={16} aria-hidden />
-        <span><strong>Passkey sign-in</strong> is in development. After you sign in, you can already create a passkey smart account for payments.</span>
-      </div>
-      <p className="sb-subtle" style={{ marginTop: 18, display: "flex", gap: 8, alignItems: "flex-start" }}>
-        <LockKeyhole size={14} aria-hidden style={{ flexShrink: 0, marginTop: 2 }} />
-        Stellar Testnet only. Signing in doesn&apos;t create a bank account, custody relationship or payment authorization.
-      </p>
-      <p className="sb-subtle" style={{ marginTop: 10 }}>
-        New to StealthBridge? <Link className="sb-link" href="/send">Explore personal transfers</Link> or <Link className="sb-link" href="/business">see the business product</Link>.
-      </p>
+      <p className="sb-signin-note"><ShieldCheck size={14} aria-hidden /> You approve one sign-in request. It can&apos;t move funds, and we never see your keys.</p>
     </section>
   );
 }
