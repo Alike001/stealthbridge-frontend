@@ -70,7 +70,7 @@ test("account beneficiaries client, proxy, and workspace never use browser stora
   const [client, proxy, workspace] = await Promise.all([
     readFile("src/lib/account-beneficiaries.ts", "utf8"),
     readFile("src/app/api/account/beneficiaries/route.ts", "utf8"),
-    readFile("src/components/customer-payment-workspace.tsx", "utf8"),
+    readFile("src/components/app/recipients.tsx", "utf8"),
   ]);
   for (const src of [client, proxy, workspace]) {
     assert.doesNotMatch(src, /localStorage|sessionStorage|indexedDB/);

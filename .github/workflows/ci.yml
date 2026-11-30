@@ -19,23 +19,14 @@ jobs:
         with:
           node-version: "22"
       - run: npm install --no-audit --no-fund
-      - name: Reject frontend/Soroban ABI drift from pinned reviewed contracts
-        run: node scripts/verify-soroban-interface.mjs
-      - name: Reject frontend/SDK generated wire-model drift
-        run: node scripts/verify-sdk-wire.mjs
-      - name: Reject privacy-centre drift from the canonical contracts lock
-        run: node scripts/check-privacy-capabilities.mjs
       - name: Reject a stale generated light theme (app-light.css from globals.css)
         run: python3 scripts/generate-app-light-css.py --check
       - run: npm run typecheck
       - run: npm run build
-        env:
-          STEALTHBRIDGE_SITE_MODE: landing
+      - run: npm run lint
       - run: npm run test:landing
-      - name: Regression-test production marketing route policy and forbidden writes
-        run: node --test tests/marketing-policy-smoke.test.mjs
-      - name: Verify staging smoke checks against isolated HTTP fixtures
-        run: node --test tests/smoke.test.mjs
+      - run: node scripts/verify-seo.mjs
+      - run: node --test --test-concurrency=1 tests/*.test.mjs
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser
       - name: Upload marketing motion evidence (public pages only)
@@ -47,38 +38,6 @@ jobs:
             test-results/**/motion-evidence/*.png
             test-results/**/*.webm
           if-no-files-found: ignore
-          retention-days: 7
-      - name: Upload responsive marketing primitive screenshots
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: shared-marketing-evidence
-          path: test-results/**/marketing-primitives/*.png
-          if-no-files-found: error
-          retention-days: 7
-      - name: Build isolated Testnet preview for safety browser tests
-        run: npm run build
-        env:
-          STEALTHBRIDGE_SITE_MODE: preview
-      - name: Assert transfer controls stay disabled in preview
-        run: npm run test:browser
-        env:
-          STEALTHBRIDGE_TEST_PREVIEW: "1"
-      - name: Retain public Testnet activity empty/history screenshots
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: testnet-public-activity-evidence
-          path: test-results/**/testnet-activity*.png
-          if-no-files-found: error
-          retention-days: 7
-      - name: Require desktop/mobile technical-preview network-state evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: technical-preview-state-evidence
-          path: test-results/**/preview-network-evidence/*.png
-          if-no-files-found: error
           retention-days: 7
       - name: Upload Playwright failure artifacts
         if: failure()

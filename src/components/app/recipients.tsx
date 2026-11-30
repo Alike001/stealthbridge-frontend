@@ -1,9 +1,8 @@
 "use client";
-import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { CircleAlert, RefreshCw, Send, Trash2, UserPlus, UsersRound } from "lucide-react";
+import { CircleAlert, RefreshCw, Trash2, UserPlus, UsersRound } from "lucide-react";
 import {
-  isPayable, listAccountBeneficiaries, removeAccountBeneficiary, saveAccountBeneficiary,
+  listAccountBeneficiaries, removeAccountBeneficiary, saveAccountBeneficiary,
   validBeneficiaryLabel, type AccountBeneficiary,
 } from "@/lib/account-beneficiaries";
 import { checkRecipient, payableAddressKind, type RecipientCheck } from "@/lib/recipient-check";
@@ -168,11 +167,6 @@ export function Recipients({ address }: { address: string }) {
                   <span><span className="sb-mono">{short(item.recipient_address)}</span> · {item.recipient_kind === "contract" ? "Smart account" : item.recipient_kind === "classic" ? "Stellar account" : "Routing ID address"}</span>
                 </span>
                 <span className="sb-row-end sb-row-actions">
-                  {isPayable(item) ? (
-                    <Link className="sb-btn sb-btn-secondary sb-btn-sm" href={`/app/send?to=${item.recipient_address}`} aria-label={`Send to ${item.label}`}>
-                      <Send size={14} aria-hidden /> Send
-                    </Link>
-                  ) : <span className="sb-badge" data-tone="neutral">Can&apos;t be paid yet</span>}
                   {confirmRemove === item.id ? (
                     <>
                       <button type="button" className="sb-btn sb-btn-danger sb-btn-sm" disabled={busy} onClick={() => void remove(item)}>Remove</button>

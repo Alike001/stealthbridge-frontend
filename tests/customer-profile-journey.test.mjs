@@ -7,7 +7,6 @@ test("onboarding is based only on signed-in saved preferences, never fabricated 
  const settings=await readFile("src/components/customer-profile-settings.tsx","utf8");
  assert.match(home,/loadCustomerProfile\(address, ctl.signal\)/);
  assert.match(home,/setProfile\(r.profile\)/);
- assert.match(home,/useMoney\(address/);
  assert.match(home,/profile\?\.display_name/);
  assert.match(settings,/not identity verification/);
  assert.doesNotMatch(home,/localStorage|fakeBalance|mockLedger|exampleTransaction|transferFunds/);

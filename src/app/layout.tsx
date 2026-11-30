@@ -11,12 +11,12 @@ export const metadata:Metadata={
  alternates:{canonical:"/"},
  twitter:{card:"summary_large_image"},
  icons:{icon:"/brand/stealthbridge-symbol.svg"},
- title:{default:"StealthBridge | Confidential payments. Without borders.",template:"%s | StealthBridge"},
- description:"StealthBridge is developing more privacy-conscious cross-border payment experiences for businesses and people, built on Stellar.",
+ title:{default:"StealthBridge | Private stablecoin payments on Stellar",template:"%s | StealthBridge"},
+ description:"Private cross-border stablecoin payments on Stellar. Send USDC and EURC without the public ledger showing who paid whom or how much. Being built on Testnet.",
  robots:{index:true,follow:true},
  openGraph:{
-  title:"StealthBridge — Confidential payments. Without borders.",
-  description:"Meet StealthBridge Business, Send and our shared platform vision for more private cross-border value.",
+  title:"StealthBridge — Private stablecoin payments on Stellar",
+  description:"Private cross-border stablecoin payments on Stellar. Send USDC and EURC without the public ledger showing who paid whom or how much. Being built on Testnet.",
   type:"website",
   url:"/"
  }

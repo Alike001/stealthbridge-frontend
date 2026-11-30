@@ -20,20 +20,15 @@ function stellarAddress(publicKey:Buffer){
 }
 const signature=(message:string,privateKey:ReturnType<typeof generateKeyPairSync>["privateKey"])=>
  sign(null,createHash("sha256").update("Stellar Signed Message:\n"+message,"utf8").digest(),privateKey).toString("base64");
-test("public stories build confidence before wallet permissions",async({page})=>{
- await page.goto("/send");
- await expect(page.getByRole("heading",{level:1,name:"Close to home. Across borders."})).toBeVisible();
- await expect(page.getByRole("link",{name:"Sign in to StealthBridge"})).toHaveAttribute("href","/login?next=/app/send");
+test("the public page asks for no wallet permission before sign-in",async({page})=>{
+ await page.goto("/");
+ await expect(page.getByRole("heading",{level:1,name:"Private stablecoin payments on Stellar."})).toBeVisible();
+ await expect(page.getByRole("main").getByRole("link",{name:/Connect a wallet/})).toHaveAttribute("href","/login");
  await expect(page.getByRole("button",{name:"Connect Freighter"})).toHaveCount(0);
  await expect(page.getByLabel("Amount")).toHaveCount(0);
- await page.goto("/business");
- await expect(page.getByRole("heading",{level:1,name:"Confidentiality means business."})).toBeVisible();
- await expect(page.getByRole("link",{name:"Sign in to StealthBridge"})).toHaveAttribute("href","/login?next=/app/business");
- await expect(page.getByRole("button",{name:"Connect Freighter"})).toHaveCount(0);
 });
 test("unauthenticated dashboard and payment pages are redirected to sign-in",async({page})=>{
- for(const path of ["/app","/app/send","/app/business",
-  "/app/business/payments","/app/business/batch"]){
+ for(const path of ["/app","/app/send","/app/receive","/app/activity","/app/business"]){
   await page.goto(path);
   await expect(page).toHaveURL(/\/login(?:\?|$)/);
   await expect(page.getByRole("heading",{name:"Sign in to StealthBridge"})).toBeVisible();
@@ -140,11 +135,9 @@ test("SEP-53 signed challenge creates real short-lived session; invalid proof an
  await expect(page.getByRole("navigation",{name:"Product areas"}).getByRole("link",{name:"Home",exact:true})).toHaveAttribute("aria-current","page");
  await expect(page.getByRole("heading",{name:"Business workspace"})).toHaveCount(0);
  await page.goto("/app/business");
- await expect(page.getByRole("navigation",{name:"Business sections"}).getByRole("link",{name:"Overview",exact:true})).toHaveAttribute("aria-current","page");
  // Business records are unavailable here (no onboarding fixture yet): planning tools stay reachable via tabs.
  await expect(page.getByText("We couldn't load your business applications. Nothing was changed.")).toBeVisible();
  await expect(page.getByRole("heading",{name:"Set up your business"})).toHaveCount(0);
- await expect(page.getByRole("navigation",{name:"Business sections"}).getByRole("link",{name:"Route planning",exact:true})).toHaveAttribute("href","/app/business/payments");
  await expect(page.getByRole("heading",{name:"New business payment"})).toHaveCount(0);
  await expect(page.getByRole("heading",{name:"Invitations for you"})).toBeVisible();
  await expect(page.getByText("Invitation Test Only")).toBeVisible();
@@ -155,60 +148,8 @@ test("SEP-53 signed challenge creates real short-lived session; invalid proof an
  await expect(page.getByText("Current membership")).toBeVisible();
  const areas=page.getByRole("navigation",{name:"Product areas"});
  await expect(areas.getByRole("link",{name:"Send",exact:true})).toHaveAttribute("href","/app/send");
- await expect(page.getByRole("navigation",{name:"More"}).getByRole("link",{name:"Cross-border routes",exact:true})).toHaveAttribute("href","/app/routes");
- await page.goto("/app/routes");
- await expect(page.getByRole("heading",{name:"New transfer"})).toBeVisible();
- await expect(page.getByText("Signed in securely")).toBeVisible();
- await expect(page.getByRole("button",{name:"Confirm and send"})).toBeDisabled();
- // Signed-in business batches are local drafts; only public route UUIDs
- // can appear in the source-backed read request. No recipient/amount can leak.
- const batchId="9a1a395f-249c-4907-b657-d48df4b38d28";
- const batchRecipient="GAAACAQDAQCQMBYIBEFAWDANBYHRAEISCMKBKFQXDAMRUGY4DUPB7JZX";
- const calls:string[]=[];
- await page.route("**/api/public/corridors/batch**",route=>{
-  calls.push(route.request().url());
-  expect(route.request().method()).toBe("GET");
-  const catalog={
-   schema_version:1,network:"testnet",source:"operator-corridor-batch",
-   requested_ids:[batchId],items:[{id:batchId,
-    origin_country:"NG",destination_country:"GH",asset_code:"USDC",
-    asset_issuer:null,privacy_rail:"private-payments"}],
-   missing_ids:[],all_configured:true,payment_execution_enabled:false,
-   privacy_verified:false,fiat_payouts_enabled:false
-  };
-  return route.fulfill({json:route.request().url().includes("/preflight")?{
-   schema_version:1,network:"testnet",source:"live-batch-metadata-preflight",
-   observed_at_unix:Math.floor(Date.now()/1000),batch:catalog,
-   network_fresh:true,ledger_sequence:12345,database_schema_ready:false,
-   read_only_dependencies_ready:false,payment_execution_enabled:false,
-   fee_quote_available:false,liquidity_verified:false,issuer_verified:false,
-   privacy_verified:false,fiat_payouts_enabled:false
-  }:catalog});
- });
- await page.goto("/app/business/batch");
- await expect(page.getByRole("heading",{name:"Batch planning"})).toBeVisible();
- await page.getByLabel(/CSV instructions/).fill(
-  "corridor_id,recipient,amount,reference\n"+batchId+","+batchRecipient+",25.75,BATCH-REFERENCE"
- );
- await page.getByRole("button",{name:/Check configured corridors/}).click();
- await expect(page.getByText("Draft instruction review")).toBeVisible();
- await expect(page.getByRole("cell").filter({hasText:"25.75"})).toBeVisible();
- expect(calls).toHaveLength(2);
- expect(calls[0]).toContain(batchId);
- expect(calls[0]).not.toContain(batchRecipient);
- expect(calls[0]).not.toContain("25.75");
- await expect(page.getByText(/Routes checked/)).toBeVisible();
- await expect(page.locator("main")).not.toContainText(/ledger|database schema|migration/i);
- await expect(page.getByText("Payments are off.")).toBeVisible();
- // Import a real in-memory CSV attachment, without sending its bytes to APIs.
- await page.locator('input[type="file"]').setInputFiles({
-  name:"batch.csv",mimeType:"text/csv",
-  buffer:Buffer.from("corridor_id,recipient,amount,reference\n"+
-   batchId+","+batchRecipient+",1.25,FILE-IMPORT")
- });
- await expect(page.getByLabel(/CSV instructions/)).toHaveValue(/FILE-IMPORT/);
- await page.getByRole("button",{name:/Clear drafts/}).click();
- await expect(page.getByText("Draft instruction review")).toHaveCount(0);
+ await expect(areas.getByRole("link",{name:"Receive",exact:true})).toHaveAttribute("href","/app/receive");
+ await expect(areas.getByRole("link",{name:"Accounts"})).toHaveCount(0);
  // The browser fixture never writes Neon. It verifies the customer intent,
  // exact preference shape and server-guarded settings journey.
  let savedProfile:{display_name:string;use_case:string;residence_country:string|null}|null=null;
@@ -237,7 +178,7 @@ test("SEP-53 signed challenge creates real short-lived session; invalid proof an
  await expect(page.getByRole("heading",{name:"Good to see you, Customer."})).toBeVisible();
  // Home stays focused: profile detail and secondary shortcuts live in Settings and the sidebar.
  await expect(page.getByText("Based in Nigeria")).toHaveCount(0);
- await expect(page.getByRole("navigation",{name:"More"}).getByRole("link",{name:"Cross-border routes"})).toHaveAttribute("href","/app/routes");
+ await expect(page.getByRole("navigation",{name:"More"}).getByRole("link",{name:"Recipients"})).toHaveAttribute("href","/app/recipients");
  await expect(page.getByRole("navigation",{name:"Product areas"}).getByRole("link",{name:"Business"})).toHaveAttribute("href","/app/business");
 
  // A browser test can exercise UX with isolated API fixtures; it must never
@@ -309,11 +250,6 @@ test("SEP-53 signed challenge creates real short-lived session; invalid proof an
  await page.getByRole("button",{name:"Permanently withdraw application"}).click();
  await expect(page.getByRole("heading",{name:"Browser Corrected Ltd"})).toHaveCount(0);
  await expect(page.getByRole("heading",{name:"Awaiting review"})).toHaveCount(0);
- await page.getByRole("navigation",{name:"Business sections"}).getByRole("link",{name:"Route planning"}).click();
- await expect(page).toHaveURL(/\/app\/business\/payments$/);
- await expect(page.getByRole("heading",{name:"New business payment"})).toBeVisible();
- await expect(page.getByRole("navigation",{name:"Business sections"}).getByRole("link",{name:"Route planning",exact:true})).toHaveAttribute("aria-current","page");
- await expect(page.getByRole("button",{name:"Submit settlement"})).toBeDisabled();
  const logout=await page.request.post("/api/auth/logout",{headers:{origin}});
  expect(logout.status()).toBe(200);
  await page.goto("/app");
@@ -441,7 +377,7 @@ test("Business snapshot distinguishes real records, empty state and API failure"
  await page.getByRole("button",{name:"Refresh business records"}).click();
  await expect(page.getByRole("heading",{name:"Actual Organization"})).toBeVisible();
  await expect(page.getByText("Current membership")).toBeVisible();
- await expect(page.getByText(/Another member approves each payment, then the requester signs it/)).toBeVisible();
+ await expect(page.getByText(/Nothing can be paid from here yet/)).toBeVisible();
  await expect(page.getByRole("article",{name:"Saved Business Example"}).getByText("Awaiting review")).toBeVisible();
  await expect(page.getByRole("heading",{name:"Set up your business"})).toHaveCount(0);
  // Viewers do not get team management.

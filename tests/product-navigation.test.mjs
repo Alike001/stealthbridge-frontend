@@ -1,42 +1,39 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
+import {access} from "node:fs/promises";
 const get=path=>readFile(path,"utf8");
-test("the customer product has separate Home, Business and planning journeys",async()=>{
- const [home,business,planner,batch,shell,nav,root]=await Promise.all([
-  get("src/app/app/page.tsx"),get("src/app/app/business/page.tsx"),
-  get("src/app/app/business/payments/page.tsx"),
-  get("src/app/app/business/batch/page.tsx"),
-  get("src/components/app-shell.tsx"),
-  Promise.all([get("src/components/app-shell.tsx"),get("src/components/business/business-nav.tsx")]).then(x=>x.join("\n")),
-  get("src/app/layout.tsx")
- ]);
- assert.doesNotMatch(home,/<AccountOrganizations|<TeamInvitations|<CustomerPaymentWorkspace/);
- assert.match(business,/<BusinessWorkspace/);
- assert.doesNotMatch(business,/<CustomerPaymentWorkspace/);
- assert.match(planner,/requireWalletIdentity\(\)/);
- assert.match(planner,/<CustomerPaymentWorkspace flow="business"/);
- assert.match(batch,/requireWalletIdentity\(\)/);
- assert.match(batch,/<BusinessBatchPlanner/);
+const exists=path=>access(path).then(()=>true,()=>false);
+
+test("main navigation holds only the MVP screens (CLAUDE.md UX rules)",async()=>{
+ const shell=await get("src/components/app-shell.tsx");
+ const primary=shell.slice(shell.indexOf("const PRIMARY"),shell.indexOf("const TABS"));
+ const routes=[...primary.matchAll(/href: "([^"]+)"/g)].map(m=>m[1]);
+ assert.deepEqual(routes,["/app","/app/send","/app/receive","/app/activity"]);
+ assert.match(shell,/const BUSINESS: Item = \{ href: "\/app\/business"/);
  assert.match(shell,/id="main-content"/);
- assert.match(root,/className="skip-link" href="#main-content"/);
- assert.doesNotMatch(shell,/className="account-skip-link"/);
- for(const route of ["/app","/app/send","/app/activity","/app/accounts","/app/routes","/app/business",
-  "/app/business/payments","/app/business/batch","/app/settings","/app/privacy","/app/instructions","/app/receive","/app/recipients"])
-  assert.ok(nav.includes('href: "'+route+'"'),"Missing navigation route "+route);
- // Business tools appear in the business context, not the customer's primary list.
- assert.doesNotMatch(shell.slice(shell.indexOf("const PRIMARY"),shell.indexOf("const BUSINESS")),/business/);
- assert.match(nav,/aria-current=\{isActive\(pathname, href\)/);
- // Organization-scoped tabs (Approvals) come from a strict UUID path match.
- assert.match(nav,/ORG_PATH = \/\^\\\/app\\\/business\\\/\(\[0-9a-f\]\{8\}/);
- assert.match(nav,/label: "Approvals"/);
- assert.doesNotMatch(nav,/walletSecret|fakeBalance|submitPayment/);
+ assert.match(await get("src/app/layout.tsx"),/className="skip-link" href="#main-content"/);
 });
-test("business corridor links use dedicated payment planner",async()=>{
- const [routes,auth]=await Promise.all([
-  get("src/components/customer-route-explorer.tsx"),
-  get("src/lib/account-destination.ts")
- ]);
- assert.match(routes,/"\/app\/business\/payments"/);
- assert.match(auth,/\/app\/business\/payments\?corridor=/);
+
+test("public XLM payment and off-vision screens are gone",async()=>{
+ for(const removed of ["src/app/app/accounts","src/app/app/routes","src/app/app/instructions",
+  "src/app/app/business/payments","src/app/app/business/batch","src/app/preview","src/app/explorer",
+  "src/app/wallet","src/app/routes","src/app/platform","src/app/discover","src/app/send","src/app/business",
+  "src/components/smart-account-payment.tsx","src/lib/smart-account-payments.ts",
+  "src/app/api/account/smart-accounts/payments","src/app/api/account/smart-accounts/deployments"])
+  assert.equal(await exists(removed),false,removed);
+ const send=await get("src/app/app/send/page.tsx");
+ assert.doesNotMatch(send,/SmartAccountPayment|XLM/);
+});
+
+test("customer copy never says private payments are permanently unavailable or that payments are public",async()=>{
+ for(const file of ["src/components/home.tsx","src/app/app/privacy/page.tsx","src/components/app/private-rail-status.tsx",
+  "src/components/app/dashboard.tsx","src/components/app/receive.tsx"]){
+  const src=await get(file);
+  assert.doesNotMatch(src,/Not available yet|payments are public on Stellar|not confidential/i,file);
+ }
+ const status=await get("src/components/app/private-rail-status.tsx");
+ // Honest limits (CLAUDE.md §4): edges and the sender address are public.
+ assert.match(status,/fact that your address made a private payment/);
+ assert.match(status,/into the pool and out of it/);
 });

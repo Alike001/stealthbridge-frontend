@@ -1,13 +1,11 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {readFile} from "node:fs/promises";
 import {
  canonicalMuxedAccountAddress,
  canonicalMuxedContractAddress,
  canonicalStellarAccountAddress,
  parseStellarAddress,
 } from "../src/lib/stellar-address.ts";
-import {parseBusinessBatchCsv} from "../src/lib/business-batch.ts";
 import {validRecipientPresence,currentRecipientContract} from "../src/lib/recipient-presence.ts";
 import {validClassicRecipientPresence,currentClassicRecipient} from "../src/lib/classic-recipient-presence.ts";
 
@@ -33,15 +31,7 @@ test("frontend StrKey parser handles G, C, M and CAP-84 W and rejects non-canoni
  assert.equal(canonicalStellarAccountAddress(W), null);
 });
 
-test("frontend batch CSV and presence validators accept canonical M and CAP-84 W recipients cleanly", () => {
- const csv = [
-  "corridor_id,recipient,amount,reference",
-  `11111111-2222-4333-8444-555555555555,${M},12.50,INV-M1`,
-  `11111111-2222-4333-8444-555555555555,${W},15.00,INV-W1`
- ].join("\n");
- assert.equal(parseBusinessBatchCsv(csv).rows.length, 2);
- assert.throws(() => parseBusinessBatchCsv(csv.replace(W, W_BAD_BIT)), TypeError);
-
+test("frontend presence validators accept canonical M and CAP-84 W recipients cleanly", () => {
  const now = 1800000000;
  const mPresence = {
   schema_version: 1, network: "testnet", source: "stellar-horizon/account-presence",
@@ -59,22 +49,4 @@ test("frontend batch CSV and presence validators accept canonical M and CAP-84 W
  };
  assert.equal(validRecipientPresence(wPresence, W, now), true);
  assert.equal(currentRecipientContract(wPresence, W, now), true);
-});
-
-test("frontend recipient inputs, API routes and transfer modules handle 69-char M/W without inflating trust", async () => {
- const [workspace, hub, transfer, vault, review] = await Promise.all([
-  readFile("src/components/customer-payment-workspace.tsx", "utf8"),
-  readFile("src/components/wallet-hub.tsx", "utf8"),
-  readFile("src/lib/private-transfer.ts", "utf8"),
-  readFile("src/lib/private-draft-vault.ts", "utf8"),
-  readFile("src/lib/private-review-commitment.ts", "utf8"),
- ]);
- assert.match(workspace, /maxLength=\{69\}/);
- assert.match(workspace, /routing ID #\$\{parsedRecipient\.muxedId\}/);
- assert.match(hub, /maxLength=\{69\}/);
- assert.match(hub, /CAP-84 W/);
- assert.match(transfer, /"muxed-contract-candidate"/);
- assert.match(transfer, /sender\.kind!=="classic"/);
- assert.match(vault, /canonicalMuxedContractAddress/);
- assert.match(review, /canonicalMuxedContractAddress/);
 });

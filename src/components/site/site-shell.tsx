@@ -5,13 +5,14 @@ import { ArrowRight, Menu, X } from "lucide-react";
 import { Brand } from "@/components/brand";
 import { ThemeToggle } from "@/components/theme-toggle";
 
-export type SitePage = "home" | "send" | "business" | "platform" | "routes" | "login";
+export type SitePage = "home" | "login";
 
-const NAV: { href: string; label: string; page: SitePage }[] = [
-  { href: "/send", label: "Personal", page: "send" },
-  { href: "/business", label: "Business", page: "business" },
-  { href: "/platform", label: "Privacy & trust", page: "platform" },
-  { href: "/routes", label: "Routes", page: "routes" },
+/** Sections of the single public page. */
+const NAV: { href: string; label: string; page?: SitePage }[] = [
+  { href: "/#how", label: "How it works" },
+  { href: "/#privacy", label: "What's private" },
+  { href: "/#who", label: "Who it's for" },
+  { href: "/#faq", label: "Questions" },
 ];
 
 /** One header for every public page: the same navigation, theme toggle and single sign-in action. */
@@ -30,7 +31,7 @@ export function SiteHeader({ current }: { current: SitePage }) {
         <nav id="stealthbridge-site-navigation" aria-label="Main navigation"
           className={(open ? "flex" : "hidden") + " absolute inset-x-0 top-16 flex-col gap-1 border-b border-sb-line bg-sb-bg px-5 py-4 md:static md:flex md:flex-row md:items-center md:gap-1 md:border-0 md:bg-transparent md:p-0"}>
           {NAV.map((n) => (
-            <Link key={n.href} href={n.href} onClick={() => setOpen(false)} aria-current={current === n.page ? "page" : undefined}
+            <Link key={n.href} href={n.href} onClick={() => setOpen(false)} aria-current={n.page && current === n.page ? "page" : undefined}
               className="rounded-full px-3 py-2 text-sm font-medium text-sb-ink-2 transition-colors hover:bg-sb-surface-2 hover:text-sb-ink aria-[current=page]:bg-sb-brand-soft aria-[current=page]:text-sb-brand">
               {n.label}
             </Link>
@@ -57,7 +58,7 @@ export function SiteFooter() {
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-10 md:flex-row md:items-center md:justify-between md:px-8">
         <div className="grid gap-2">
           <Brand />
-          <p className="m-0 text-sm text-sb-ink-3">Cross-border payments on Stellar. Testnet only: no real money moves.</p>
+          <p className="m-0 text-sm text-sb-ink-3">Private stablecoin payments on Stellar. Testnet only: no real money moves.</p>
         </div>
         <nav aria-label="Footer navigation" className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-sb-ink-2">
           {NAV.map((n) => <Link key={n.href} href={n.href} className="hover:text-sb-ink">{n.label}</Link>)}

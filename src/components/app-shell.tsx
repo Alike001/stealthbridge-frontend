@@ -3,30 +3,27 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ArrowDownLeft, Building2, EyeOff, FileLock2, Fingerprint, Globe2, House, LayoutGrid, Receipt, Send, Settings2, UsersRound, X } from "lucide-react";
+import { ArrowDownLeft, Building2, EyeOff, House, LayoutGrid, Receipt, Send, Settings2, UsersRound, X } from "lucide-react";
 import { AccountLogout } from "@/components/account-logout";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { AppMotion, PageEnter } from "@/components/app/motion";
 
 type Item = { href: string; label: string; Icon: typeof House };
 
-/** What a customer does with money. */
+/** MVP navigation (CLAUDE.md UX rules): nothing else in the main navigation. */
 const PRIMARY: Item[] = [
   { href: "/app", label: "Home", Icon: House },
   { href: "/app/send", label: "Send", Icon: Send },
   { href: "/app/receive", label: "Receive", Icon: ArrowDownLeft },
   { href: "/app/activity", label: "Activity", Icon: Receipt },
-  { href: "/app/recipients", label: "Recipients", Icon: UsersRound },
-  { href: "/app/accounts", label: "Accounts", Icon: Fingerprint },
 ];
 /** The mobile tab bar keeps four; the rest live in the More sheet. */
-const TABS = ["/app", "/app/send", "/app/activity", "/app/accounts"];
+const TABS = ["/app", "/app/send", "/app/receive", "/app/activity"];
 const BUSINESS: Item = { href: "/app/business", label: "Business", Icon: Building2 };
 
 function secondary(profilesEnabled: boolean): Item[] {
   return [
-    { href: "/app/routes", label: "Cross-border routes", Icon: Globe2 },
-    { href: "/app/instructions", label: "Saved instructions", Icon: FileLock2 },
+    { href: "/app/recipients", label: "Recipients", Icon: UsersRound },
     { href: "/app/privacy", label: "Privacy & data", Icon: EyeOff },
     ...(profilesEnabled ? [{ href: "/app/settings", label: "Settings", Icon: Settings2 }] : []),
   ];
@@ -43,9 +40,6 @@ const TITLES: [RegExp, string][] = [
   [/^\/app\/receive/, "Receive"],
   [/^\/app\/recipients/, "Recipients"],
   [/^\/app\/activity/, "Activity"],
-  [/^\/app\/accounts/, "Accounts"],
-  [/^\/app\/routes/, "Cross-border routes"],
-  [/^\/app\/instructions/, "Saved instructions"],
   [/^\/app\/business/, "Business"],
   [/^\/app\/settings/, "Settings"],
   [/^\/app\/privacy/, "Privacy & data"],

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
-import { ArrowRight, Building2, CheckCircle2, Clock3, FileSpreadsheet, LockKeyhole, RefreshCw, SquarePen, UsersRound } from "lucide-react";
+import { ArrowRight, Building2, CheckCircle2, Clock3, LockKeyhole, RefreshCw, UsersRound } from "lucide-react";
 import { PageHeader } from "@/components/app/page-header";
 import { OrganizationReference } from "@/components/organization-reference";
 import { PendingBusinessActions } from "@/components/pending-business-actions";
@@ -128,13 +128,8 @@ export function BusinessWorkspace({ address, invitationsEnabled }: { address: st
               )}
             </div>
             <div className="sb-org-cell">
-              <h3><SquarePen size={15} aria-hidden /> Payments</h3>
-              <Link className="sb-link" href={`/app/business/${active.id}/payments`}>Payment approvals <ArrowRight size={14} aria-hidden /></Link>
-              <Link className="sb-link" href="/app/business/batch">Plan a batch <FileSpreadsheet size={14} aria-hidden /></Link>
-            </div>
-            <div className="sb-org-cell">
-              <h3><LockKeyhole size={15} aria-hidden /> How payments are approved</h3>
-              <p className="sb-subtle">Another member approves each payment, then the requester signs it with their passkey.</p>
+              <h3><LockKeyhole size={15} aria-hidden /> Private payments</h3>
+              <p className="sb-subtle">Team approvals for private payments come after private sending works on Testnet. Nothing can be paid from here yet.</p>
             </div>
           </div>
           <OrganizationReference id={active.id} />

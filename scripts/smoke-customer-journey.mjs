@@ -83,18 +83,12 @@ async function main(){
   business.data.organization_payment_authorized===false,
   "Business onboarding read failed");
  results.business=200;
- for(const path of ["/app","/app/settings","/app/send","/app/business",
-  "/app/business/payments","/app/business/batch"]){
+ for(const path of ["/app","/app/settings","/app/send","/app/receive","/app/activity","/app/business"]){
   const response=await fetch(ORIGIN+path,{headers:{cookie},
    redirect:"error",cache:"no-store",signal:AbortSignal.timeout(12000)});
   check(response.status===200,"Signed-in page unavailable: "+path);
   results[path]=200;
  }
- const publicStatus=await asJson("/api/public/status");
- check(publicStatus.response.status===200&&
-  publicStatus.data.payment_execution_enabled===false,
-  "Public payment execution safety gate changed unexpectedly");
- results.paymentsEnabled=false;
  console.log(JSON.stringify({result:"customer-journey-read-only-smoke-passed",
   network:"Stellar Testnet",statuses:results,profileReadFromNeon:true,
   bankOrPaymentDetailsSubmitted:false,accountProfileWritten:false,

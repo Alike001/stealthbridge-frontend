@@ -2,9 +2,7 @@ import {expect,test} from "@playwright/test";
 
 test.use({video:"on"});
 const pages=[
- {path:"/",heading:"Money moves. Life stays yours.",selector:".hero-reveal"},
- {path:"/discover/business",heading:"Confidentiality means business.",selector:".story-reveal"},
- {path:"/discover/send",heading:"Close to home. Across borders.",selector:".story-reveal"}
+ {path:"/",heading:"Private stablecoin payments on Stellar.",selector:".hero-reveal"}
 ] as const;
 
 for(const entry of pages){

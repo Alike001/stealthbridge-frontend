@@ -27,21 +27,16 @@ try{
   await delay(300);
  }
  assert.ok(ready,"Server failed to start: "+logs);
- await expectPage("/",["StealthBridge","Money moves","Life stays yours","/business","/send","/platform"]);
- await expectPage("/business",["Confidentiality","means business","Sign in to StealthBridge","/login"]);
- await expectPage("/send",["Close to home","Across borders","Sign in to StealthBridge","/login"]);
+ await expectPage("/",["StealthBridge","Private stablecoin payments on Stellar","Hidden by the shielded pool","Public on Stellar","Being built on Stellar Testnet","/login"]);
  await expectPage("/login",["Sign in","Stellar","Connect a Stellar wallet"]);
- await expectPage("/platform",["StealthBridge","Your money is personal","accept transfers yet"]);
- await expectPage("/discover/send",["StealthBridge Send","Close to home","payments are public"]);
- await expectPage("/discover/business",["StealthBridge Business","Confidentiality","payments are public"]);
  const logo=await fetch(BASE+"/brand/stealthbridge-symbol.svg");
  assert.equal(logo.status,200,"Logo asset must exist");
- for(const path of ["/explorer","/preview/business","/preview/send","/api/bridge/v1/network"]){
+ for(const path of ["/send","/business","/platform","/routes","/explorer","/wallet","/preview","/preview/send","/api/bridge/v1/network"]){
   const response=await fetch(BASE+path,{redirect:"manual"});
-  assert.equal(response.status,404,path+" must remain private in public marketing mode");
-  console.log("PASS private preview protection "+path);
+  assert.equal(response.status,404,path+" was removed in the confidential reset");
+  console.log("PASS removed route "+path);
  }
- console.log("PASS marketing site ready; payment actions remain unavailable");
+ console.log("PASS public site ready");
 }catch(e){
  console.error("Marketing verification FAILED",e);
  console.error(logs.slice(-5000));

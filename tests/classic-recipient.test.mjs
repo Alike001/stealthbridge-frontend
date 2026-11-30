@@ -17,14 +17,10 @@ test("recipient-check expires and is never account ownership or asset acceptance
   assert.equal(currentClassicRecipient(value,address,now),false);
  assert.equal(currentClassicRecipient({...sample,classic_account_found:false},address,now),false);
 });
-test("only consent-triggered classic public account reads and no backend payments",async()=>{
- const src=await readFile("src/components/customer-payment-workspace.tsx","utf8");
+test("classic public account reads are exact-address and never pay",async()=>{
  const api=await readFile("src/app/api/public/classic-recipient/[address]/route.ts","utf8");
- assert.match(src,/Check recipient account/);
- assert.match(src,/currentClassicRecipient\(recipientEvidence,recipientAddress\)/);
- assert.match(src,/I have checked this full address with my recipient/);
- assert.match(src,/setRecipientName\(""?\)/);
- assert.match(src,/credentials:"omit"/);
+ const check=await readFile("src/lib/recipient-check.ts","utf8");
+ assert.match(check,/credentials: "omit"|credentials:"omit"/);
  assert.match(api,/canonicalStellarAccountAddress\(address\)!==address/);
  assert.match(api,/validClassicRecipientPresence\(result,address\)/);
  assert.match(api,/\/v1\/wallet\/classic-recipient\//);

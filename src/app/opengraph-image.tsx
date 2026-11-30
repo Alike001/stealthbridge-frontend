@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "StealthBridge — exploring privacy-conscious cross-border payments on Stellar";
+export const alt = "StealthBridge — private stablecoin payments on Stellar";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -20,9 +20,9 @@ export default function Image() {
           StealthBridge
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
-          <div style={{ fontSize: 67, fontWeight: 700, letterSpacing: -2, lineHeight: 1.13 }}>Privacy-conscious payments.</div>
-          <div style={{ fontSize: 67, fontWeight: 700, letterSpacing: -2, lineHeight: 1.13 }}>Built with care.</div>
-          <div style={{ marginTop: 26, fontSize: 27, color: "#b0d5d3" }}>Exploring cross-border experiences on Stellar Testnet</div>
+          <div style={{ fontSize: 67, fontWeight: 700, letterSpacing: -2, lineHeight: 1.13 }}>Private stablecoin payments.</div>
+          <div style={{ fontSize: 67, fontWeight: 700, letterSpacing: -2, lineHeight: 1.13 }}>On Stellar.</div>
+          <div style={{ marginTop: 26, fontSize: 27, color: "#b0d5d3" }}>Being built on Stellar Testnet with test assets</div>
         </div>
       </div>
     ),

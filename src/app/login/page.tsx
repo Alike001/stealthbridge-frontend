@@ -23,7 +23,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
           <p className="mb-7 mt-2 text-[15px] leading-6 text-sb-ink-2">Use the Stellar wallet you already have. Stellar Testnet only.</p>
           <WalletSignIn destination={destination} />
           <p className="mb-0 mt-7 border-t border-sb-line pt-5 text-sm text-sb-ink-3">
-            New here? <Link className="font-medium text-sb-brand hover:underline" href="/send">See how StealthBridge works</Link>
+            New here? <Link className="font-medium text-sb-brand hover:underline" href="/#how">See how StealthBridge works</Link>
           </p>
         </div>
       </div>
