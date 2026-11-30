@@ -1,6 +1,6 @@
 ---
 name: StealthBridge
-description: Cross-border payments on Stellar, approved by your passkey and proven by the ledger.
+description: Private stablecoin payments on Stellar, proven by the ledger.
 colors:
   ledger-ink: "#0f1c24"
   ledger-ink-hover: "#183139"
@@ -126,7 +126,7 @@ components:
 
 StealthBridge looks like a well-kept ledger: calm, exact and evidence-led. Every surface is there to answer what is moving, to whom, for how much, and what proves it. Hierarchy comes from size, weight and ruled structure, not from colour or decoration. The one accent, harbour teal, marks what is verified, active or actionable, and its rarity is what makes it mean something.
 
-The public pages persuade by showing the real product (the payment review, the receipt) rather than mood imagery. The app is quiet and dense enough to scan. Navy chrome frames the work and white or deep-slate surfaces hold it. Light and dark themes are equal citizens, both driven by the same semantic tokens.
+The public pages persuade by showing the real product (the receipt that says what was private and what was public) rather than mood imagery. The app is quiet and dense enough to scan. Navy chrome frames the work and white or deep-slate surfaces hold it. Light and dark themes are equal citizens, both driven by the same semantic tokens.
 
 Motion is rare and purposeful. Each marketing page has one hero entrance; everything else is feedback to the person's action: a button press, an underline drawing, a surface lifting 2px. Reduced motion removes the entrance entirely.
 
@@ -231,7 +231,7 @@ Full pills are reserved for small status badges, chips and the avatar. Borders a
 - **Secondary:** white fill, ink text, strong hairline border.
 - **Ghost:** transparent with muted text, gaining a mist fill on hover.
 - **Feedback:** colour changes over 150ms. Pressing scales to 0.98 (removed under reduced motion). Disabled buttons drop to low contrast and ignore hover.
-- **Labels:** a verb and an object ("Create your account", "Approve with your passkey"). A trailing arrow icon only on the main forward action.
+- **Labels:** a verb and an object ("Connect a wallet", "Send privately"). A trailing arrow icon only on the main forward action.
 
 ### Inputs / Fields
 - **Style:** white fill, 46px tall, 10px radius, strong hairline border, 16px text (so iOS doesn't zoom).
@@ -244,17 +244,17 @@ Full pills are reserved for small status badges, chips and the avatar. Borders a
 - **Linked cards:** the surface lifts 2px on hover; the click target stays put.
 
 ### Status badges
-Pill-shaped, 12–13px, weight 600, with a soft tint background and matching text. Badges sometimes start with a 6px dot. Labels used: Confirmed, Submitted, Failed, Public, Planned, Not available yet, Example.
+Pill-shaped, 12–13px, weight 600, with a soft tint background and matching text. Badges sometimes start with a 6px dot. Labels used: Confirmed, Submitted, Failed, Public, Hidden, Being built, Example.
 
 ### Navigation
-- **Public header:** sticky and translucent, with the brand, four links (Personal, Business, Privacy & trust, Routes), the theme toggle and one primary "Sign in". On mobile, the links collapse into a menu button.
+- **Public header:** sticky and translucent, with the brand, four section links on the single public page (How it works, What's private, Who it's for, Questions), the theme toggle and one primary "Sign in". On mobile, the links collapse into a menu button.
 - **App sidebar:** navy. The active item gets a raised navy fill with a mint icon (no side stripe).
 
-### Payment review (signature)
+### Private payment receipt (signature)
 The defining surface:
-- "You send" amount in large tabular figures, with the asset code muted;
-- a ruled definition list of recipient (name plus truncated mono address), network fee and arrival time;
-- a single full-width "Approve with your passkey" action.
+- the amount in large tabular figures, with the asset code muted;
+- a ruled definition list where every row says who can see it: recipient and amount ("Only you and the recipient"), your address ("Public on Stellar");
+- deposits and withdrawals marked Public, in-pool transfers marked Hidden.
 
 When used as marketing evidence it is labelled "Example".
 
@@ -266,7 +266,7 @@ Two-column definition rows separated by hairlines: term in semibold ink on the l
 ### Do:
 - **Do** show the real product UI as the visual on public pages, labelled "Example" when populated with sample data.
 - **Do** set every amount in tabular figures and every address in Plex Mono, truncated in the middle.
-- **Do** label availability on every capability: available on Testnet, planned, or not available.
+- **Do** label availability on every capability (on Testnet, being built, or planned) and say what each step makes public.
 - **Do** use the semantic tokens (`--sb-*`) for every colour, so light and dark themes stay in step.
 - **Do** keep one authored motion moment per page, and remove it under reduced motion.
 

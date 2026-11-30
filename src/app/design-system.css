@@ -6,7 +6,7 @@
  * accent on light surfaces, mint only on navy. Geist for all text, Geist Mono
  * with tabular figures for money. Tailwind theme colours (globals.css) and the
  * generated legacy theme (app-light.css) resolve to these tokens.
- * See docs/DESIGN-SYSTEM.md.
+ * See DESIGN.md.
  */
 :root {
   /* ---- Brand (canonical; every surface in the product resolves to these) ---- */
