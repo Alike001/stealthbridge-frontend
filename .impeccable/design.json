@@ -1,0 +1,281 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-30T08:07:35.395866+00:00",
+  "title": "Design System: StealthBridge",
+  "extensions": {
+    "colorMeta": {
+      "ledger-ink": {
+        "role": "primary",
+        "displayName": "Ledger Ink",
+        "canonical": "#0f1c24",
+        "tonalRamp": [
+          "#070e12",
+          "#0f1c24",
+          "#183139",
+          "#2c4652",
+          "#4f6670",
+          "#7d9098",
+          "#b4c1c6",
+          "#e6ecee"
+        ]
+      },
+      "harbour-teal": {
+        "role": "primary",
+        "displayName": "Harbour Teal",
+        "canonical": "#0d7867",
+        "tonalRamp": [
+          "#053129",
+          "#0a5d50",
+          "#0d7867",
+          "#2f9584",
+          "#5fb4a5",
+          "#94d0c5",
+          "#c6e6df",
+          "#e4f2ee"
+        ]
+      },
+      "night-navy": {
+        "role": "secondary",
+        "displayName": "Night Navy",
+        "canonical": "#0a1a24",
+        "tonalRamp": [
+          "#050d12",
+          "#0a1a24",
+          "#132b38",
+          "#1f3e4f",
+          "#36596b",
+          "#5c7b8b",
+          "#93acb8",
+          "#d4e0e5"
+        ]
+      },
+      "sea-glass-mint": {
+        "role": "secondary",
+        "displayName": "Sea-Glass Mint (on navy only)",
+        "canonical": "#7ff0d4"
+      },
+      "cool-canvas": {
+        "role": "neutral",
+        "displayName": "Cool Canvas",
+        "canonical": "#f5f7f8"
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#e1e7eb"
+      },
+      "public-amber": {
+        "role": "status",
+        "displayName": "Public Amber",
+        "canonical": "#96580a"
+      },
+      "confirmed-green": {
+        "role": "status",
+        "displayName": "Confirmed Green",
+        "canonical": "#15784e"
+      },
+      "failed-red": {
+        "role": "status",
+        "displayName": "Failed Red",
+        "canonical": "#b42820"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Marketing hero headline only, one per page."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Marketing section titles."
+      },
+      "page-title": {
+        "displayName": "Page title",
+        "purpose": "Title of each app screen."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Card, panel and list-item titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Reading text, ~60-65ch measure."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Form labels, nav, buttons, dense rows."
+      },
+      "money": {
+        "displayName": "Money",
+        "purpose": "Amounts in tabular figures."
+      },
+      "id": {
+        "displayName": "ID",
+        "purpose": "Stellar addresses, contract IDs and hashes only."
+      }
+    },
+    "shadows": [
+      {
+        "name": "rest",
+        "value": "0 1px 2px rgba(15,28,36,.05)",
+        "purpose": "Default card lift."
+      },
+      {
+        "name": "raised",
+        "value": "0 10px 28px -12px rgba(15,28,36,.18), 0 2px 6px rgba(15,28,36,.04)",
+        "purpose": "Hero product card and popovers."
+      },
+      {
+        "name": "floating",
+        "value": "0 28px 70px -28px rgba(10,26,36,.45)",
+        "purpose": "Dialogs only."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-standard",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "State transitions and feedback."
+      },
+      {
+        "name": "duration-feedback",
+        "value": "150ms",
+        "purpose": "Button colour and press."
+      },
+      {
+        "name": "hero-entrance",
+        "value": "GSAP power3.out, 0.7s, y 18px, stagger 0.07s",
+        "purpose": "The one authored moment per marketing page; removed under reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main forward action; verb plus object.",
+      "html": "<button class=\"ds-btn-primary\">Create your account</button>",
+      "css": ".ds-btn-primary{font-family:var(--sb-font,\"IBM Plex Sans\",Arial,sans-serif);display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border:1px solid transparent;border-radius:8px;background:var(--sb-primary,#0f1c24);color:var(--sb-on-primary,#fff);font-size:14px;font-weight:600;cursor:pointer;transition:background-color 150ms cubic-bezier(.22,1,.36,1),transform 120ms cubic-bezier(.22,1,.36,1)}.ds-btn-primary:hover{background:var(--sb-primary-hover,#183139)}.ds-btn-primary:active{transform:scale(.98)}.ds-btn-primary:focus-visible{outline:2px solid var(--sb-brand,#0d7867);outline-offset:2px}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Alternative action beside a primary.",
+      "html": "<button class=\"ds-btn-secondary\">See how it works</button>",
+      "css": ".ds-btn-secondary{font-family:var(--sb-font,\"IBM Plex Sans\",Arial,sans-serif);display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border:1px solid var(--sb-line-strong,#c9d3d9);border-radius:8px;background:var(--sb-surface,#fff);color:var(--sb-ink,#0f1c24);font-size:14px;font-weight:600;cursor:pointer;transition:background-color 150ms}.ds-btn-secondary:hover{background:var(--sb-surface-2,#f0f3f5)}.ds-btn-secondary:focus-visible{outline:2px solid var(--sb-brand,#0d7867);outline-offset:2px}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Labelled field with hint.",
+      "html": "<label class=\"ds-field\">Recipient Stellar address<input class=\"ds-input\" placeholder=\"G\u2026 or C\u2026\"/><span class=\"ds-hint\">Check it carefully: payments can't be reversed.</span></label>",
+      "css": ".ds-field{font-family:var(--sb-font,\"IBM Plex Sans\",Arial,sans-serif);display:flex;flex-direction:column;gap:7px;font-size:14px;font-weight:500;color:var(--sb-ink,#0f1c24)}.ds-input{font-family:var(--sb-font,\"IBM Plex Sans\",Arial,sans-serif);min-height:46px;padding:0 16px;border:1px solid var(--sb-line-strong,#c9d3d9);border-radius:10px;background:var(--sb-surface,#fff);color:var(--sb-ink,#0f1c24);font-size:16px}.ds-input:focus-visible{outline:2px solid var(--sb-brand,#0d7867);outline-offset:2px;border-color:var(--sb-brand,#0d7867)}.ds-hint{font-size:13px;font-weight:400;color:var(--sb-ink-3,#6c7d86)}"
+    },
+    {
+      "name": "Status Badge",
+      "kind": "chip",
+      "refersTo": "status-badge",
+      "description": "Payment and availability status.",
+      "html": "<span class=\"ds-badge ds-ok\">Confirmed</span> <span class=\"ds-badge ds-public\">Public</span>",
+      "css": ".ds-badge{font-family:var(--sb-font,\"IBM Plex Sans\",Arial,sans-serif);display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600}.ds-ok{background:var(--sb-success-soft,#e5f3eb);color:var(--sb-success,#15784e)}.ds-public{background:var(--sb-warning-soft,#fbf1df);color:var(--sb-warning,#96580a)}"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "One elevation level; nested panels use borders.",
+      "html": "<div class=\"ds-card\"><h3 class=\"ds-card-title\">Everyday</h3><p class=\"ds-card-body\">Passkey account on Stellar Testnet.</p></div>",
+      "css": ".ds-card{font-family:var(--sb-font,\"IBM Plex Sans\",Arial,sans-serif);background:var(--sb-surface,#fff);border:1px solid var(--sb-line,#e1e7eb);border-radius:14px;padding:24px;box-shadow:0 1px 2px rgba(15,28,36,.05)}.ds-card-title{margin:0 0 4px;font-size:18px;font-weight:600;letter-spacing:-.012em;color:var(--sb-ink,#0f1c24)}.ds-card-body{margin:0;font-size:15px;color:var(--sb-ink-2,#43555f)}"
+    },
+    {
+      "name": "Payment Review",
+      "kind": "custom",
+      "description": "Signature surface: amount, ruled details, one approval.",
+      "html": "<div class=\"ds-review\"><span class=\"ds-k\">You send</span><div class=\"ds-amt\">125.00 <small>XLM</small></div><dl class=\"ds-dl\"><div><dt>To</dt><dd>Family <code>GAAACA\u20267JZX</code></dd></div><div><dt>Network fee</dt><dd>Paid by StealthBridge</dd></div></dl><button class=\"ds-approve\">Approve with your passkey</button></div>",
+      "css": ".ds-review{font-family:var(--sb-font,\"IBM Plex Sans\",Arial,sans-serif);display:grid;gap:16px;padding:24px;border:1px solid var(--sb-line,#e1e7eb);border-radius:14px;background:var(--sb-surface,#fff);max-width:380px}.ds-k{font-size:14px;color:var(--sb-ink-3,#6c7d86)}.ds-amt{font-size:40px;font-weight:500;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--sb-ink,#0f1c24)}.ds-amt small{font-size:18px;color:var(--sb-ink-3,#6c7d86)}.ds-dl{margin:0;border:1px solid var(--sb-line,#e1e7eb);border-radius:10px}.ds-dl div{display:flex;justify-content:space-between;padding:12px 16px;font-size:14px}.ds-dl div+div{border-top:1px solid var(--sb-line,#e1e7eb)}.ds-dl dt{color:var(--sb-ink-3,#6c7d86)}.ds-dl dd{margin:0;font-weight:500;color:var(--sb-ink,#0f1c24)}.ds-dl code{font-family:\"IBM Plex Mono\",monospace;font-size:12px;color:var(--sb-ink-3,#6c7d86)}.ds-approve{font-family:var(--sb-font,\"IBM Plex Sans\",Arial,sans-serif);min-height:46px;border:0;border-radius:10px;background:var(--sb-primary,#0f1c24);color:var(--sb-on-primary,#fff);font-size:14px;font-weight:600}"
+    },
+    {
+      "name": "Ruled List",
+      "kind": "custom",
+      "description": "Two-column definition rows instead of card grids.",
+      "html": "<dl class=\"ds-ruled\"><div><dt>Evidence before status</dt><dd>A payment is confirmed because the network recorded it.</dd></div><div><dt>Your keys stay yours</dt><dd>Approvals happen on your device.</dd></div></dl>",
+      "css": ".ds-ruled{font-family:var(--sb-font,\"IBM Plex Sans\",Arial,sans-serif);margin:0;border-top:1px solid var(--sb-line,#e1e7eb)}.ds-ruled div{display:grid;grid-template-columns:13rem 1fr;gap:24px;padding:20px 0;border-bottom:1px solid var(--sb-line,#e1e7eb)}.ds-ruled dt{font-weight:600;color:var(--sb-ink,#0f1c24)}.ds-ruled dd{margin:0;font-size:15px;line-height:1.65;color:var(--sb-ink-2,#43555f)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Clear Ledger",
+    "overview": "StealthBridge looks like a well-kept ledger: calm, exact and evidence-led. Hierarchy comes from size, weight and ruled structure, not colour or decoration; the one teal accent marks what is verified, active or actionable. Public pages show the real product rather than mood imagery; the app is quiet and scannable. Motion is rare: one hero entrance per marketing page, otherwise feedback to the person's action.",
+    "keyCharacteristics": [
+      "One typeface family (IBM Plex Sans); Plex Mono only for machine identifiers.",
+      "Amounts in tabular figures; addresses truncated in the middle.",
+      "Ruled lists instead of identical card grids.",
+      "One accent colour; status colours only for status.",
+      "Tight radii (8/10/14px); pills only for badges."
+    ],
+    "rules": [
+      {
+        "name": "The One Accent Rule",
+        "body": "Teal means verified, active or actionable. Never decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The Status Means Status Rule",
+        "body": "Green, amber, red and blue only on status, notes and validation.",
+        "section": "colors"
+      },
+      {
+        "name": "The No Eyebrow Rule",
+        "body": "No small uppercase label above a heading.",
+        "section": "typography"
+      },
+      {
+        "name": "The Real Sequence Rule",
+        "body": "Number only genuinely ordered content.",
+        "section": "typography"
+      },
+      {
+        "name": "The Mono Means Machine Rule",
+        "body": "Monospace marks machine identifiers only.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Elevation Rule",
+        "body": "A card has one level of lift; nested panels use borders or tints.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do show the real product UI as the visual on public pages, labelled \"Example\" when populated with sample data.",
+      "Do set every amount in tabular figures and every address in Plex Mono, truncated in the middle.",
+      "Do label availability on every capability: available on Testnet, planned, or not available.",
+      "Do use the semantic tokens (--sb-*) for every colour so light and dark stay in step.",
+      "Do keep one authored motion moment per page, and remove it under reduced motion."
+    ],
+    "donts": [
+      "Don't put an uppercase eyebrow label above a heading, or colour one phrase of a headline.",
+      "Don't join metadata with middle dots on customer screens.",
+      "Don't build sections from identical icon cards, or number items that aren't a sequence.",
+      "Don't fade sections in on scroll.",
+      "Don't use Sea-Glass Mint on light surfaces, or teal as decoration.",
+      "Don't hard-code hex colours in components; they break the dark theme.",
+      "Don't show engineering detail on customer screens outside \"Advanced details\"."
+    ]
+  }
+}
