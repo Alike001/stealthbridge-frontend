@@ -18,12 +18,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: npm install --no-audit --no-fund
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run typecheck
       - run: npm run build
       - run: npm run lint
       - run: npm run test:landing
-      - run: node scripts/verify-seo.mjs
+      - run: npm run test:seo
       - run: node --test --test-concurrency=1 tests/*.test.mjs
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser
