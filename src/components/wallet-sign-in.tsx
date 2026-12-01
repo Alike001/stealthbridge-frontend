@@ -65,7 +65,7 @@ export function WalletSignIn({ destination }: { destination: AccountDestination 
       </button>
       {step ? <p role="status" className="text-[15px] text-ink-2">{step}…</p> : null}
       {error ? <div role="alert" className="sb-alert access-error" data-tone="danger">{error}</div> : null}
-      <p className="flex items-start gap-2 text-sm text-ink-2"><ShieldCheck size={16} className="mt-0.5 shrink-0 text-mint" aria-hidden /> Freighter, xBull, LOBSTR, Albedo, Rabet and more. We never see your keys.</p>
+      <p className="flex items-start gap-2 text-sm text-ink-2"><ShieldCheck size={16} className="mt-0.5 shrink-0 text-mint" aria-hidden /> Varial (formerly Freighter), xBull, LOBSTR, Albedo, Rabet and more. We never see your keys.</p>
     </section>
   );
 }

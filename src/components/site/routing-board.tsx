@@ -62,7 +62,7 @@ export function RoutingBoard() {
               </g>
             ))}
             {routes.map((_, i) => (
-              <circle key={i} data-packet r="4.5" cx="70" cy={LEFT[i]} fill="#a4fdf4" style={{ filter: "drop-shadow(0 0 8px #7ffff0)" }} />
+              <circle key={i} data-packet r="4.5" cx="70" cy={LEFT[i]} fill="#a4fdf4" style={{ filter: "drop-shadow(0 0 8px #7ffff0)", opacity: 0 }} />
             ))}
             <circle cx="290" cy="196" r="40" fill="#062a31" stroke="#58edcf" strokeOpacity=".65" />
           </svg>

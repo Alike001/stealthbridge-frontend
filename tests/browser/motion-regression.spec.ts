@@ -1,23 +1,45 @@
-import {expect,test} from "@playwright/test";
+import {expect,test,type Page} from "@playwright/test";
 
-test("the hero intro finishes visible, without errors or horizontal overflow, and cleans up",async({page},info)=>{
+const PATHS=["/","/send","/business","/developers","/privacy"];
+const scrollToEnd=async(page:Page)=>{
+ for(let i=0;i<60&&!(await page.evaluate(()=>innerHeight+scrollY>=document.body.scrollHeight-4));i++){await page.mouse.wheel(0,600);await page.waitForTimeout(60);}
+ await page.waitForTimeout(1000);
+};
+
+test("each hero intro finishes visible, sections reveal, no errors or overflow",async({page},info)=>{
  const errors:string[]=[];
  page.on("pageerror",err=>errors.push(err.message));
- await page.goto("/");
- await expect(page.getByRole("heading",{level:1})).toBeVisible();
- await page.waitForTimeout(2000);
- for(const node of await page.locator("[data-intro],[data-board]").all())
-  expect(await node.evaluate(n=>Number(getComputedStyle(n).opacity))).toBeGreaterThanOrEqual(0.99);
  const reduced=info.project.name==="chromium-reduced-motion";
- expect(await page.evaluate(()=>document.documentElement.classList.contains("js-motion"))).toBe(!reduced);
- expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
- // Below-the-fold sections reveal once on scroll and end fully visible.
- for(let i=0;i<40&&!(await page.locator("#faq").evaluate(e=>e.getBoundingClientRect().top<innerHeight*0.6));i++){await page.mouse.wheel(0,500);await page.waitForTimeout(80);}
- await page.waitForTimeout(1200);
- for(const node of await page.locator("#faq [data-reveal]").all())
-  expect(await node.evaluate(n=>Number(getComputedStyle(n).opacity))).toBeGreaterThanOrEqual(0.99);
- // Navigating away reverts GSAP contexts (no orphaned ScrollTriggers keep the page alive).
- await page.getByRole("link",{name:"Sign in"}).last().click();
- await expect(page).toHaveURL(/\/login/);
+ for(const path of PATHS){
+  await page.goto(path);
+  await expect(page.getByRole("heading",{level:1})).toBeVisible();
+  await page.waitForTimeout(1600);
+  expect(await page.evaluate(()=>document.documentElement.classList.contains("js-motion"))).toBe(!reduced);
+  for(const node of await page.locator("[data-intro],[data-m]").all())
+   expect(await node.evaluate(n=>Number(getComputedStyle(n).opacity)),path).toBeGreaterThanOrEqual(0.99);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth),path).toBeLessThanOrEqual(2);
+  await scrollToEnd(page);
+  for(const node of await page.locator("[data-reveal]").all())
+   expect(await node.evaluate(n=>Number(getComputedStyle(n).opacity)),path).toBeGreaterThanOrEqual(0.99);
+ }
  expect(errors).toEqual([]);
+});
+
+test("ScrollTriggers do not pile up when navigating between pages",async({page},info)=>{
+ test.skip(info.project.name==="chromium-reduced-motion","no ScrollTriggers with reduced motion");
+ await page.goto("/");
+ await page.waitForFunction(()=>typeof window.__sbScrollTriggers==="function");
+ const counts:number[]=[];
+ for(let lap=0;lap<2;lap++){
+  for(const [label,path] of [["Personal","/send"],["Business","/business"],["Developers","/developers"],["Privacy","/privacy"]]){
+   const menu=page.getByRole("button",{name:"Open menu"});
+   if(await menu.isVisible())await menu.click();
+   await page.getByRole("navigation",{name:"Main navigation"}).getByRole("link",{name:label,exact:true}).click();
+   await expect(page).toHaveURL(new RegExp(path+"$"));
+   await page.waitForTimeout(400);
+  }
+  counts.push(await page.evaluate(()=>window.__sbScrollTriggers!()));
+ }
+ expect(counts[1]).toBe(counts[0]);
+ expect(counts[1]).toBeLessThan(40);
 });

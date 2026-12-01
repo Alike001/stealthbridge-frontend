@@ -19,7 +19,7 @@ test("main navigation holds only the MVP screens (CLAUDE.md UX rules)",async()=>
 test("public XLM payment and off-vision screens are gone",async()=>{
  for(const removed of ["src/app/app/accounts","src/app/app/routes","src/app/app/instructions",
   "src/app/app/business/payments","src/app/app/business/batch","src/app/preview","src/app/explorer",
-  "src/app/wallet","src/app/routes","src/app/platform","src/app/discover","src/app/send","src/app/business",
+  "src/app/wallet","src/app/routes","src/app/platform","src/app/discover",
   "src/components/smart-account-payment.tsx","src/lib/smart-account-payments.ts",
   "src/app/api/account/smart-accounts/payments","src/app/api/account/smart-accounts/deployments"])
   assert.equal(await exists(removed),false,removed);

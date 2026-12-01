@@ -2,68 +2,96 @@ import {expect,test,type Locator} from "@playwright/test";
 
 // Sections below the fold reveal once on scroll; scroll like a reader so the reveal fires.
 const reveal=async(target:Locator)=>{await target.evaluate(e=>e.scrollIntoView({block:"center"}));await target.page().waitForTimeout(900);};
+const PAGES=[
+ ["/",/Move value\.\s*Not exposure\./],
+ ["/send",/Close to home\.\s*Across borders\./],
+ ["/business",/Pay suppliers abroad\.\s*Keep your margins yours\./],
+ ["/developers",/Build private\s*stablecoin payments\./],
+ ["/privacy",/What the ledger sees\.\s*And what it doesn't\./],
+] as const;
 
-test("the public page explains private payments and their public edges",async({page})=>{
+test("the home page explains private payments and their public edges",async({page})=>{
  await page.goto("/");
  await expect(page).toHaveTitle(/Private stablecoin payments on Stellar/);
- await expect(page.getByRole("heading",{level:1})).toHaveText(/Move value\.\s*Not exposure\./);
- await expect(page.getByText("Live on Stellar Testnet. No real money.")).toBeVisible();
+ await expect(page.getByRole("heading",{level:1})).toHaveText(PAGES[0][1]);
+ await expect(page.getByText("Live on Stellar Testnet. No real money.").first()).toBeVisible();
  const privacy=page.locator("#privacy");
  await reveal(privacy.getByRole("heading",{name:"Public on Stellar",includeHidden:true}));
  await expect(privacy.getByRole("heading",{name:"Hidden by the shielded pool"})).toBeVisible();
- await expect(privacy.getByRole("heading",{name:"Public on Stellar"})).toBeVisible();
  await expect(privacy.getByText("That your address made one, and when")).toBeVisible();
- await reveal(privacy.getByText(/timing and amounts can link a deposit to a withdrawal/));
- await expect(privacy.getByText(/timing and amounts can link a deposit to a withdrawal/)).toBeVisible();
  await expect(page.locator("main")).not.toContainText(/Not available yet|passkey|Groth16|nullifier|Soroban|XDR/i);
  await expect(page.getByRole("main").getByRole("link",{name:/Open the app/}).first()).toHaveAttribute("href","/app");
- await reveal(page.getByRole("heading",{name:/doesn't need an audience/,includeHidden:true}));
- await expect(page.getByRole("heading",{name:/doesn't need an audience/})).toBeVisible();
 });
 
-test("section navigation, audience tabs and questions work from the keyboard",async({page})=>{
+test("every public page has its own hero, title and a working header",async({page})=>{
+ for(const [path,headline] of PAGES){
+  await page.goto(path);
+  await expect(page.getByRole("heading",{level:1})).toHaveText(headline);
+  await expect(page.locator("main")).not.toContainText(/\b(concept|imagining|research)\b/i);
+  await expect(page.locator("main")).not.toContainText(/Groth16|nullifier|Soroban|XDR/);
+ }
  await page.goto("/");
- const menu=page.getByRole("button",{name:"Open navigation"});
+ const menu=page.getByRole("button",{name:"Open menu"});
  if(await menu.isVisible())await menu.click();
  const nav=page.getByRole("navigation",{name:"Main navigation"});
- for(const [label,href] of [["How it works","/#how"],["What's private","/#privacy"],["Who it's for","/#who"],["Questions","/#faq"]])
-  await expect(nav.getByRole("link",{name:label})).toHaveAttribute("href",href);
+ for(const [label,href] of [["Personal","/send"],["Business","/business"],["Developers","/developers"],["Privacy","/privacy"]])
+  await expect(nav.getByRole("link",{name:label,exact:true})).toHaveAttribute("href",href);
+ await expect(nav.getByRole("link",{name:/GitHub/})).toHaveAttribute("href","https://github.com/stealthbridge-labs");
+ await nav.getByRole("link",{name:"Business",exact:true}).click();
+ await expect(page).toHaveURL(/\/business$/);
+ await expect(page.getByRole("heading",{level:1})).toHaveText(PAGES[2][1]);
+});
+
+test("the footer links the code, roadmap, package and security contact",async({page})=>{
+ await page.goto("/privacy");
+ const footer=page.getByRole("contentinfo");
+ await expect(footer.getByText("Testnet only, no real money.")).toBeVisible();
+ for(const [label,href] of [["GitHub","https://github.com/stealthbridge-labs"],["Roadmap","https://github.com/orgs/stealthbridge-labs/projects/1"],
+  ["npm package","https://www.npmjs.com/package/@stealthbridge/sdk"],["Report a security issue",/security\/advisories\/new$/]] as const)
+  await expect(footer.getByRole("link",{name:label})).toHaveAttribute("href",href);
+});
+
+test("audience tabs and questions work from the keyboard",async({page})=>{
+ await page.goto("/");
  await reveal(page.getByRole("tab",{name:"For people",includeHidden:true}));
- const people=page.getByRole("tab",{name:"For people"});
- await people.focus();
+ await page.getByRole("tab",{name:"For people"}).focus();
  await page.keyboard.press("ArrowRight");
  await expect(page.getByRole("tab",{name:"For business"})).toHaveAttribute("aria-selected","true");
- await expect(page.getByRole("tabpanel")).toContainText("Pay suppliers without publishing your books.");
+ await expect(page.getByRole("tabpanel").getByRole("link",{name:/StealthBridge Business/})).toHaveAttribute("href","/business");
  await reveal(page.locator("#faq summary").first());
- const question=page.locator("#faq summary").first();
- await question.focus();
+ await page.locator("#faq summary").first().focus();
  await page.keyboard.press("Enter");
  await expect(page.getByText(/StealthBridge runs on Stellar Testnet with test assets/)).toBeVisible();
 });
 
-test("removed public pages are gone and unknown routes recover",async({page})=>{
- for(const path of ["/send","/business","/platform","/routes","/discover/send","/explorer","/wallet","/preview"]){
+test("/platform moves to /developers and removed pages stay gone",async({page})=>{
+ await page.goto("/platform");
+ await expect(page).toHaveURL(/\/developers$/);
+ for(const path of ["/routes","/discover/send","/explorer","/wallet","/preview"]){
   const response=await page.goto(path);
   expect(response?.status(),path).toBe(404);
  }
- await page.getByRole("link",{name:"Back to home"}).click();
- await expect(page).toHaveURL(/\/$/);
 });
 
-test("the hero is readable without JavaScript",async({browser})=>{
+test("every hero is readable without JavaScript",async({browser})=>{
  const ctx=await browser.newContext({javaScriptEnabled:false});
  const page=await ctx.newPage();
- await page.goto("/");
- await expect(page.getByRole("heading",{level:1})).toBeVisible();
- await expect(page.getByText("Live on Stellar Testnet. No real money.")).toBeVisible();
+ for(const [path] of PAGES){
+  await page.goto(path);
+  await expect(page.getByRole("heading",{level:1})).toBeVisible();
+  for(const node of await page.locator("[data-intro],[data-m]").all())
+   expect(await node.evaluate(n=>Number(getComputedStyle(n).opacity)),path).toBeGreaterThanOrEqual(0.99);
+ }
  await ctx.close();
 });
 
-test("the public page fits a phone and uses no text under 12px",async({page})=>{
+test("public pages fit a phone and use no text under 12px",async({page})=>{
  await page.setViewportSize({width:390,height:844});
- await page.goto("/");
- await expect(page.getByRole("heading",{level:1})).toBeVisible();
- expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
- const tiny=await page.evaluate(()=>[...document.querySelectorAll("body *")].filter(e=>{const s=getComputedStyle(e);return [...e.childNodes].some(n=>n.nodeType===3&&n.textContent!.trim())&&s.display!=="none"&&s.visibility!=="hidden"&&parseFloat(s.fontSize)<12;}).map(e=>e.textContent!.trim().slice(0,30)));
- expect(tiny).toEqual([]);
+ for(const [path] of PAGES){
+  await page.goto(path);
+  await expect(page.getByRole("heading",{level:1})).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth),path).toBeLessThanOrEqual(1);
+  const tiny=await page.evaluate(()=>[...document.querySelectorAll("body *")].filter(e=>{const s=getComputedStyle(e);return [...e.childNodes].some(n=>n.nodeType===3&&n.textContent!.trim())&&s.display!=="none"&&s.visibility!=="hidden"&&parseFloat(s.fontSize)<12;}).map(e=>e.textContent!.trim().slice(0,30)));
+  expect(tiny,path).toEqual([]);
+ }
 });
