@@ -22,8 +22,8 @@ const signature=(message:string,privateKey:ReturnType<typeof generateKeyPairSync
  sign(null,createHash("sha256").update("Stellar Signed Message:\n"+message,"utf8").digest(),privateKey).toString("base64");
 test("the public page asks for no wallet permission before sign-in",async({page})=>{
  await page.goto("/");
- await expect(page.getByRole("heading",{level:1,name:"Private stablecoin payments on Stellar."})).toBeVisible();
- await expect(page.getByRole("main").getByRole("link",{name:/Connect a wallet/})).toHaveAttribute("href","/login");
+ await expect(page.getByRole("heading",{level:1})).toHaveText(/Move value\.\s*Not exposure\./);
+ await expect(page.getByRole("main").getByRole("link",{name:/Open the app/}).first()).toHaveAttribute("href","/app");
  await expect(page.getByRole("button",{name:"Connect Freighter"})).toHaveCount(0);
  await expect(page.getByLabel("Amount")).toHaveCount(0);
 });
@@ -31,7 +31,7 @@ test("unauthenticated dashboard and payment pages are redirected to sign-in",asy
  for(const path of ["/app","/app/send","/app/receive","/app/activity","/app/business"]){
   await page.goto(path);
   await expect(page).toHaveURL(/\/login(?:\?|$)/);
-  await expect(page.getByRole("heading",{name:"Sign in to StealthBridge"})).toBeVisible();
+  await expect(page.getByRole("heading",{name:"Connect your wallet"})).toBeVisible();
   await expect(page.getByRole("button",{name:/Connect a Stellar wallet/})).toBeVisible();
  }
  const withoutSession=await page.request.get("/api/account/directory");
@@ -131,8 +131,8 @@ test("SEP-53 signed challenge creates real short-lived session; invalid proof an
   }});
  });
  await page.goto("/app");
- await expect(page.getByRole("heading",{level:1,name:/Welcome back|Good to see you/})).toBeVisible();
- await expect(page.getByRole("navigation",{name:"Product areas"}).getByRole("link",{name:"Home",exact:true})).toHaveAttribute("aria-current","page");
+ await expect(page.getByRole("heading",{level:1,name:"Balance"})).toBeVisible();
+ await expect(page.getByRole("navigation",{name:"Product areas"}).getByRole("link",{name:"Balance",exact:true})).toHaveAttribute("aria-current","page");
  await expect(page.getByRole("heading",{name:"Business workspace"})).toHaveCount(0);
  await page.goto("/app/business");
  // Business records are unavailable here (no onboarding fixture yet): planning tools stay reachable via tabs.
@@ -175,7 +175,7 @@ test("SEP-53 signed challenge creates real short-lived session; invalid proof an
  expect(savedProfile).toMatchObject({display_name:"Customer Test Profile",
   use_case:"both",residence_country:"NG"});
  await page.goto("/app");
- await expect(page.getByRole("heading",{name:"Good to see you, Customer."})).toBeVisible();
+ await expect(page.getByRole("heading",{level:1,name:"Balance"})).toBeVisible();
  // Home stays focused: profile detail and secondary shortcuts live in Settings and the sidebar.
  await expect(page.getByText("Based in Nigeria")).toHaveCount(0);
  await expect(page.getByRole("navigation",{name:"More"}).getByRole("link",{name:"Recipients"})).toHaveAttribute("href","/app/recipients");

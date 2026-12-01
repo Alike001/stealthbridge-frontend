@@ -51,10 +51,10 @@ export function PendingBusinessActions({
  }
  return <div className="pending-business-actions">
   {mode==="closed"?<div className="pending-business-actions-controls">
-   <Button type="button" size="sm" variant="outline" onClick={()=>open("edit")}>
+   <Button type="button" size="sm" variant="secondary" onClick={()=>open("edit")}>
     <PencilLine size={15} aria-hidden/> Correct application name
    </Button>
-   <Button type="button" size="sm" variant="outline" onClick={()=>open("withdraw")}>
+   <Button type="button" size="sm" variant="secondary" onClick={()=>open("withdraw")}>
     <Trash2 size={15} aria-hidden/> Withdraw
    </Button>
   </div>:null}
@@ -68,7 +68,7 @@ export function PendingBusinessActions({
      newName===application.display_name}>
      {busy?"Saving…":"Save corrected name"} <ArrowRight size={15} aria-hidden/>
     </Button>
-    <Button size="sm" type="button" variant="outline" disabled={busy}
+    <Button size="sm" type="button" variant="secondary" disabled={busy}
      onClick={()=>open("closed")}>Cancel</Button>
    </div>
   </form>:null}
@@ -83,7 +83,7 @@ export function PendingBusinessActions({
     <Button type="submit" size="sm" disabled={busy||confirmation!==application.display_name}>
      {busy?"Withdrawing…":"Permanently withdraw application"}
     </Button>
-    <Button type="button" size="sm" variant="outline" disabled={busy}
+    <Button type="button" size="sm" variant="secondary" disabled={busy}
      onClick={()=>open("closed")}>Keep application</Button>
    </div>
   </form>:null}

@@ -1,16 +1,15 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
-test("onboarding is based only on signed-in saved preferences, never fabricated payments",async()=>{
+test("balance reads only real public data and invents no private balance; settings stay preference-only",async()=>{
  const home=await readFile("src/components/app/dashboard.tsx","utf8");
- const overview=await readFile("src/app/app/page.tsx","utf8");
+ const horizon=await readFile("src/lib/horizon.ts","utf8");
  const settings=await readFile("src/components/customer-profile-settings.tsx","utf8");
- assert.match(home,/loadCustomerProfile\(address, ctl.signal\)/);
- assert.match(home,/setProfile\(r.profile\)/);
- assert.match(home,/profile\?\.display_name/);
+ assert.match(home,/readPublicAccount\(address, signal\)/);
+ assert.match(horizon,/horizon-testnet\.stellar\.org/);
+ assert.match(home,/No private funds yet/);
  assert.match(settings,/not identity verification/);
  assert.doesNotMatch(home,/localStorage|fakeBalance|mockLedger|exampleTransaction|transferFunds/);
- assert.match(overview,/STEALTHBRIDGE_CUSTOMER_PROFILE_ENABLED/);
  assert.match(settings,/COUNTRIES\.map/);
  assert.match(settings,/validProfileInput\(profile\)/);
 });

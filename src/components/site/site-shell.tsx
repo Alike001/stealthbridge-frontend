@@ -1,21 +1,18 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
-import { ArrowRight, Menu, X } from "lucide-react";
+import { ArrowUpRight, Menu, X } from "lucide-react";
 import { Brand } from "@/components/brand";
-import { ThemeToggle } from "@/components/theme-toggle";
 
 export type SitePage = "home" | "login";
 
-/** Sections of the single public page. */
-const NAV: { href: string; label: string; page?: SitePage }[] = [
+const NAV = [
   { href: "/#how", label: "How it works" },
   { href: "/#privacy", label: "What's private" },
   { href: "/#who", label: "Who it's for" },
   { href: "/#faq", label: "Questions" },
 ];
 
-/** One header for every public page: the same navigation, theme toggle and single sign-in action. */
 export function SiteHeader({ current }: { current: SitePage }) {
   const [open, setOpen] = useState(false);
   useEffect(() => {
@@ -25,26 +22,41 @@ export function SiteHeader({ current }: { current: SitePage }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
   return (
-    <header className="sb-site-header sticky top-0 z-40 border-b border-sb-line bg-sb-bg/85 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-5 md:px-8">
+    <header className="sb-site-header">
+      <div className="sb-container-hero flex h-20 items-center gap-8 md:h-24">
         <Brand />
-        <nav id="stealthbridge-site-navigation" aria-label="Main navigation"
-          className={(open ? "flex" : "hidden") + " absolute inset-x-0 top-16 flex-col gap-1 border-b border-sb-line bg-sb-bg px-5 py-4 md:static md:flex md:flex-row md:items-center md:gap-1 md:border-0 md:bg-transparent md:p-0"}>
+        <nav
+          id="site-navigation"
+          aria-label="Main navigation"
+          className={
+            (open ? "flex" : "hidden") +
+            " sb-site-nav absolute inset-x-0 top-20 z-30 flex-col gap-1 border-b border-line bg-surface px-6 py-4 lg:static lg:mx-auto lg:flex lg:flex-row lg:items-center lg:gap-8 lg:border-0 lg:bg-transparent lg:p-0"
+          }
+        >
           {NAV.map((n) => (
-            <Link key={n.href} href={n.href} onClick={() => setOpen(false)} aria-current={n.page && current === n.page ? "page" : undefined}
-              className="rounded-full px-3 py-2 text-sm font-medium text-sb-ink-2 transition-colors hover:bg-sb-surface-2 hover:text-sb-ink aria-[current=page]:bg-sb-brand-soft aria-[current=page]:text-sb-brand">
+            <Link key={n.href} href={n.href} onClick={() => setOpen(false)} className="flex min-h-11 items-center">
               {n.label}
             </Link>
           ))}
         </nav>
-        <div className="ml-auto flex items-center gap-2">
-          <ThemeToggle />
+        <div className="ml-auto flex items-center gap-3 lg:ml-0">
+          <span className="sb-chip hidden xl:inline-flex">
+            <span className="sb-dot" aria-hidden /> Live on Stellar Testnet
+          </span>
           {current !== "login" ? (
-            <Link href="/login" className="sb-btn sb-btn-primary sb-btn-sm">Sign in <ArrowRight size={14} aria-hidden /></Link>
+            <Link href="/app" className="sb-btn sb-btn-secondary sb-btn-sm hidden sm:inline-flex">
+              Open the app <ArrowUpRight size={16} aria-hidden />
+            </Link>
           ) : null}
-          <button type="button" className="sb-theme-toggle sb-menu-toggle" aria-controls="stealthbridge-site-navigation"
-            aria-expanded={open} aria-label={open ? "Close navigation" : "Open navigation"} onClick={() => setOpen(!open)}>
-            {open ? <X size={17} aria-hidden /> : <Menu size={17} aria-hidden />}
+          <button
+            type="button"
+            className="sb-icon-btn lg:hidden"
+            aria-controls="site-navigation"
+            aria-expanded={open}
+            aria-label={open ? "Close navigation" : "Open navigation"}
+            onClick={() => setOpen(!open)}
+          >
+            {open ? <X size={20} aria-hidden /> : <Menu size={20} aria-hidden />}
           </button>
         </div>
       </div>
@@ -54,72 +66,38 @@ export function SiteHeader({ current }: { current: SitePage }) {
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-sb-line">
-      <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-10 md:flex-row md:items-center md:justify-between md:px-8">
+    <footer className="border-t border-line">
+      <div className="sb-container-hero flex flex-col gap-6 py-12 md:flex-row md:items-center md:justify-between">
         <div className="grid gap-2">
           <Brand />
-          <p className="m-0 text-sm text-sb-ink-3">Private stablecoin payments on Stellar. Testnet only: no real money moves.</p>
+          <p className="text-sm text-ink-2">Private stablecoin payments on Stellar. Testnet only: no real money moves.</p>
         </div>
-        <nav aria-label="Footer navigation" className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-sb-ink-2">
-          {NAV.map((n) => <Link key={n.href} href={n.href} className="hover:text-sb-ink">{n.label}</Link>)}
-          <Link href="/login" className="hover:text-sb-ink">Sign in</Link>
+        <nav aria-label="Footer navigation" className="flex flex-wrap gap-x-6 gap-y-1 text-[15px] text-ink-2">
+          {NAV.map((n) => (
+            <Link key={n.href} href={n.href} className="flex min-h-11 items-center hover:text-ink">
+              {n.label}
+            </Link>
+          ))}
+          <a href="https://github.com/stealthbridge-labs" className="flex min-h-11 items-center hover:text-ink">
+            Open source
+          </a>
+          <Link href="/login" className="flex min-h-11 items-center hover:text-ink">
+            Sign in
+          </Link>
         </nav>
       </div>
     </footer>
   );
 }
 
-/** Public page frame: token-coloured surface, shared header and footer. */
+/** Public page frame: atmosphere, grain, header and footer. */
 export function SiteShell({ current, children }: { current: SitePage; children: ReactNode }) {
   return (
-    <div className="sb-site min-h-screen bg-sb-bg text-sb-ink">
+    <div className="sb-atmosphere min-h-screen overflow-x-clip text-ink">
+      <div className="sb-grain" aria-hidden />
       <SiteHeader current={current} />
       <main id="main-content">{children}</main>
       <SiteFooter />
     </div>
   );
-}
-
-/** Shared marketing building blocks: one heading role and one section rhythm for every public page. */
-export function SectionHeading({ title, lead, id }: { title: ReactNode; lead?: ReactNode; id?: string }) {
-  return (
-    <div className="grid max-w-[46rem] content-start gap-3">
-      <h2 id={id} className="sb-h-section m-0 text-sb-ink">{title}</h2>
-      {lead ? <p className="m-0 max-w-[62ch] text-[1.0625rem] leading-[1.65] text-sb-ink-2">{lead}</p> : null}
-    </div>
-  );
-}
-
-export function Section({ children, tone = "plain", id, label }: { children: ReactNode; tone?: "plain" | "raised"; id?: string; label?: string }) {
-  return (
-    <section id={id} aria-labelledby={label} className={(tone === "raised" ? "border-y border-sb-line bg-sb-surface " : "") + "py-20 md:py-28"}>
-      <div className="mx-auto max-w-6xl px-5 md:px-8">{children}</div>
-    </section>
-  );
-}
-
-/** The marketing pages' single authored moment: the hero enters once on load.
-    It runs only under (prefers-reduced-motion: no-preference). With reduced motion
-    the page renders as it is: on first load nothing changes state, so there is
-    nothing to soften, and content is fully visible at once (motion-regression spec).
-    Content is also visible without JavaScript. */
-export function useHeroEntrance(root: React.RefObject<HTMLElement | null>) {
-  useEffect(() => {
-    if (!root.current) return;
-    let revert: (() => void) | undefined;
-    let cancelled = false;
-    void import("gsap").then(({ default: gsap }) => {
-      if (cancelled || !root.current) return;
-      const mm = gsap.matchMedia(root.current);
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.timeline({ defaults: { ease: "power3.out" } })
-          .from("[data-enter]", { autoAlpha: 0, y: 18, duration: 0.7, stagger: 0.07 })
-          .from("[data-enter-visual]", { autoAlpha: 0, y: 24, scale: 0.985, duration: 0.8 }, 0.18);
-        // Browser-test observable: no scroll-linked triggers remain on public pages.
-        document.documentElement.dataset.stealthbridgeGsapTriggers = "0";
-      });
-      revert = () => mm.revert();
-    });
-    return () => { cancelled = true; revert?.(); };
-  }, [root]);
 }

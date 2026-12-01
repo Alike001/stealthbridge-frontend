@@ -1,31 +1,46 @@
-import type {Metadata,Viewport} from "next";
-import {IBM_Plex_Sans,IBM_Plex_Mono} from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Inter, Inter_Tight, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
-import "./app-light.css";
-import "./design-system.css";
 import { SITE_ORIGIN } from "./site-metadata";
-import {SiteEnhancements} from "@/components/site-enhancements";
-import {THEME_SCRIPT} from "@/components/theme-toggle";
-export const metadata:Metadata={
- metadataBase:new URL(SITE_ORIGIN),
- alternates:{canonical:"/"},
- twitter:{card:"summary_large_image"},
- icons:{icon:"/brand/stealthbridge-symbol.svg"},
- title:{default:"StealthBridge | Private stablecoin payments on Stellar",template:"%s | StealthBridge"},
- description:"Private cross-border stablecoin payments on Stellar. Send USDC and EURC without the public ledger showing who paid whom or how much. Being built on Testnet.",
- robots:{index:true,follow:true},
- openGraph:{
-  title:"StealthBridge — Private stablecoin payments on Stellar",
-  description:"Private cross-border stablecoin payments on Stellar. Send USDC and EURC without the public ledger showing who paid whom or how much. Being built on Testnet.",
-  type:"website",
-  url:"/"
- }
+
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_ORIGIN),
+  alternates: { canonical: "/" },
+  twitter: { card: "summary_large_image" },
+  icons: { icon: "/brand/stealthbridge-symbol.svg" },
+  title: { default: "StealthBridge | Private stablecoin payments on Stellar", template: "%s | StealthBridge" },
+  description: "Move value, not exposure. Private cross-border stablecoin payments on Stellar: send USDC and EURC without the public ledger showing who paid whom or how much. Live on Stellar Testnet.",
+  robots: { index: true, follow: true },
+  openGraph: {
+    title: "StealthBridge — Move value. Not exposure.",
+    description: "Private cross-border stablecoin payments on Stellar. Live on Stellar Testnet.",
+    type: "website",
+    url: "/",
+  },
 };
-// IBM Plex: a finance-grade sans with clear numerals; Plex Mono only for addresses and IDs.
-// next/font self-hosts both and sizes the fallback to match, so loading causes no layout shift.
-const plexSans=IBM_Plex_Sans({subsets:["latin"],weight:["400","500","600","700"],variable:"--font-plex-sans",display:"swap"});
-const plexMono=IBM_Plex_Mono({subsets:["latin"],weight:["400","500"],variable:"--font-plex-mono",display:"swap"});
-export const viewport:Viewport={themeColor:[{media:"(prefers-color-scheme: light)",color:"#f5f7f8"},{media:"(prefers-color-scheme: dark)",color:"#0b1720"}]};
-export default function RootLayout({children}:Readonly<{children:React.ReactNode}>){
- return <html lang="en" suppressHydrationWarning className={`${plexSans.variable} ${plexMono.variable}`}><head><script dangerouslySetInnerHTML={{__html:THEME_SCRIPT}}/></head><body><a className="skip-link" href="#main-content">Skip to main content</a>{children}<SiteEnhancements/></body></html>;
+
+// Self-hosted through next/font with size-adjusted fallbacks, so fonts cause no layout shift.
+const display = Inter_Tight({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-inter-tight", display: "swap" });
+const sans = Inter({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-inter", display: "swap" });
+const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-jetbrains-mono", display: "swap" });
+
+export const viewport: Viewport = { themeColor: "#031419", colorScheme: "dark" };
+
+// Runs before first paint: marks motion-capable browsers so the hero intro can
+// start from its first frame. Without JavaScript or with reduced motion, the
+// page renders in its final state.
+const MOTION_FLAG = `try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("js-motion")}catch(e){}`;
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: MOTION_FLAG }} />
+      </head>
+      <body>
+        <a className="skip-link" href="#main-content">Skip to main content</a>
+        {children}
+      </body>
+    </html>
+  );
 }

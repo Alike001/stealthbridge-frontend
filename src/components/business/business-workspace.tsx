@@ -106,7 +106,7 @@ export function BusinessWorkspace({ address, invitationsEnabled }: { address: st
             <span className="sb-org-icon"><Building2 size={20} aria-hidden /></span>
             <div className="sb-org-name">
               <h2 id="org-title">{active.display_name}</h2>
-              <span className="sb-subtle">Your role: <strong style={{ color: "var(--sb-ink)" }}>{active.role}</strong></span>
+              <span className="sb-subtle">Your role: <strong style={{ color: "var(--color-ink)" }}>{active.role}</strong></span>
             </div>
             <span className="sb-badge" data-tone="success"><CheckCircle2 size={12} aria-hidden /> Current membership</span>
             {orgs.length > 1 ? (

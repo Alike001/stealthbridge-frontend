@@ -17,13 +17,16 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
   if (identity) redirect(destination);
   return (
     <SiteShell current="login">
-      <div className="grid min-h-[calc(100vh-4rem-9rem)] place-items-center px-5 py-16">
-        <div className="w-full max-w-md rounded-2xl border border-sb-line bg-sb-surface p-8 shadow-[var(--sb-shadow-2)] md:p-10">
-          <h1 className="m-0 text-2xl font-semibold tracking-tight text-sb-ink">Sign in to StealthBridge</h1>
-          <p className="mb-7 mt-2 text-[15px] leading-6 text-sb-ink-2">Use the Stellar wallet you already have. Stellar Testnet only.</p>
-          <WalletSignIn destination={destination} />
-          <p className="mb-0 mt-7 border-t border-sb-line pt-5 text-sm text-sb-ink-3">
-            New here? <Link className="font-medium text-sb-brand hover:underline" href="/#how">See how StealthBridge works</Link>
+      <div className="sb-container grid min-h-[calc(100dvh-16rem)] place-items-center py-16">
+        <div className="sb-glass w-full max-w-[460px] p-8 md:p-10">
+          <span className="sb-kicker">Stellar Testnet</span>
+          <h1 className="sb-h1 mt-4">Connect your wallet</h1>
+          <p className="mt-3 text-[16px] text-ink-2">Use any Stellar wallet you already have. You approve one sign-in request; it can&apos;t move funds.</p>
+          <div className="mt-8">
+            <WalletSignIn destination={destination} />
+          </div>
+          <p className="mt-8 border-t border-line pt-5 text-[15px] text-ink-2">
+            New here? <Link className="font-semibold text-mint underline-offset-4 hover:underline" href="/#how">See how a private payment works</Link>
           </p>
         </div>
       </div>

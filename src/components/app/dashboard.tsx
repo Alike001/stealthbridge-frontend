@@ -1,58 +1,78 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { ArrowDownLeft, Check, Copy, Receipt } from "lucide-react";
-import { loadCustomerProfile, type CustomerProfile } from "@/lib/account-profile";
-import { PrivateRailStatus } from "@/components/app/private-rail-status";
+import { useCallback, useEffect, useState } from "react";
+import { ArrowDownLeft, EyeOff, Plus, Send, Wallet } from "lucide-react";
+import { formatAmount, readPublicAccount, type PublicAccount } from "@/lib/horizon";
+import { Badge } from "@/components/ui/badge";
+import { EmptyState, ErrorState, Skeleton } from "@/components/ui/states";
+import { PageHeader } from "@/components/app/page-header";
+
+type Load = { status: "loading" } | { status: "error" } | { status: "ready"; account: PublicAccount };
 
 /**
- * Customer home. Shows the signed-in wallet address (from the session) and the
- * honest state of private payments. No balances are shown until they can be
- * read from Stellar and the shielded pool.
+ * Balance: public and private kept visibly apart. The public side is read
+ * from Stellar Testnet; the private side comes from the shielded pool once
+ * private payments are set up on this device. Nothing is invented.
  */
-export function Dashboard({ address, profilesEnabled }: { address: string; profilesEnabled: boolean }) {
-  const [profile, setProfile] = useState<CustomerProfile | null>(null);
-  const [copied, setCopied] = useState(false);
-
+export function Dashboard({ address }: { address: string }) {
+  const [load, setLoad] = useState<Load>({ status: "loading" });
+  const refresh = useCallback((signal?: AbortSignal) => {
+    setLoad({ status: "loading" });
+    readPublicAccount(address, signal)
+      .then((account) => { if (!signal?.aborted) setLoad({ status: "ready", account }); })
+      .catch(() => { if (!signal?.aborted) setLoad({ status: "error" }); });
+  }, [address]);
   useEffect(() => {
-    if (!profilesEnabled) return;
     const ctl = new AbortController();
-    loadCustomerProfile(address, ctl.signal)
-      .then((r) => { if (!ctl.signal.aborted) setProfile(r.profile); })
-      .catch(() => undefined);
+    refresh(ctl.signal);
     return () => ctl.abort();
-  }, [address, profilesEnabled]);
+  }, [refresh]);
 
-  async function copy() {
-    try { await navigator.clipboard.writeText(address); setCopied(true); setTimeout(() => setCopied(false), 2000); }
-    catch { setCopied(false); }
-  }
-
-  const first = profile?.display_name.trim().split(/\s+/)[0];
   return (
-    <div className="sb-page sb-home">
-      <header className="sb-home-head">
-        <h1>{first ? `Good to see you, ${first}.` : "Welcome back."}</h1>
-      </header>
+    <div className="sb-page">
+      <PageHeader title="Balance" description="What you hold publicly on Stellar, and what you hold privately in the shielded pool." />
 
-      <section className="sb-card" aria-labelledby="wallet-title">
-        <div className="sb-card-row" style={{ alignItems: "center" }}>
-          <h2 id="wallet-title" className="sb-section-title">Your connected wallet</h2>
-          <span className="sb-badge" data-tone="neutral">Stellar Testnet</span>
+      <section className="sb-panel grid gap-6 md:!p-8" aria-labelledby="private-title">
+        <div className="sb-card-row">
+          <h2 id="private-title" className="sb-section-title flex items-center gap-2"><EyeOff size={18} className="text-mint" aria-hidden /> Private balance</h2>
+          <Badge tone="private">Only you can see it</Badge>
         </div>
-        <div className="sb-receive-address">
-          <code className="sb-mono">{address}</code>
-          <button type="button" className="sb-btn sb-btn-secondary sb-btn-sm" onClick={() => void copy()} aria-live="polite">
-            {copied ? <><Check size={14} aria-hidden /> Copied</> : <><Copy size={14} aria-hidden /> Copy address</>}
-          </button>
-        </div>
-        <div className="sb-balance-actions">
-          <Link className="sb-btn sb-btn-secondary" href="/app/receive"><ArrowDownLeft size={16} aria-hidden /> Receive</Link>
-          <Link className="sb-btn sb-btn-secondary" href="/app/activity"><Receipt size={16} aria-hidden /> Activity</Link>
-        </div>
+        <EmptyState compact icon={<EyeOff size={20} aria-hidden />} title="No private funds yet"
+          action={<Link href="/app/shield" className="sb-btn sb-btn-primary"><Plus size={16} aria-hidden /> Add funds privately</Link>}>
+          Move test EURC into the shielded pool to send it privately. Adding funds is public; what you do inside the pool is not.
+        </EmptyState>
       </section>
 
-      <PrivateRailStatus />
+      <section className="sb-panel grid gap-5 md:!p-8" aria-labelledby="public-title" aria-busy={load.status === "loading"}>
+        <div className="sb-card-row">
+          <h2 id="public-title" className="sb-section-title flex items-center gap-2"><Wallet size={18} className="text-public" aria-hidden /> Public balance</h2>
+          <Badge tone="public">Visible on Stellar</Badge>
+        </div>
+        {load.status === "loading" ? (
+          <div className="grid gap-3" role="status" aria-label="Loading your public balance"><Skeleton h={40} w="45%" /><Skeleton h={18} w="30%" /></div>
+        ) : load.status === "error" ? (
+          <ErrorState title="We couldn't read your balance from Stellar." onRetry={() => refresh()}>Nothing was changed. Stellar Testnet may be busy.</ErrorState>
+        ) : load.account.status === "not-found" ? (
+          <EmptyState compact icon={<Wallet size={20} aria-hidden />} title="This account isn't on Testnet yet"
+            action={<a className="sb-btn sb-btn-secondary" href={`https://friendbot.stellar.org/?addr=${address}`} target="_blank" rel="noreferrer">Fund it with Friendbot</a>}>
+            Stellar accounts exist once they hold some XLM. Friendbot sends free test XLM.
+          </EmptyState>
+        ) : (
+          <ul className="m-0 grid list-none gap-2 p-0">
+            {load.account.balances.map((b) => (
+              <li key={`${b.code}:${b.issuer ?? ""}`} className="flex items-baseline justify-between gap-4 border-b border-line py-3 last:border-0">
+                <span className="text-ink-2">{b.code}</span>
+                <span className="sb-amount sb-amount-lg">{formatAmount(b.amount)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <div className="grid grid-cols-2 gap-3 sm:flex">
+        <Link href="/app/send" className="sb-btn sb-btn-secondary"><Send size={16} aria-hidden /> Send privately</Link>
+        <Link href="/app/receive" className="sb-btn sb-btn-secondary"><ArrowDownLeft size={16} aria-hidden /> Receive</Link>
+      </div>
     </div>
   );
 }

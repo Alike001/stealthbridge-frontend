@@ -1,38 +1,39 @@
 "use client";
 import { useState } from "react";
-import { Check, Copy } from "lucide-react";
+import { Check, Link2 } from "lucide-react";
+import { AddressDisplay } from "@/components/ui/address-field";
+import { Badge } from "@/components/ui/badge";
 
 /**
- * Receiving details. Senders address a private payment to your Stellar
- * account; your wallet's shielded keys (set up when private payments ship)
- * are what let you read and spend it. The address shown is the signed-in one.
+ * Receiving details. Senders pay your Stellar address privately; your
+ * shielded keys (set up on this device) let you find and spend the payment.
  */
 export function Receive({ address }: { address: string }) {
   const [copied, setCopied] = useState(false);
-  async function copy() {
-    try { await navigator.clipboard.writeText(address); setCopied(true); setTimeout(() => setCopied(false), 2000); }
+  async function copyLink() {
+    try { await navigator.clipboard.writeText(`${location.origin}/app/send?to=${address}`); setCopied(true); setTimeout(() => setCopied(false), 2000); }
     catch { setCopied(false); }
   }
   return (
     <>
-      <section className="sb-card sb-receive" aria-labelledby="receive-address">
-        <h2 id="receive-address" className="sb-section-title">Your Stellar address</h2>
-        <div className="sb-receive-address">
-          <code className="sb-mono">{address}</code>
-          <button type="button" className="sb-btn sb-btn-primary sb-btn-sm" onClick={() => void copy()} aria-live="polite">
-            {copied ? <><Check size={14} aria-hidden /> Copied</> : <><Copy size={14} aria-hidden /> Copy address</>}
+      <section className="sb-panel grid gap-5 md:!p-8" aria-labelledby="receive-address">
+        <div className="sb-card-row">
+          <h2 id="receive-address" className="sb-section-title">Your Stellar address</h2>
+          <Badge tone="pending">Stellar Testnet</Badge>
+        </div>
+        <AddressDisplay address={address} label="Your Stellar address" />
+        <div className="flex flex-wrap gap-3">
+          <button type="button" className="sb-btn sb-btn-secondary sb-btn-sm" onClick={() => void copyLink()} aria-live="polite">
+            {copied ? <><Check size={15} aria-hidden /> Link copied</> : <><Link2 size={15} aria-hidden /> Copy payment link</>}
           </button>
         </div>
-        <dl className="sb-details">
-          <dt>Network</dt>
-          <dd>Stellar Testnet (test assets only, no real money)</dd>
-        </dl>
       </section>
-      <section className="sb-card" aria-labelledby="receive-how">
+      <section className="sb-panel md:!p-8" aria-labelledby="receive-how">
         <h2 id="receive-how" className="sb-section-title">Receiving privately</h2>
         <ul className="sb-plain-list">
-          <li>Private receiving needs your shielded keys. You will set them up from your wallet when private payments open on Testnet.</li>
-          <li>Payments sent to this address outside the shielded pool are ordinary Stellar payments, visible to anyone.</li>
+          <li>Private receiving needs your shielded keys, created from your wallet on this device when private payments open.</li>
+          <li>A sender pays your address through the shielded pool: the ledger doesn&apos;t show that the payment went to you, or how much.</li>
+          <li>Payments sent to this address outside the pool are ordinary Stellar payments, visible to anyone.</li>
         </ul>
       </section>
     </>

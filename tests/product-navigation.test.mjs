@@ -7,7 +7,7 @@ const exists=path=>access(path).then(()=>true,()=>false);
 
 test("main navigation holds only the MVP screens (CLAUDE.md UX rules)",async()=>{
  const shell=await get("src/components/app-shell.tsx");
- const primary=shell.slice(shell.indexOf("const PRIMARY"),shell.indexOf("const TABS"));
+ const primary=shell.slice(shell.indexOf("const PRIMARY"),shell.indexOf("function secondary"));
  const routes=[...primary.matchAll(/href: "([^"]+)"/g)].map(m=>m[1]);
  assert.deepEqual(routes,["/app","/app/send","/app/receive","/app/activity"]);
  // Business returns to the nav when it has a real flow (Phase 2).
@@ -27,14 +27,15 @@ test("public XLM payment and off-vision screens are gone",async()=>{
  assert.doesNotMatch(send,/SmartAccountPayment|XLM/);
 });
 
-test("customer copy never says private payments are permanently unavailable or that payments are public",async()=>{
- for(const file of ["src/components/home.tsx","src/app/app/privacy/page.tsx","src/components/app/private-rail-status.tsx",
-  "src/components/app/dashboard.tsx","src/components/app/receive.tsx"]){
+test("customer copy never says private payments are permanently unavailable, and states the public edges",async()=>{
+ for(const file of ["src/components/home.tsx","src/app/app/privacy/page.tsx","src/components/app/dashboard.tsx","src/components/app/send-flow.tsx","src/components/app/shield-flow.tsx","src/components/app/receive.tsx"]){
   const src=await get(file);
   assert.doesNotMatch(src,/Not available yet|payments are public on Stellar|not confidential/i,file);
  }
- const status=await get("src/components/app/private-rail-status.tsx");
- // Honest limits (CLAUDE.md §4): edges and the sender address are public.
- assert.match(status,/fact that your address made a private payment/);
- assert.match(status,/into the pool and out of it/);
+ const send=await get("src/components/app/send-flow.tsx");
+ assert.match(send,/your address made a private payment/);
+ assert.match(await get("src/components/app/shield-flow.tsx"),/Adding funds is a public Stellar transaction/);
+ // No simulated success: the final step stays disabled until the SDK's private module is wired in.
+ assert.match(send,/Approve and send privately<\/button>/);
+ assert.match(send,/disabled aria-describedby/);
 });

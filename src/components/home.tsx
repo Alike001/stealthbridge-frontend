@@ -1,181 +1,271 @@
 "use client";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ChevronDown, Eye, EyeOff } from "lucide-react";
-import { Section, SectionHeading, SiteShell, useHeroEntrance } from "@/components/site/site-shell";
+import { ArrowRight, ArrowUpRight, ChevronDown, Code2, Eye, EyeOff, Github, ShieldCheck, Wallet } from "lucide-react";
+import { SiteShell } from "@/components/site/site-shell";
+import { RoutingBoard } from "@/components/site/routing-board";
+import { useSiteMotion } from "@/components/site/use-site-motion";
 
 /**
- * Public home. Describes confidential stablecoin payments on Stellar and says
- * plainly that they are being built on Testnet. Every privacy statement must
- * stay true (CLAUDE.md §4): deposits, withdrawals and the submitting address
- * are public; recipient and amount inside the shielded pool are not.
- *
- * Motion: one authored moment (the hero entrance, tiered for reduced motion).
+ * Public home. Every claim matches the privacy model: inside the shielded pool
+ * the recipient and amount are hidden; deposits, withdrawals and the address
+ * that submits a private payment are public. Testnet only.
  */
 
+const FOUNDATIONS = ["Zero-knowledge proofs", "Any Stellar wallet", "USDC and EURC", "Open source"];
+
 const STEPS = [
-  { title: "Shield", body: "Move test stablecoins from your Stellar wallet into a shielded pool. This step is public: the ledger shows your account and the amount." },
-  { title: "Send privately", body: "Pay someone inside the pool. Your device proves the payment is valid without revealing who receives it or how much." },
-  { title: "Withdraw", body: "The recipient takes the money out to their own Stellar address whenever they want. This step is public too." },
-] as const;
+  { title: "Connect any Stellar wallet", body: "Freighter, xBull, LOBSTR, Albedo, hardware wallets and more. Your private keys for payments are created on your device." },
+  { title: "Add funds privately", body: "Move test stablecoins into the shielded pool. This step is public: the ledger shows your account and the amount." },
+  { title: "Send privately", body: "Your browser proves the payment is valid without revealing who receives it or how much it is." },
+  { title: "The recipient withdraws", body: "They take the money out to any Stellar address when they want. Withdrawals are public too." },
+];
 
 const HIDDEN = [
   ["Recipient", "Who you paid"],
   ["Amount", "How much you sent"],
-  ["Link", "Which deposit paid which withdrawal"],
+  ["The link", "Which deposit paid which withdrawal"],
 ] as const;
-
 const PUBLIC = [
-  ["Deposits", "Your account and the amount you shield"],
+  ["Deposits", "Your account and the amount you add"],
   ["Withdrawals", "The receiving account and the amount"],
   ["Your private payment", "That your address made one, and when"],
 ] as const;
 
-const AUDIENCES = [
-  { title: "People", body: "Send money to family or friends abroad without publishing the payment to everyone who reads the ledger." },
-  { title: "Businesses", body: "Pay suppliers and contractors privately, with team approvals and records you can show an auditor." },
-  { title: "Developers and fintechs", body: "Integrate the same private payments through the open-source TypeScript SDK." },
-] as const;
+const AUDIENCES = {
+  people: {
+    label: "For people",
+    title: "Send money home without broadcasting it.",
+    body: "Pay family and friends abroad in stablecoins. They see what you sent; the rest of the world doesn't see who received it or how much.",
+    points: ["No account at StealthBridge holds your money", "Works with the Stellar wallet you already use", "A receipt that says exactly what was private"],
+  },
+  business: {
+    label: "For business",
+    title: "Pay suppliers without publishing your books.",
+    body: "Private payouts to contractors and partners abroad, with team approvals before anything is sent and records you choose to show an auditor.",
+    points: ["Approvals before a payment is proven", "Batch payouts", "Disclose specific payments, not your history"],
+  },
+  developers: {
+    label: "For developers",
+    title: "The same private payments, in your product.",
+    body: "A TypeScript SDK for wallets, shielded keys, proofs and receipts, with typed errors. It is the same code path the StealthBridge app uses.",
+    points: ["Shield, send, scan, withdraw", "Typed, validated API clients", "MIT licensed"],
+  },
+} as const;
+type Audience = keyof typeof AUDIENCES;
 
-const PRINCIPLES = [
-  { title: "Privacy from proofs, not promises", body: "Payments are hidden by zero-knowledge proofs on Stellar, not by keeping data in our database." },
-  { title: "Your keys stay yours", body: "Wallet keys and shielded keys stay on your device. StealthBridge cannot sign for you or read your payments." },
-  { title: "Evidence before status", body: "A payment is “sent” because the network recorded it, never because a screen said so." },
-  { title: "Open source", body: "Contracts, backend, SDK and app are public, so anyone can check how money and data move." },
-] as const;
+const BUILT_ON = [
+  { Icon: ShieldCheck, title: "Zero-knowledge proofs", body: "Payments move through Stellar Private Payments, an open shielded pool on Stellar. Proofs, not promises, keep the details private." },
+  { Icon: Wallet, title: "Any Stellar wallet", body: "Connect the wallet you already have. Your keys and your private notes stay on your device." },
+  { Icon: Github, title: "Open source", body: "App, SDK, backend and contract verification are public. Anyone can check how money and data move." },
+];
 
 const FAQ = [
-  ["Can I send a private payment today?", "Not yet. Private payments are being built on Stellar Testnet with test assets. You can sign in with your Stellar wallet now; sending opens when the whole flow works end to end on Testnet."],
-  ["What exactly is private?", "Inside the shielded pool, who receives a payment and how much it is. Moving money into the pool and out of it is public, and so is the fact that your address made a private payment. With few people using the pool, timing and amounts can still link payments."],
-  ["Which wallets work?", "StealthBridge is designed for any Stellar wallet. Some wallets can't sign the message used to create your shielded keys; the app will tell you what works with yours."],
-  ["Is real money involved?", "No. Everything runs on Stellar Testnet with test assets. The shielded pool is unaudited, and real money stays off until audits and release checks pass."],
+  ["Is this real money?", "No. StealthBridge runs on Stellar Testnet with test assets. The shielded pool it uses is unaudited, so real money stays off until audits and release checks pass."],
+  ["What exactly is private?", "Inside the shielded pool, who receives a payment and how much it is. Adding funds to the pool and taking them out are public, and so is the fact that your address made a private payment. With few people using the pool, timing and amounts can still link payments."],
+  ["Which wallets work?", "Any Stellar wallet through Stellar Wallets Kit. Some wallets can't sign the message used to create your private keys; the app tells you what works with yours and offers a device key instead."],
+  ["Can StealthBridge see my payments?", "No. Your keys, private notes and proofs never leave your device. Our servers keep your profile and saved recipients, not your payments."],
+  ["Can I send privately today?", "Sending from the app opens as soon as the full flow works end to end on Stellar Testnet. Sign in now to see your account and receiving address."],
 ] as const;
+
+function SectionHead({ kicker, title, lead, id }: { kicker: string; title: React.ReactNode; lead?: string; id: string }) {
+  return (
+    <div className="sb-section-head" data-reveal>
+      <div className="grid gap-4">
+        <span className="sb-kicker">
+          {kicker} <span className="sb-kicker-rule" aria-hidden />
+        </span>
+        <h2 id={id} className="sb-h2">{title}</h2>
+      </div>
+      {lead ? <p className="sb-body">{lead}</p> : null}
+    </div>
+  );
+}
 
 export function Home() {
   const root = useRef<HTMLDivElement>(null);
-  useHeroEntrance(root);
+  const [audience, setAudience] = useState<Audience>("people");
+  useSiteMotion(root);
+  const a = AUDIENCES[audience];
 
   return (
     <div ref={root}>
       <SiteShell current="home">
-        <section className="relative overflow-hidden border-b border-sb-line">
-          <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-5 pb-20 pt-14 md:grid-cols-[1.08fr_0.92fr] md:px-8 md:py-24">
-            <div className="grid gap-7">
-              <h1 data-enter className="hero-reveal sb-h-display m-0 text-sb-ink">
-                Private stablecoin payments on Stellar.
-              </h1>
-              <p data-enter className="hero-reveal sb-lead m-0 max-w-[52ch] text-sb-ink-2">
-                Send USDC and EURC across borders without the public ledger showing who you paid or how much.
-              </p>
-              <div data-enter className="hero-reveal flex flex-wrap items-center gap-3 max-sm:[&>*]:w-full">
-                <Link href="/login" className="sb-btn sb-btn-primary sb-btn-lg">Connect a wallet <ArrowRight size={16} aria-hidden /></Link>
-                <a href="#how" className="sb-btn sb-btn-secondary sb-btn-lg">How it works</a>
-              </div>
-              <p data-enter className="hero-reveal m-0 text-sm text-sb-ink-3">
-                Being built on Stellar Testnet with test assets. No real money moves.
-              </p>
+        {/* Hero */}
+        <section className="sb-container-hero grid items-center gap-14 pb-24 pt-14 md:pt-20 lg:min-h-[760px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-12 lg:pb-32">
+          <div className="relative z-10 grid gap-7">
+            <span data-intro className="sb-kicker">
+              <span className="sb-dot" aria-hidden /> Private stablecoin payments on Stellar <span className="sb-kicker-rule" aria-hidden />
+            </span>
+            <h1 className="sb-display">
+              <span data-intro className="block">Move value.</span>
+              <span data-intro className="sb-accent block pb-[0.06em]">Not exposure.</span>
+            </h1>
+            <p data-intro className="sb-lead">
+              Send USDC and EURC across borders without the public ledger showing who you paid or how much. Zero-knowledge proofs on Stellar, from the wallet you already have.
+            </p>
+            <div data-intro className="flex flex-wrap items-center gap-3 max-sm:[&>a]:w-full">
+              <Link href="/app" className="sb-btn sb-btn-primary sb-btn-lg">
+                Open the app <ArrowUpRight size={18} aria-hidden />
+              </Link>
+              <a href="#how" className="sb-btn sb-btn-secondary sb-btn-lg">
+                How it works <ArrowRight size={18} aria-hidden />
+              </a>
             </div>
+            <p data-intro className="flex items-center gap-2.5 text-sm text-ink-2">
+              <ShieldCheck size={16} className="text-mint" aria-hidden /> Live on Stellar Testnet. No real money.
+            </p>
+          </div>
+          <RoutingBoard />
+        </section>
 
-            <figure data-enter-visual className="m-0" aria-label="Example of a private payment receipt">
-              <div className="overflow-hidden rounded-[14px] border border-sb-line bg-sb-surface shadow-[var(--sb-shadow-2)]">
-                <div className="flex items-center justify-between border-b border-sb-line px-5 py-3.5">
-                  <span className="text-sm font-semibold text-sb-ink">Payment receipt</span>
-                  <span className="rounded-full bg-sb-surface-2 px-2.5 py-0.5 text-xs font-medium text-sb-ink-3">Example</span>
-                </div>
-                <div className="grid gap-5 p-6">
-                  <div className="grid gap-1">
-                    <span className="text-sm text-sb-ink-3">You sent privately</span>
-                    <span className="sb-money text-[2.5rem] font-medium leading-none tracking-[-0.03em] text-sb-ink">120.00 <span className="text-lg text-sb-ink-3">EURC</span></span>
+        {/* Foundations */}
+        <section aria-label="Foundations" className="border-y border-line bg-[#071e25]">
+          <div className="sb-container-hero grid grid-cols-2 items-center gap-x-6 gap-y-3 py-7 md:flex md:flex-wrap md:justify-between md:gap-x-10">
+            <span className="col-span-2 text-[12px] font-semibold uppercase tracking-[0.12em] text-ink-3">Our foundations</span>
+            {FOUNDATIONS.map((f) => (
+              <strong key={f} className="text-[15px] font-semibold text-ink-2">{f}</strong>
+            ))}
+          </div>
+        </section>
+
+        {/* How it works */}
+        <section className="sb-section" aria-labelledby="how-title" id="how">
+          <div className="sb-container">
+            <SectionHead id="how-title" kicker="How it works" title={<>Four steps.<br />One private payment.</>} lead="Money enters a shielded pool on Stellar, moves privately inside it, and leaves to any Stellar address." />
+            <ol className="m-0 grid list-none gap-4 p-0 md:grid-cols-2 lg:grid-cols-4">
+              {STEPS.map(({ title, body }, i) => (
+                <li key={title} data-reveal className="sb-panel grid content-start gap-4 !p-6">
+                  <span className="font-display text-[32px] font-semibold leading-none tracking-[-0.03em] text-mint">0{i + 1}</span>
+                  <h3 className="sb-h3 !text-[20px]">{title}</h3>
+                  <p className="text-[15px] leading-relaxed text-ink-2">{body}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        {/* What the ledger sees */}
+        <section className="sb-section pt-0" aria-labelledby="privacy-title" id="privacy">
+          <div className="sb-container">
+            <SectionHead id="privacy-title" kicker="What the ledger sees" title={<>Private where it matters.<br />Honest where it isn't.</>} lead="Stellar is a public ledger. This is exactly what a private payment hides, and what stays visible." />
+            <div className="grid gap-4 lg:grid-cols-2">
+              {([["Hidden by the shielded pool", EyeOff, HIDDEN, "private"], ["Public on Stellar", Eye, PUBLIC, "public"]] as const).map(([label, Icon, rows, tone]) => (
+                <div key={label} data-reveal className="sb-panel !p-7">
+                  <div className="mb-4 flex items-center gap-3">
+                    <Icon size={18} className={tone === "private" ? "text-mint" : "text-public"} aria-hidden />
+                    <h3 className="sb-h3 !text-[20px]">{label}</h3>
+                    <span className="sb-badge ml-auto" data-tone={tone}>{tone === "private" ? "Hidden" : "Public"}</span>
                   </div>
-                  <dl className="m-0 grid divide-y divide-sb-line rounded-[10px] border border-sb-line text-sm">
-                    {[["To", "Amara", "Only you and Amara"], ["Amount", "120.00 EURC", "Only you and Amara"], ["Your address", "GAAACA…7JZX", "Public on Stellar"]].map(([k, v, who]) => (
-                      <div key={k} className="grid grid-cols-[6rem_1fr] gap-x-4 px-4 py-3">
-                        <dt className="text-sb-ink-3">{k}</dt>
-                        <dd className="m-0 text-right font-medium text-sb-ink">{v}<span className="block text-xs font-normal text-sb-ink-3">{who}</span></dd>
+                  <dl className="m-0 divide-y divide-line">
+                    {rows.map(([k, v]) => (
+                      <div key={k} className="grid gap-1 py-3.5 sm:grid-cols-[11rem_1fr] sm:gap-4">
+                        <dt className="text-ink-2">{k}</dt>
+                        <dd className="m-0 font-medium">{v}</dd>
                       </div>
                     ))}
                   </dl>
                 </div>
-              </div>
-            </figure>
+              ))}
+            </div>
+            <p data-reveal className="mt-6 max-w-[65ch] text-[15px] text-ink-2">
+              Privacy grows with the number of people using the pool. With few users, timing and amounts can link a deposit to a withdrawal.
+            </p>
           </div>
         </section>
 
-        <Section id="how" label="how-title">
-          <SectionHeading id="how-title" title="How a private payment works" lead="Money enters a shielded pool on Stellar, moves privately inside it, and leaves to any Stellar address." />
-          <ol className="m-0 mt-14 grid list-none gap-10 p-0 md:grid-cols-3 md:gap-8">
-            {STEPS.map(({ title, body }, i) => (
-              <li key={title} className="grid content-start gap-3 border-t-2 border-sb-ink pt-5 md:border-t">
-                <span className="sb-money text-sm font-semibold text-sb-brand">Step {i + 1}</span>
-                <h3 className="sb-h-card m-0 text-sb-ink">{title}</h3>
-                <p className="m-0 max-w-[40ch] text-[0.9375rem] leading-[1.65] text-sb-ink-2">{body}</p>
-              </li>
-            ))}
-          </ol>
-        </Section>
-
-        <Section id="privacy" tone="raised" label="privacy-title">
-          <SectionHeading id="privacy-title" title="What the network can see" lead="Exactly what a private payment hides, and what stays public." />
-          <div className="mt-12 grid gap-5 lg:grid-cols-2">
-            {([["Hidden", EyeOff, HIDDEN, "bg-sb-brand-soft text-sb-brand"], ["Public", Eye, PUBLIC, "bg-sb-warning-soft text-sb-warning"]] as const).map(([label, Icon, rows, tone]) => (
-              <div key={label} className="rounded-[14px] border border-sb-line bg-sb-surface p-7">
-                <div className="mb-3 flex items-center gap-2.5"><Icon size={17} aria-hidden className="text-sb-ink-3" />
-                  <h3 className="sb-h-card m-0 text-sb-ink">{label === "Hidden" ? "Hidden by the shielded pool" : "Public on Stellar"}</h3>
-                  <span className={"ml-auto rounded-full px-2.5 py-0.5 text-xs font-semibold " + tone}>{label}</span></div>
-                <dl className="m-0 divide-y divide-sb-line">
-                  {rows.map(([k, v]) => (
-                    <div key={k} className="grid grid-cols-[10rem_1fr] gap-4 py-3 text-[0.9375rem] max-sm:grid-cols-1 max-sm:gap-0.5"><dt className="text-sb-ink-3">{k}</dt><dd className="m-0 font-medium text-sb-ink">{v}</dd></div>
-                  ))}
-                </dl>
+        {/* Who it's for */}
+        <section className="sb-section pt-0" aria-labelledby="who-title" id="who">
+          <div className="sb-container">
+            <SectionHead id="who-title" kicker="Who it's for" title={<>One payment system.<br />Three ways in.</>} />
+            <div data-reveal className="grid gap-6">
+              <div className="sb-tabs w-fit max-w-full overflow-x-auto [&>button]:whitespace-nowrap" role="tablist" aria-label="Audience">
+                {(Object.keys(AUDIENCES) as Audience[]).map((k) => (
+                  <button key={k} type="button" role="tab" id={`tab-${k}`} aria-controls="audience-panel" aria-selected={audience === k} tabIndex={audience === k ? 0 : -1} onClick={() => setAudience(k)}
+                    onKeyDown={(e) => {
+                      const keys = Object.keys(AUDIENCES) as Audience[];
+                      const i = keys.indexOf(audience);
+                      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+                        const next = keys[(i + (e.key === "ArrowRight" ? 1 : keys.length - 1)) % keys.length];
+                        setAudience(next);
+                        document.getElementById(`tab-${next}`)?.focus();
+                      }
+                    }}>
+                    {AUDIENCES[k].label}
+                  </button>
+                ))}
               </div>
-            ))}
-          </div>
-          <p className="m-0 mt-6 max-w-[65ch] text-sm text-sb-ink-3">Privacy grows with the number of people using the pool. With few users, timing and amounts can link deposits to withdrawals.</p>
-        </Section>
-
-        <Section id="who" label="who-title">
-          <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
-            <SectionHeading id="who-title" title="One payment system, three ways in" />
-            <dl className="m-0 grid divide-y divide-sb-line border-y border-sb-line">
-              {AUDIENCES.map(({ title, body }) => (
-                <div key={title} className="grid gap-1.5 py-5 sm:grid-cols-[13rem_1fr] sm:gap-6">
-                  <dt className="font-semibold text-sb-ink">{title}</dt>
-                  <dd className="m-0 text-[0.9375rem] leading-[1.65] text-sb-ink-2">{body}</dd>
+              <div id="audience-panel" role="tabpanel" aria-labelledby={`tab-${audience}`} className="sb-panel grid gap-8 !p-8 md:grid-cols-[1.2fr_1fr] md:!p-10">
+                <div className="grid content-start gap-4">
+                  <h3 className="sb-h3">{a.title}</h3>
+                  <p className="sb-body text-ink-2">{a.body}</p>
                 </div>
-              ))}
-            </dl>
+                <ul className="m-0 grid list-none content-start gap-3 p-0">
+                  {a.points.map((p) => (
+                    <li key={p} className="flex items-center gap-3 rounded-[12px] border border-line px-4 py-3.5 text-[15px]">
+                      <span className="sb-dot" aria-hidden /> {p}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
           </div>
-        </Section>
+        </section>
 
-        <Section id="principles" tone="raised" label="principles-title">
-          <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
-            <SectionHeading id="principles-title" title="How we make privacy claims" lead="Every status and every privacy statement has to be backed by evidence." />
-            <dl className="m-0 grid divide-y divide-sb-line border-y border-sb-line">
-              {PRINCIPLES.map(({ title, body }) => (
-                <div key={title} className="grid gap-1.5 py-5 sm:grid-cols-[13rem_1fr] sm:gap-6">
-                  <dt className="font-semibold text-sb-ink">{title}</dt>
-                  <dd className="m-0 text-[0.9375rem] leading-[1.65] text-sb-ink-2">{body}</dd>
-                </div>
+        {/* Built on Stellar (the one light section) */}
+        <section className="sb-paper sb-section" aria-labelledby="built-title">
+          <div className="sb-container">
+            <SectionHead id="built-title" kicker="Built on Stellar" title="Privacy you can reason about." lead="No custom cryptography, no hidden server. Open components you can verify." />
+            <div className="grid gap-4 md:grid-cols-3">
+              {BUILT_ON.map(({ Icon, title, body }) => (
+                <article key={title} data-reveal className="sb-paper-card grid content-start gap-4">
+                  <Icon size={22} className="text-paper-accent" aria-hidden />
+                  <h3 className="sb-h3 !text-[22px] text-paper-ink">{title}</h3>
+                  <p className="text-[15px] leading-relaxed">{body}</p>
+                </article>
               ))}
-            </dl>
+            </div>
           </div>
-        </Section>
+        </section>
 
-        <Section id="faq" label="faq-title">
-          <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
-            <SectionHeading id="faq-title" title="Questions people ask" />
-            <div className="grid divide-y divide-sb-line border-y border-sb-line">
-              {FAQ.map(([q, a]) => (
+        {/* FAQ */}
+        <section className="sb-section" aria-labelledby="faq-title" id="faq">
+          <div className="sb-container grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
+            <div data-reveal className="grid content-start gap-4">
+              <span className="sb-kicker">Questions <span className="sb-kicker-rule" aria-hidden /></span>
+              <h2 id="faq-title" className="sb-h2">Straight answers.</h2>
+            </div>
+            <div data-reveal className="grid divide-y divide-line border-y border-line">
+              {FAQ.map(([q, ans]) => (
                 <details key={q} className="group">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-base font-semibold text-sb-ink [&::-webkit-details-marker]:hidden">
-                    {q}<ChevronDown size={18} aria-hidden className="shrink-0 text-sb-ink-3 transition-transform duration-200 group-open:rotate-180" />
+                  <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 text-[17px] font-semibold [&::-webkit-details-marker]:hidden">
+                    {q}
+                    <ChevronDown size={18} aria-hidden className="shrink-0 text-ink-2 transition-transform duration-200 group-open:rotate-180" />
                   </summary>
-                  <p className="m-0 max-w-[65ch] pb-6 text-[0.9375rem] leading-[1.7] text-sb-ink-2">{a}</p>
+                  <p className="sb-body pb-6 text-ink-2">{ans}</p>
                 </details>
               ))}
             </div>
           </div>
-        </Section>
+        </section>
+
+        {/* Closing */}
+        <section className="sb-container pb-24" aria-labelledby="closing-title">
+          <div data-reveal className="relative overflow-hidden rounded-[24px] border border-line-strong p-8 md:p-14" style={{ background: "radial-gradient(ellipse at 85% 0%, rgba(128,246,219,.16), transparent 55%), linear-gradient(150deg, #0b2c34, #071f26)" }}>
+            <div className="grid items-end gap-8 md:grid-cols-[1fr_auto]">
+              <div className="grid gap-4">
+                <span className="sb-kicker">The next chapter of payments</span>
+                <h2 id="closing-title" className="sb-h2">The future of payments<br />doesn't need an audience.</h2>
+              </div>
+              <Link href="/app" className="sb-btn sb-btn-primary sb-btn-lg">
+                Open the app <ArrowUpRight size={18} aria-hidden />
+              </Link>
+            </div>
+          </div>
+          <p className="mt-6 text-sm text-ink-2">
+            <Code2 size={16} className="mr-2 inline align-[-3px]" aria-hidden />Developers: the <a className="text-mint underline-offset-4 hover:underline" href="https://github.com/stealthbridge-labs/stealthbridge-sdk">TypeScript SDK</a> is open source.
+          </p>
+        </section>
       </SiteShell>
     </div>
   );

@@ -1,0 +1,85 @@
+"use client";
+import { useMemo, useState } from "react";
+import { ArrowLeft, ArrowRight, Send } from "lucide-react";
+import { canonicalStellarAccountAddress } from "@/lib/stellar-address";
+import { validAmountInput } from "@/lib/amount-input";
+import { AddressInput } from "@/components/ui/address-field";
+import { AmountInput } from "@/components/ui/amount-input";
+import { Receipt } from "@/components/ui/receipt";
+import { Stepper } from "@/components/ui/stepper";
+import { RailNotice } from "@/components/app/rail-notice";
+import { shortAddress } from "@/components/app-shell";
+
+const STEPS = ["Recipient", "Amount", "Review"] as const;
+
+/**
+ * Send privately: recipient, amount, review, approve. The review states what
+ * stays private and what is public. Approval is wired to the SDK in Phase 1.
+ */
+export function SendFlow({ address, initialTo = "" }: { address: string; initialTo?: string }) {
+  const [step, setStep] = useState(0);
+  const [to, setTo] = useState(initialTo);
+  const [amount, setAmount] = useState("");
+  const [touched, setTouched] = useState(false);
+  const recipient = useMemo(() => canonicalStellarAccountAddress(to), [to]);
+  const recipientError = !to ? "Enter the recipient's Stellar address." : !recipient ? "That isn't a valid Stellar account address (G…)." : recipient === address ? "That's your own address." : "";
+  const amountError = !amount ? "Enter an amount." : !validAmountInput(amount) ? "Use a positive amount with up to 7 decimals." : "";
+
+  function next() {
+    setTouched(true);
+    if (step === 0 && recipientError) return;
+    if (step === 1 && amountError) return;
+    setTouched(false);
+    setStep((s) => Math.min(s + 1, STEPS.length - 1));
+  }
+
+  return (
+    <section className="sb-panel grid gap-7 md:!p-8" aria-labelledby="send-step">
+      <Stepper steps={STEPS} current={step} />
+      <form className="grid gap-6" onSubmit={(e) => { e.preventDefault(); if (step < 2) next(); }} noValidate>
+        {step === 0 ? (
+          <div className="sb-field">
+            <label id="send-step" htmlFor="recipient" className="sb-label">Who are you paying?</label>
+            <AddressInput id="recipient" value={to} onChange={setTo} invalid={touched && !!recipientError} describedBy="recipient-hint" />
+            <p id="recipient-hint" className={touched && recipientError ? "sb-field-error" : "sb-field-hint"}>
+              {touched && recipientError ? recipientError : "Their Stellar address. Only you and they will know this payment went to them."}
+            </p>
+          </div>
+        ) : step === 1 ? (
+          <div className="sb-field">
+            <label id="send-step" htmlFor="amount" className="sb-label">How much?</label>
+            <AmountInput id="amount" value={amount} onChange={setAmount} asset="EURC" invalid={touched && !!amountError} describedBy="amount-hint" />
+            <p id="amount-hint" className={touched && amountError ? "sb-field-error" : "sb-field-hint"}>
+              {touched && amountError ? amountError : "Paid from your private balance. The amount stays hidden on the ledger."}
+            </p>
+          </div>
+        ) : (
+          <div className="grid gap-5">
+            <h2 id="send-step" className="sb-h3">Review your private payment</h2>
+            <div>
+              <span className="text-[14px] text-ink-2">You send</span>
+              <p className="sb-amount sb-amount-lg mt-1">{amount} <span className="text-[18px] text-ink-2">EURC</span></p>
+            </div>
+            <Receipt rows={[
+              { label: "To", value: <span className="sb-mono">{shortAddress(recipient ?? "")}</span>, visibility: "private" },
+              { label: "Amount", value: `${amount} EURC`, visibility: "private" },
+              { label: "From your address", value: <span className="sb-mono">{shortAddress(address)}</span>, visibility: "public" },
+            ]} />
+            <p className="text-[14px] text-ink-2">Anyone can see that your address made a private payment, and when. Not to whom, and not how much.</p>
+            <RailNotice action="Private sending" />
+          </div>
+        )}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          {step > 0 ? (
+            <button type="button" className="sb-btn sb-btn-ghost" onClick={() => setStep((s) => s - 1)}><ArrowLeft size={16} aria-hidden /> Back</button>
+          ) : <span />}
+          {step < 2 ? (
+            <button type="submit" className="sb-btn sb-btn-primary">Continue <ArrowRight size={16} aria-hidden /></button>
+          ) : (
+            <button type="button" className="sb-btn sb-btn-primary" disabled aria-describedby="send-step"><Send size={16} aria-hidden /> Approve and send privately</button>
+          )}
+        </div>
+      </form>
+    </section>
+  );
+}

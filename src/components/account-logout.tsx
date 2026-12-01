@@ -14,7 +14,7 @@ export function AccountLogout(){
   }catch(e){setError(e instanceof Error?e.message:"Unable to sign out.");}
   finally{setBusy(false);}
  }
- return <div className="account-signout"><Button size="sm" variant="outline" disabled={busy}
+ return <div className="grid gap-2"><Button size="sm" variant="secondary" loading={busy}
    type="button" onClick={()=>void logout()}><LogOut size={15} aria-hidden/>{busy?"Signing out…":"Sign out"}</Button>
-  {error?<span role="alert">{error}</span>:null}</div>;
+  {error?<span role="alert" className="text-sm text-danger">{error}</span>:null}</div>;
 }

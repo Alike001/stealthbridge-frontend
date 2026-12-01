@@ -96,7 +96,7 @@ export function OrganizationTeamWorkspace({
   pending?"Unavailable while your application is pending. Activation is required before an owner or administrator can invite viewers.":
   !invitationsEnabled?"Invitations are not enabled on this site.":
   "Invitation issuance is not enabled for this organization. No invitation permission has been assumed.";
- return <div className="sb-page" style={{gap:"var(--sb-space-5)"}}>
+ return <div className="sb-page" style={{gap:"24px"}}>
   <PageHeader title="Team and access"/>
   {view.state==="loading"?<div className="sb-card" role="status" aria-label="Checking the live organization record">
    <span className="sb-skeleton" style={{display:"block",height:22,width:"40%"}}/>
@@ -123,7 +123,7 @@ export function OrganizationTeamWorkspace({
      <span className="sb-org-icon" data-tone={pending?"warning":undefined}><Building2 size={20} aria-hidden/></span>
      <div className="sb-org-name">
       <h2 id="team-org-name">{view.data.organization.display_name}</h2>
-      <span className="sb-subtle">Your role: <strong style={{color:"var(--sb-ink)"}}>{view.data.organization.your_role}</strong></span>
+      <span className="sb-subtle">Your role: <strong style={{color:"var(--color-ink)"}}>{view.data.organization.your_role}</strong></span>
      </div>
      <span className="sb-badge" data-tone={pending?"warning":"success"}>{pending?"Application pending":"Workspace active"}</span>
     </div>

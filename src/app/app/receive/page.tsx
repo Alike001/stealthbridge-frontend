@@ -4,14 +4,14 @@ import { PageHeader } from "@/components/app/page-header";
 import { Receive } from "@/components/app/receive";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Receive money — StealthBridge", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Receive", robots: { index: false, follow: false } };
 
 export default async function ReceivePage() {
   const identity = await requireWalletIdentity();
   return (
-    <div className="sb-page">
-      <PageHeader title="Receive money" description="Share your address to get paid." />
-      <Receive key={identity.address} address={identity.address} />
+    <div className="sb-page max-w-[720px]">
+      <PageHeader title="Receive" description="Share your address or a payment link. Only you will see what arrives." />
+      <Receive address={identity.address} />
     </div>
   );
 }

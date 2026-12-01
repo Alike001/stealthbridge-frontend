@@ -7,7 +7,6 @@ import {
 } from "@/lib/account-beneficiaries";
 import { checkRecipient, payableAddressKind, type RecipientCheck } from "@/lib/recipient-check";
 import { parseStellarAddress } from "@/lib/stellar-address";
-import { itemVariants, listVariants, motion } from "@/components/app/motion";
 
 const MAX = 25;
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-6)}`;
@@ -158,9 +157,9 @@ export function Recipients({ address }: { address: string }) {
             <p>No saved recipients yet.</p>
           </div>
         ) : (
-          <motion.ul className="sb-list" variants={listVariants} initial="hidden" animate="show">
+          <ul className="sb-list">
             {items.map((item) => (
-              <motion.li key={item.id} variants={itemVariants} className="sb-row sb-recipient-row" aria-label={item.label}>
+              <li key={item.id} className="sb-row sb-recipient-row" aria-label={item.label}>
                 <span className="sb-avatar" aria-hidden>{item.label.slice(0, 2).toUpperCase()}</span>
                 <span className="sb-row-main">
                   <strong>{item.label}</strong>
@@ -178,9 +177,9 @@ export function Recipients({ address }: { address: string }) {
                     </button>
                   )}
                 </span>
-              </motion.li>
+              </li>
             ))}
-          </motion.ul>
+          </ul>
         )}
       </section>
     </>

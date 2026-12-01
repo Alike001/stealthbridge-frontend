@@ -137,7 +137,7 @@ src/
     app/                    signed-in screens (send, receive, activity, business, recipients, privacy, settings)
     api/                    BFF route handlers
     design-system.css       tokens and component styles (DESIGN.md)
-    globals.css, app-light.css   base styles; app-light.css is generated from globals.css
+    globals.css                  Tailwind 4 @theme tokens and the sb-* component layer
   components/
     app/                    dashboard, receive, activity, recipients, private-rail-status
     business/               business workspace
@@ -147,7 +147,7 @@ src/
 tests/
   *.test.mjs                node tests (validators, BFF contracts, navigation, copy rules)
   browser/*.spec.ts         Playwright (public page, sign-in, app screens, recipients, motion)
-scripts/                    landing and SEO verification, light-theme generator, read-only customer smoke
+scripts/                    landing and SEO verification, read-only customer smoke
 ```
 
 ## Getting started
@@ -193,7 +193,6 @@ Never commit `.env` files or secrets.
 | `node scripts/verify-seo.mjs` | Metadata, sitemap and robots rules |
 | `node --test --test-concurrency=1 tests/*.test.mjs` | Unit and contract tests |
 | `npm run test:browser` (`npx playwright test`) | Browser tests on desktop, phone and reduced-motion profiles |
-| `python3 scripts/generate-app-light-css.py --check` | The generated light theme matches `globals.css` |
 | `npm run smoke:customer` | Read-only signed-in smoke against a deployment you name |
 
 The full gate, also run in CI: typecheck, lint, build, landing, SEO, node tests, Playwright.
@@ -207,7 +206,7 @@ Browser tests mock backend responses with fixtures that live only in tests. No r
 
 ## Design system
 
-"The Clear Ledger": calm, exact, evidence-led. IBM Plex Sans for text and IBM Plex Mono for addresses and hashes (self-hosted through `next/font`), one teal accent reserved for meaning, ink primary buttons, ruled definition lists instead of card grids, tabular figures for amounts, and light and dark themes driven by the same semantic `--sb-*` tokens. The signature surface is the **private payment receipt**, where every row says who can see it. Tokens, type scale and components: [DESIGN.md](DESIGN.md).
+The original dark StealthBridge brand: deep teal canvas `#031419`, mint `#80f6db` for what is private, amber `#f5cf86` for what is public, blue `#8cc8f5` for in progress, and the ribbon logo. Inter Tight for display, Inter for UI with tabular figures, JetBrains Mono for addresses and hashes, all self-hosted through `next/font`. Motion is GSAP: one hero intro, reveal-once sections, one ambient loop paused off-screen, and the final state under reduced motion. The signature surface is the **private payment receipt**, where every row says who can see it. Tokens, type scale and components: [DESIGN.md](DESIGN.md).
 
 ## Accessibility
 
@@ -215,8 +214,8 @@ Target: **WCAG 2.2 AA**.
 
 - Visible focus on every control, full keyboard use, skip link to the main content.
 - 44px minimum touch targets on controls, meaningful labels, live regions for copy confirmations.
-- Contrast checked in light and dark themes; status colours are never the only signal.
-- `prefers-reduced-motion` removes the one hero entrance animation; feedback falls back to colour and opacity.
+- AA contrast on the dark theme; status colours are never the only signal.
+- `prefers-reduced-motion` shows the final state: no intro, no reveals, no ambient loop. Hero text renders without JavaScript.
 - Mobile-first layouts, tested at 390px wide.
 - Plain language: no XDR, nullifier, Soroban or Groth16 on customer screens.
 

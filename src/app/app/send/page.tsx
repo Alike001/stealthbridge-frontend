@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
 import { requireWalletIdentity } from "@/lib/auth-server";
 import { PageHeader } from "@/components/app/page-header";
-import { PrivateRailStatus } from "@/components/app/private-rail-status";
+import { SendFlow } from "@/components/app/send-flow";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Send privately — StealthBridge", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Send privately", robots: { index: false, follow: false } };
 
-export default async function AppSend() {
-  await requireWalletIdentity();
+export default async function AppSend({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const identity = await requireWalletIdentity();
+  const { to } = await searchParams;
   return (
-    <div className="sb-page">
-      <PageHeader title="Send privately" description="Send test stablecoins through the shielded pool on Stellar Testnet." />
-      <PrivateRailStatus />
+    <div className="sb-page max-w-[640px]">
+      <PageHeader title="Send privately" description="The recipient and the amount stay hidden on the public ledger." />
+      <SendFlow address={identity.address} initialTo={typeof to === "string" && /^G[A-Z2-7]{55}$/.test(to) ? to : ""} />
     </div>
   );
 }

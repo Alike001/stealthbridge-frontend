@@ -3,9 +3,9 @@ import { requireWalletIdentity } from "@/lib/auth-server";
 import { Dashboard } from "@/components/app/dashboard";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Home — StealthBridge" };
+export const metadata: Metadata = { title: "Balance", robots: { index: false, follow: false } };
 
 export default async function Home() {
   const identity = await requireWalletIdentity();
-  return <Dashboard address={identity.address} profilesEnabled={process.env.STEALTHBRIDGE_CUSTOMER_PROFILE_ENABLED === "true"} />;
+  return <Dashboard address={identity.address} />;
 }

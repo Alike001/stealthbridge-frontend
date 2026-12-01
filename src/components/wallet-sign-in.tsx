@@ -57,15 +57,15 @@ export function WalletSignIn({ destination }: { destination: AccountDestination 
   }
 
   return (
-    <section className="sb-signin-card" aria-label="Sign in methods">
+    <section className="grid gap-3" aria-label="Sign in methods">
       <button type="button" className="sb-btn sb-btn-primary sb-btn-lg sb-btn-block" disabled={pending} onClick={() => void login()}>
         {pending ? <Loader2 size={17} className="sb-spin" aria-hidden /> : <Wallet size={17} aria-hidden />}
         {pending ? "Signing you in…" : "Connect a Stellar wallet"}
         {!pending ? <ArrowRight size={16} aria-hidden /> : null}
       </button>
-      {step ? <p role="status" className="sb-subtle" style={{ margin: "12px 0 0" }}>{step}…</p> : null}
-      {error ? <div role="alert" className="sb-alert access-error" data-tone="danger" style={{ marginTop: 14 }}>{error}</div> : null}
-      <p className="sb-signin-note"><ShieldCheck size={14} aria-hidden /> You approve one sign-in request. It can&apos;t move funds, and we never see your keys.</p>
+      {step ? <p role="status" className="text-[15px] text-ink-2">{step}…</p> : null}
+      {error ? <div role="alert" className="sb-alert access-error" data-tone="danger">{error}</div> : null}
+      <p className="flex items-start gap-2 text-sm text-ink-2"><ShieldCheck size={16} className="mt-0.5 shrink-0 text-mint" aria-hidden /> Freighter, xBull, LOBSTR, Albedo, Rabet and more. We never see your keys.</p>
     </section>
   );
 }

@@ -1,24 +1,20 @@
 "use client";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ArrowDownLeft, EyeOff, House, LayoutGrid, Receipt, Send, Settings2, UsersRound, X } from "lucide-react";
+import { ArrowDownLeft, EyeOff, LayoutGrid, Receipt, Send, Settings2, UsersRound, Wallet, X } from "lucide-react";
 import { AccountLogout } from "@/components/account-logout";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { AppMotion, PageEnter } from "@/components/app/motion";
+import { Brand } from "@/components/brand";
 
-type Item = { href: string; label: string; Icon: typeof House };
+type Item = { href: string; label: string; Icon: typeof Wallet };
 
 /** MVP navigation (CLAUDE.md UX rules): nothing else in the main navigation. */
 const PRIMARY: Item[] = [
-  { href: "/app", label: "Home", Icon: House },
+  { href: "/app", label: "Balance", Icon: Wallet },
   { href: "/app/send", label: "Send", Icon: Send },
   { href: "/app/receive", label: "Receive", Icon: ArrowDownLeft },
   { href: "/app/activity", label: "Activity", Icon: Receipt },
 ];
-/** The mobile tab bar keeps four; the rest live in the More sheet. */
-const TABS = ["/app", "/app/send", "/app/receive", "/app/activity"];
 
 function secondary(profilesEnabled: boolean): Item[] {
   return [
@@ -29,13 +25,14 @@ function secondary(profilesEnabled: boolean): Item[] {
 }
 
 function isActive(pathname: string, href: string) {
-  if (href === "/app") return pathname === "/app";
+  if (href === "/app") return pathname === "/app" || pathname.startsWith("/app/shield");
   return pathname === href || pathname.startsWith(href + "/");
 }
 
 const TITLES: [RegExp, string][] = [
-  [/^\/app$/, "Home"],
-  [/^\/app\/send/, "Send"],
+  [/^\/app$/, "Balance"],
+  [/^\/app\/shield/, "Add funds privately"],
+  [/^\/app\/send/, "Send privately"],
   [/^\/app\/receive/, "Receive"],
   [/^\/app\/recipients/, "Recipients"],
   [/^\/app\/activity/, "Activity"],
@@ -44,7 +41,7 @@ const TITLES: [RegExp, string][] = [
   [/^\/app\/privacy/, "Privacy & data"],
 ];
 
-function short(address: string) {
+export function shortAddress(address: string) {
   return `${address.slice(0, 4)}…${address.slice(-4)}`;
 }
 
@@ -52,7 +49,7 @@ function NavLink({ item, pathname, onClick }: { item: Item; pathname: string; on
   const { href, label, Icon } = item;
   return (
     <Link href={href} className="sb-nav-item" onClick={onClick} aria-current={isActive(pathname, href) ? "page" : undefined}>
-      <Icon size={17} aria-hidden /> {label}
+      <Icon size={18} aria-hidden /> {label}
     </Link>
   );
 }
@@ -73,51 +70,44 @@ export function AppShell({ address, profilesEnabled, children }: { address: stri
   return (
     <div className="sb-app">
       <aside className="sb-sidebar" aria-label="Sidebar">
-        <Link href="/app" className="sb-sidebar-brand" aria-label="StealthBridge home">
-          <Image src="/brand/stealthbridge-symbol.svg" alt="" width={28} height={28} priority />
-          StealthBridge
-        </Link>
+        <div className="px-3"><Brand href="/app" /></div>
         <nav className="sb-nav" aria-label="Product areas">
           {PRIMARY.map((item) => <NavLink key={item.href} item={item} pathname={pathname} />)}
-          <span className="sb-nav-divider" aria-hidden />
         </nav>
-        <nav className="sb-nav sb-nav-secondary" aria-label="More">
+        <span className="sb-nav-divider" aria-hidden />
+        <nav className="sb-nav" aria-label="More">
           {extra.map((item) => <NavLink key={item.href} item={item} pathname={pathname} />)}
         </nav>
-        <p className="sb-sidebar-foot">Stellar Testnet, test assets only</p>
+        <div className="sb-sidebar-foot grid gap-3">
+          <span className="sb-badge self-start" data-tone="pending"><span className="sb-dot !bg-pending !shadow-none" aria-hidden /> Stellar Testnet</span>
+          <span>Test assets only. No real money.</span>
+        </div>
       </aside>
 
       <div className="sb-main-col">
         <header className="sb-topbar">
-          <Link href="/app" className="sb-mobile-bar" aria-label="StealthBridge home">
-            <Image src="/brand/stealthbridge-symbol.svg" alt="" width={24} height={24} />
-            StealthBridge
-          </Link>
+          <span className="lg:hidden"><Brand compact href="/app" /></span>
           <span className="sb-topbar-title">{title}</span>
           <span className="sb-topbar-spacer" />
-          <ThemeToggle />
-          <span className="sb-network" title="All payments run on Stellar Testnet">
-            <span className="sb-network-text">Testnet</span>
+          <span className="sb-account-chip" aria-label="Signed-in wallet">
+            <span className="sb-dot" aria-hidden />
+            <span className="sb-mono !text-[13px] text-ink">{shortAddress(address)}</span>
           </span>
-          <span className="sb-account-chip" aria-label="Signed-in customer account">
-            <span className="sb-avatar" aria-hidden>{address.slice(1, 3)}</span>
-            <span className="sb-account-text">{short(address)}</span>
-          </span>
-          <div className="sb-topbar-signout"><AccountLogout /></div>
+          <span className="hidden sm:block"><AccountLogout /></span>
         </header>
         <main id="main-content" tabIndex={-1} className="sb-content">
-          <AppMotion><PageEnter key={pathname}>{children}</PageEnter></AppMotion>
+          <div key={pathname} className="sb-page-enter">{children}</div>
         </main>
       </div>
 
       <nav className="sb-tabbar" aria-label="Quick navigation">
-        {PRIMARY.filter((p) => TABS.includes(p.href)).map(({ href, label, Icon }) => (
-          <Link key={href} href={href} aria-current={isActive(pathname, href) ? "page" : undefined}>
+        {PRIMARY.map(({ href, label, Icon }) => (
+          <Link key={href} href={href} className="sb-tab" aria-current={isActive(pathname, href) ? "page" : undefined}>
             <Icon size={20} aria-hidden />
             {label}
           </Link>
         ))}
-        <button type="button" onClick={() => setMore(true)} aria-haspopup="dialog" aria-expanded={more}>
+        <button type="button" className="sb-tab" onClick={() => setMore(true)} aria-haspopup="dialog" aria-expanded={more}>
           <LayoutGrid size={20} aria-hidden />
           More
         </button>
@@ -125,19 +115,18 @@ export function AppShell({ address, profilesEnabled, children }: { address: stri
 
       {more ? (
         <>
-          <div className="sb-drawer-backdrop" onClick={() => setMore(false)} aria-hidden />
-          <div className="sb-drawer" role="dialog" aria-modal="true" aria-label="More">
-            <div className="sb-drawer-handle" />
-            <div className="sb-card-row" style={{ alignItems: "center", marginBottom: 6 }}>
-              <strong style={{ fontSize: 16 }}>More</strong>
+          <div className="sb-sheet-backdrop" onClick={() => setMore(false)} aria-hidden />
+          <div className="sb-sheet" role="dialog" aria-modal="true" aria-label="More">
+            <div className="mb-2 flex items-center justify-between">
+              <strong className="font-display text-lg">More</strong>
               <button type="button" className="sb-icon-btn" onClick={() => setMore(false)} aria-label="Close menu" autoFocus>
                 <X size={18} aria-hidden />
               </button>
             </div>
-            <nav className="sb-nav sb-nav-sheet" aria-label="More destinations">
-              {[...PRIMARY.filter((p) => !TABS.includes(p.href)), ...extra].map((item) => <NavLink key={item.href} item={item} pathname={pathname} onClick={() => setMore(false)} />)}
+            <nav className="sb-nav" aria-label="More destinations">
+              {extra.map((item) => <NavLink key={item.href} item={item} pathname={pathname} onClick={() => setMore(false)} />)}
             </nav>
-            <div style={{ marginTop: 16 }}><AccountLogout /></div>
+            <div className="mt-4"><AccountLogout /></div>
           </div>
         </>
       ) : null}
