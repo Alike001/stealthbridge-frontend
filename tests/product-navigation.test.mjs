@@ -10,7 +10,8 @@ test("main navigation holds only the MVP screens (CLAUDE.md UX rules)",async()=>
  const primary=shell.slice(shell.indexOf("const PRIMARY"),shell.indexOf("const TABS"));
  const routes=[...primary.matchAll(/href: "([^"]+)"/g)].map(m=>m[1]);
  assert.deepEqual(routes,["/app","/app/send","/app/receive","/app/activity"]);
- assert.match(shell,/const BUSINESS: Item = \{ href: "\/app\/business"/);
+ // Business returns to the nav when it has a real flow (Phase 2).
+ assert.doesNotMatch(shell,/href: "\/app\/business"/);
  assert.match(shell,/id="main-content"/);
  assert.match(await get("src/app/layout.tsx"),/className="skip-link" href="#main-content"/);
 });

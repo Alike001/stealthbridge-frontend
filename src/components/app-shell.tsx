@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ArrowDownLeft, Building2, EyeOff, House, LayoutGrid, Receipt, Send, Settings2, UsersRound, X } from "lucide-react";
+import { ArrowDownLeft, EyeOff, House, LayoutGrid, Receipt, Send, Settings2, UsersRound, X } from "lucide-react";
 import { AccountLogout } from "@/components/account-logout";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { AppMotion, PageEnter } from "@/components/app/motion";
@@ -19,7 +19,6 @@ const PRIMARY: Item[] = [
 ];
 /** The mobile tab bar keeps four; the rest live in the More sheet. */
 const TABS = ["/app", "/app/send", "/app/receive", "/app/activity"];
-const BUSINESS: Item = { href: "/app/business", label: "Business", Icon: Building2 };
 
 function secondary(profilesEnabled: boolean): Item[] {
   return [
@@ -81,7 +80,6 @@ export function AppShell({ address, profilesEnabled, children }: { address: stri
         <nav className="sb-nav" aria-label="Product areas">
           {PRIMARY.map((item) => <NavLink key={item.href} item={item} pathname={pathname} />)}
           <span className="sb-nav-divider" aria-hidden />
-          <NavLink item={BUSINESS} pathname={pathname} />
         </nav>
         <nav className="sb-nav sb-nav-secondary" aria-label="More">
           {extra.map((item) => <NavLink key={item.href} item={item} pathname={pathname} />)}
@@ -137,7 +135,7 @@ export function AppShell({ address, profilesEnabled, children }: { address: stri
               </button>
             </div>
             <nav className="sb-nav sb-nav-sheet" aria-label="More destinations">
-              {[...PRIMARY.filter((p) => !TABS.includes(p.href)), BUSINESS, ...extra].map((item) => <NavLink key={item.href} item={item} pathname={pathname} onClick={() => setMore(false)} />)}
+              {[...PRIMARY.filter((p) => !TABS.includes(p.href)), ...extra].map((item) => <NavLink key={item.href} item={item} pathname={pathname} onClick={() => setMore(false)} />)}
             </nav>
             <div style={{ marginTop: 16 }}><AccountLogout /></div>
           </div>

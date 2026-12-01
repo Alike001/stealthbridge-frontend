@@ -5,9 +5,9 @@ test("signed-in navigation holds only the MVP screens",async({page})=>{
  await signIn(page);
  await page.goto("/app");
  const areas=page.getByRole("navigation",{name:"Product areas"});
- for(const [label,href] of [["Home","/app"],["Send","/app/send"],["Receive","/app/receive"],["Activity","/app/activity"],["Business","/app/business"]])
+ for(const [label,href] of [["Home","/app"],["Send","/app/send"],["Receive","/app/receive"],["Activity","/app/activity"]])
   await expect(areas.getByRole("link",{name:label,exact:true})).toHaveAttribute("href",href);
- await expect(areas.getByRole("link",{name:/Accounts|Recipients|routes/})).toHaveCount(0);
+ await expect(areas.getByRole("link",{name:/Accounts|Recipients|routes|Business/})).toHaveCount(0);
 });
 
 test("home, send, receive and activity show only real session data and honest status",async({page,context})=>{

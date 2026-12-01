@@ -179,7 +179,7 @@ test("SEP-53 signed challenge creates real short-lived session; invalid proof an
  // Home stays focused: profile detail and secondary shortcuts live in Settings and the sidebar.
  await expect(page.getByText("Based in Nigeria")).toHaveCount(0);
  await expect(page.getByRole("navigation",{name:"More"}).getByRole("link",{name:"Recipients"})).toHaveAttribute("href","/app/recipients");
- await expect(page.getByRole("navigation",{name:"Product areas"}).getByRole("link",{name:"Business"})).toHaveAttribute("href","/app/business");
+ await expect(page.getByRole("navigation",{name:"Product areas"}).getByRole("link",{name:"Business"})).toHaveCount(0);
 
  // A browser test can exercise UX with isolated API fixtures; it must never
  // create a real organization in Neon or claim a fictitious customer in prod.
