@@ -1,32 +1,251 @@
+<div align="center">
+
+<img src="public/brand/stealthbridge-logo.svg" alt="StealthBridge" width="520" />
+
 # StealthBridge app
 
-StealthBridge is open-source financial infrastructure on Stellar for private cross-border stablecoin payments. People and businesses send USDC and EURC without exposing who paid whom or how much on the public ledger, using zero-knowledge proofs and passkey smart accounts.
+**Private cross-border stablecoin payments on Stellar.**
 
-This is the customer app (Next.js 16, Tailwind CSS 4) and its BFF route handlers. Live at [stealthbridge.vercel.app](https://stealthbridge.vercel.app).
+[Live app](https://stealthbridge.vercel.app) · [Product](PRODUCT.md) · [Design system](DESIGN.md) · [Architecture](ARCHITECTURE.md) · [Privacy model](PRIVACY-MODEL.md) · [Roadmap](ROADMAP.md)
 
-Status: **Stellar Testnet only, test assets.** Sign-in with a Stellar wallet works. Private sending (shield, send, receive, withdraw) is being built in Phase 1 and is not available in the app yet. See [PRODUCT.md](PRODUCT.md) and the [privacy model](PRIVACY-MODEL.md).
+![Network: Stellar Testnet](https://img.shields.io/badge/network-Stellar%20Testnet-0d7867)
+![Next.js 16](https://img.shields.io/badge/Next.js-16-0f1c24)
+![WCAG 2.2 AA](https://img.shields.io/badge/accessibility-WCAG%202.2%20AA-1f5ea6)
+![License: MIT](https://img.shields.io/badge/license-MIT-0f1c24)
 
-## Run
+</div>
 
-```bash
-npm ci --ignore-scripts
-STEALTHBRIDGE_API_URL=http://127.0.0.1:8080 STEALTHBRIDGE_WEB_SESSION_SECRET=$(openssl rand -hex 48) npm run dev
-```
+---
 
-| Variable | Purpose |
+## Contents
+
+- [What this is](#what-this-is)
+- [Status](#status)
+- [What a private payment hides](#what-a-private-payment-hides)
+- [Screens](#screens)
+- [Signing in with any Stellar wallet](#signing-in-with-any-stellar-wallet)
+- [How the app talks to the backend](#how-the-app-talks-to-the-backend)
+- [Project layout](#project-layout)
+- [Getting started](#getting-started)
+- [Configuration](#configuration)
+- [Scripts and checks](#scripts-and-checks)
+- [Tests](#tests)
+- [Design system](#design-system)
+- [Accessibility](#accessibility)
+- [Deployment](#deployment)
+- [Product rules](#product-rules)
+- [Roadmap](#roadmap)
+- [Contributing, security, license](#contributing-security-license)
+
+---
+
+## What this is
+
+StealthBridge is open-source financial infrastructure on Stellar for private cross-border stablecoin payments. Individuals and businesses send USDC and EURC without exposing who paid whom or how much on the public ledger, using zero-knowledge proofs and passkey smart accounts. Developers and fintechs integrate the same payments through the StealthBridge SDK.
+
+This repository is the customer app: the public page, the signed-in app, and the server-side BFF (backend-for-frontend) route handlers that hold the session and call the [backend](https://github.com/stealthbridge-labs/stealthbridge-backend). Payment and cryptographic logic does not live here. It comes from [`@stealthbridge/sdk`](https://github.com/stealthbridge-labs/stealthbridge-sdk), and from Phase 1 proofs are generated in the browser through that SDK.
+
+## Status
+
+| Area | Status |
 | --- | --- |
-| `STEALTHBRIDGE_API_URL` | Backend base URL (server-side only) |
-| `STEALTHBRIDGE_WEB_SESSION_SECRET` | Signs the session cookie |
-| `STEALTHBRIDGE_ACCOUNT_BRIDGE_SECRET` | Signs BFF requests to the backend (same value as the backend's) |
-| `STEALTHBRIDGE_CUSTOMER_PROFILE_ENABLED`, `STEALTHBRIDGE_ACCOUNT_BENEFICIARIES_ENABLED`, `STEALTHBRIDGE_TEAM_INVITES_ENABLED` | Feature flags |
+| Public page explaining private payments, what's hidden and what's public | **Live** |
+| Sign in with a Stellar wallet (SEP-53 message, or a challenge transaction that can never execute) | **Live** |
+| Home, Receive (your address), Activity (empty until payments exist), Privacy & data | **Live**, real session data only |
+| Organisations, team, invitations (flag-gated), saved recipients (flag-gated), profile settings | **Live** |
+| Shield, Send privately, scan, Withdraw, receipts | **Being built (Phase 1).** The Send screen says so and offers no form. |
+| Passkey onboarding | Phase 1b |
+| Business approvals over private sends | Phase 2 |
 
-## Check
+Everything runs on **Stellar Testnet with test assets.** No real money moves. The shielded pool StealthBridge uses is upstream (Nethermind's Stellar Private Payments), unaudited, with a single-party trusted setup.
 
-```bash
-npm run typecheck && npm run lint && npm run build
-npm run test:landing && node scripts/verify-seo.mjs
-node --test --test-concurrency=1 tests/*.test.mjs
-npx playwright test
+## What a private payment hides
+
+| Step | Public on the ledger | Hidden |
+| --- | --- | --- |
+| Shield (deposit) | Your account, the amount, the time | Which note was created for whom |
+| Private send | That your address made a pool transaction, and when | **Who received it and how much** |
+| Withdraw | The receiving account, the amount, the time | Which deposit paid for it |
+
+The app must say this, and nothing stronger, wherever it talks about privacy. The full model is in [PRIVACY-MODEL.md](PRIVACY-MODEL.md) and the canonical [contracts model](https://github.com/stealthbridge-labs/stealthbridge-contracts/blob/main/PRIVACY-MODEL.md).
+
+## Screens
+
+| Route | Who | What it shows |
+| --- | --- | --- |
+| `/` | Everyone | One public page: how a private payment works (shield, send, withdraw), what the network can see, who it's for, principles, questions |
+| `/login` | Everyone | Connect a Stellar wallet and sign in |
+| `/app` | Signed in | Your connected wallet address and the status of private payments on Testnet |
+| `/app/send` | Signed in | Send privately. Until Phase 1 it states that sending is being built and what will be private and public |
+| `/app/receive` | Signed in | Your Stellar address with copy, and how private receiving will work |
+| `/app/activity` | Signed in | Private payments and receipts, only after the chain confirms them |
+| `/app/business`, `/app/business/[id]` | Signed in | Register a business, organisations you belong to, team and invitations |
+| `/app/recipients` | Signed in | Saved recipients (address checked against the network, never claimed as ownership) |
+| `/app/privacy` | Signed in | What the pool hides, what stays public, what StealthBridge stores |
+| `/app/settings` | Signed in | Profile preferences (flag-gated) |
+
+Main navigation holds only **Home, Send, Receive, Activity** and **Business**. Recipients, Privacy & data and Settings sit under "More". On phones the bottom tab bar shows Home, Send, Receive and Activity.
+
+## Signing in with any Stellar wallet
+
+The login screen opens the [Stellar Wallets Kit](https://stellarwalletskit.dev) modal (`@creit-tech/stellar-wallets-kit` 2.8.0) with these modules enabled: Freighter, xBull, Albedo, LOBSTR, Rabet, Hana, Klever, OneKey, Bitget, Fordefi, CactusLink, D'CENT, Scopuly and Ghostsig. MetaMask's Stellar snap is left out until an upstream packaging bug is fixed. WalletConnect mobile wallets, Ledger and Trezor join in Phase 1, when wallet code moves behind the SDK's signer interface.
+
+Proving you control the account, without moving money:
+
+1. `POST /api/auth/challenge` returns a message naming the account, the network (`Test SDF Network ; September 2015`) and a five-minute expiry, and says that no transaction, payment, approval or transfer is authorised.
+2. If the wallet supports **SEP-53** message signing, it signs that message.
+3. If it doesn't (some hardware and WalletConnect wallets), it signs a **challenge transaction** instead: source is your own account with sequence number 0, so the network always rejects it; its only operation is a `manage_data` entry inside the five-minute window. It can never execute or charge a fee.
+4. `POST /api/auth/verify` checks the signature against the account key and sets a **two-hour session** in an HTTP-only, `SameSite=Strict`, secure cookie (`sb_user_session`). Cross-origin requests are refused.
+
+## How the app talks to the backend
+
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant F as Next.js BFF (/api/*)
+    participant A as Backend (/v1/*)
+    B->>F: Request with session cookie
+    F->>F: Check session and Origin
+    F->>A: Same request, signed with HMAC (account, method, path, body hash, timestamp, nonce)
+    A->>A: Verify signature, freshness, single-use nonce
+    A-->>F: JSON
+    F-->>B: Validated JSON (no-store)
 ```
 
-[Architecture](ARCHITECTURE.md) · [Privacy model](PRIVACY-MODEL.md) · [Design](DESIGN.md) · [Roadmap](ROADMAP.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · MIT [license](LICENSE)
+- Browser code never calls the backend directly and never sees the bridge secret.
+- Each account call carries `x-stealthbridge-account`, `x-stealthbridge-issued-at`, `x-stealthbridge-nonce` and `x-stealthbridge-signature`, signed with `STEALTHBRIDGE_ACCOUNT_BRIDGE_SECRET` (`src/lib/bff.ts`).
+- Responses are validated with strict shape checks before they reach a component.
+
+BFF routes in `src/app/api/`:
+
+| Route | Purpose |
+| --- | --- |
+| `auth/challenge`, `auth/verify`, `auth/session`, `auth/logout` | Wallet sign-in and session |
+| `account/profile`, `account/directory` | Profile preferences; organisations you belong to |
+| `account/business-onboarding`, `account/team-invites`, `account/organizations/[id]/team` | Business registration, invitations, team |
+| `account/beneficiaries` | Saved recipients |
+| `account/smart-accounts/oz/relay` | Fee relay for OpenZeppelin passkey accounts (Phase 1b) |
+| `public/classic-recipient/[address]`, `public/recipient/[address]` | Does this Stellar account or contract exist? Never ownership |
+
+## Project layout
+
+```text
+src/
+  app/
+    page.tsx                public page (components/home.tsx)
+    login/                  wallet sign-in
+    app/                    signed-in screens (send, receive, activity, business, recipients, privacy, settings)
+    api/                    BFF route handlers
+    design-system.css       tokens and component styles (DESIGN.md)
+    globals.css, app-light.css   base styles; app-light.css is generated from globals.css
+  components/
+    app/                    dashboard, receive, activity, recipients, private-rail-status
+    business/               business workspace
+    site/                   public header, footer, sections, hero motion
+    ui/                     local shadcn-compatible primitives
+  lib/                      session, BFF signing, validators for backend responses, wallet kit wiring
+tests/
+  *.test.mjs                node tests (validators, BFF contracts, navigation, copy rules)
+  browser/*.spec.ts         Playwright (public page, sign-in, app screens, recipients, motion)
+scripts/                    landing and SEO verification, light-theme generator, read-only customer smoke
+```
+
+## Getting started
+
+Prerequisites: Node 22+, npm, and a running [backend](https://github.com/stealthbridge-labs/stealthbridge-backend) for signed-in screens (the public page and login work without one).
+
+```bash
+git clone https://github.com/stealthbridge-labs/stealthbridge-frontend
+cd stealthbridge-frontend
+npm ci --ignore-scripts
+
+export STEALTHBRIDGE_WEB_SESSION_SECRET=$(openssl rand -hex 48)
+export STEALTHBRIDGE_API_URL=http://127.0.0.1:8080          # local backend
+export STEALTHBRIDGE_ACCOUNT_BRIDGE_SECRET=…                 # same value the backend uses
+npm run dev                                                   # http://localhost:3000
+```
+
+Install a Stellar wallet extension (Freighter, xBull, …), switch it to **Testnet**, fund the account with [Friendbot](https://laboratory.stellar.org/#account-creator?network=test) if you like, and sign in.
+
+## Configuration
+
+All variables are read on the server only.
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `STEALTHBRIDGE_WEB_SESSION_SECRET` | yes | Signs the challenge and session cookies |
+| `STEALTHBRIDGE_API_URL` | for signed-in screens | Backend base URL |
+| `STEALTHBRIDGE_ACCOUNT_BRIDGE_SECRET` | for signed-in screens | HMAC secret shared with the backend (≥ 32 bytes) |
+| `STEALTHBRIDGE_CUSTOMER_PROFILE_ENABLED` | no | Shows profile settings and a personal greeting |
+| `STEALTHBRIDGE_ACCOUNT_BENEFICIARIES_ENABLED` | no | Enables saved recipients |
+| `STEALTHBRIDGE_TEAM_INVITES_ENABLED` | no | Enables team invitations |
+
+Never commit `.env` files or secrets.
+
+## Scripts and checks
+
+| Command | Does |
+| --- | --- |
+| `npm run dev` / `npm run build` / `npm run start` | Develop, build, serve |
+| `npm run typecheck` | TypeScript, no emit |
+| `npm run lint` | ESLint |
+| `npm run test:landing` | Starts the production build and checks the public page, login, and that removed routes return 404 |
+| `node scripts/verify-seo.mjs` | Metadata, sitemap and robots rules |
+| `node --test --test-concurrency=1 tests/*.test.mjs` | Unit and contract tests |
+| `npm run test:browser` (`npx playwright test`) | Browser tests on desktop, phone and reduced-motion profiles |
+| `python3 scripts/generate-app-light-css.py --check` | The generated light theme matches `globals.css` |
+| `npm run smoke:customer` | Read-only signed-in smoke against a deployment you name |
+
+The full gate, also run in CI: typecheck, lint, build, landing, SEO, node tests, Playwright.
+
+## Tests
+
+- **Node (34):** response validators for every backend shape, BFF signing and refusal rules, navigation limited to the MVP screens, removed screens stay removed, and customer copy never says payments are public-only or privacy is permanently unavailable.
+- **Playwright (29):** the public page's privacy statements and keyboard-operable questions; removed pages return 404; sign-in with a real Ed25519 key over SEP-53 and over the challenge transaction (forged and cross-origin attempts fail); signed-in screens show only session data; recipients validation; phone layouts without horizontal scroll; reduced motion.
+
+Browser tests mock backend responses with fixtures that live only in tests. No runtime screen uses fake data.
+
+## Design system
+
+"The Clear Ledger": calm, exact, evidence-led. IBM Plex Sans for text and IBM Plex Mono for addresses and hashes (self-hosted through `next/font`), one teal accent reserved for meaning, ink primary buttons, ruled definition lists instead of card grids, tabular figures for amounts, and light and dark themes driven by the same semantic `--sb-*` tokens. The signature surface is the **private payment receipt**, where every row says who can see it. Tokens, type scale and components: [DESIGN.md](DESIGN.md).
+
+## Accessibility
+
+Target: **WCAG 2.2 AA**.
+
+- Visible focus on every control, full keyboard use, skip link to the main content.
+- 44px minimum touch targets on controls, meaningful labels, live regions for copy confirmations.
+- Contrast checked in light and dark themes; status colours are never the only signal.
+- `prefers-reduced-motion` removes the one hero entrance animation; feedback falls back to colour and opacity.
+- Mobile-first layouts, tested at 390px wide.
+- Plain language: no XDR, nullifier, Soroban or Groth16 on customer screens.
+
+Found a barrier? [Open an issue](https://github.com/stealthbridge-labs/stealthbridge-frontend/issues).
+
+## Deployment
+
+Every push to `main` deploys to Vercel production at [stealthbridge.vercel.app](https://stealthbridge.vercel.app). There is no branch protection, so the full gate runs before every push, and the deployment and live page are checked after it.
+
+## Product rules
+
+- Real SDK and backend data only: no mocks, demo balances or simulated success in runtime screens.
+- Nothing is "sent" or "confirmed" until the chain confirms it; status comes from observed chain state.
+- A private payment never falls back silently to a public one.
+- Every privacy statement is true, including that deposits, withdrawals and (in Phase 1) the submitting address are public.
+- Shielded keys, notes, witnesses and proofs stay in the browser.
+- Proof generation shows honest progress.
+
+More in [PRODUCT.md](PRODUCT.md) and [AGENTS.md](AGENTS.md).
+
+## Roadmap
+
+Phase 1 brings **Connect** with any Stellar wallet (including WalletConnect and hardware wallets) and a clear message about what works with yours; **Balance** (public and private); **Shield** with honest proof progress; **Send privately**; **Receive**; **Recipients** for shielded addresses; **Withdraw**; and **Activity** with receipts. Before that UI is built, browser proving is measured on desktop Chrome and a mid-range Android phone. See [ROADMAP.md](ROADMAP.md).
+
+## Contributing, security, license
+
+- [CONTRIBUTING.md](CONTRIBUTING.md): checks and rules.
+- [SECURITY.md](SECURITY.md): report vulnerabilities privately through GitHub security advisories.
+- [Code of Conduct](CODE_OF_CONDUCT.md).
+- MIT [license](LICENSE).
+
+Related: [SDK](https://github.com/stealthbridge-labs/stealthbridge-sdk) · [Backend](https://github.com/stealthbridge-labs/stealthbridge-backend) · [Contracts](https://github.com/stealthbridge-labs/stealthbridge-contracts) · [Organisation](https://github.com/stealthbridge-labs)
