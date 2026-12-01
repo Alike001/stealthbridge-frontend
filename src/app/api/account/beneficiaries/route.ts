@@ -79,12 +79,6 @@ async function relay(request: Request, method: "GET" | "PUT" | "DELETE") {
   if (!identity) {
     return NextResponse.json({ code: "SESSION_REQUIRED" }, { status: 401, headers: common });
   }
-  if (process.env.STEALTHBRIDGE_ACCOUNT_BENEFICIARIES_ENABLED !== "true") {
-    return NextResponse.json(
-      { code: "BENEFICIARIES_NOT_RELEASED" },
-      { status: 503, headers: common },
-    );
-  }
   if (new URL(request.url).search) {
     return NextResponse.json({ code: "INVALID_QUERY" }, { status: 400, headers: common });
   }

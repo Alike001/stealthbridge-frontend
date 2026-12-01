@@ -47,9 +47,6 @@ export default defineConfig({
   env:{
    // Unique per-test-server secret; never reused for production sessions.
    STEALTHBRIDGE_WEB_SESSION_SECRET:randomBytes(48).toString("hex"),
-   STEALTHBRIDGE_CUSTOMER_PROFILE_ENABLED:"true",
-   // Browser-only fixtures: not enabled in Vercel until SQLx approval.
-   STEALTHBRIDGE_TEAM_INVITES_ENABLED:"true",
    STEALTHBRIDGE_API_URL:""
   }
  }

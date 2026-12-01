@@ -6,7 +6,7 @@ import {setTimeout as delay} from "node:timers/promises";
 const PORT=3198,BASE="http://127.0.0.1:"+PORT;
 const server=spawn(process.execPath,
  ["./node_modules/next/dist/bin/next","start","-p",String(PORT),"-H","127.0.0.1"],
- {env:{...process.env,STEALTHBRIDGE_SITE_MODE:"landing",STEALTHBRIDGE_API_URL:""},stdio:["ignore","pipe","pipe"]});
+ {env:{...process.env,STEALTHBRIDGE_API_URL:""},stdio:["ignore","pipe","pipe"]});
 let logs="";
 for(const stream of [server.stdout,server.stderr])stream.on("data",chunk=>{logs+=chunk.toString().slice(-2500);});
 async function expectPage(path,words){

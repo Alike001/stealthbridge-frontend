@@ -65,10 +65,10 @@ test("invitation GET/POST requires same-origin session, no asserted actor or wal
    organization_id:org,invited_account:invited,role:"admin"}),TypeError);
  }finally{globalThis.fetch=actual;}
 });
-test("server proxy gates invitation actions with signed session, CSRF and release flag",async()=>{
+test("server proxy gates invitation actions with signed session and CSRF",async()=>{
  const content=await readFile("src/app/api/account/team-invites/route.ts","utf8");
  for(const part of [
-  "currentWalletIdentity()","STEALTHBRIDGE_TEAM_INVITES_ENABLED",
+  "currentWalletIdentity()",
   "validSameOrigin(request)","createHmac(\"sha256\"","randomUUID()",
   "validTeamInvitationDirectory(data,identity.address)",
   "AbortSignal.timeout(9000)","redirect:\"error\""

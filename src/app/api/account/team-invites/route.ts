@@ -27,8 +27,6 @@ function backendOrigin():URL|null{
 async function proxy(request:Request,method:"GET"|"POST"){
  const identity=await currentWalletIdentity();
  if(!identity)return NextResponse.json({code:"SESSION_REQUIRED"},{status:401,headers:noStore});
- if(process.env.STEALTHBRIDGE_TEAM_INVITES_ENABLED!=="true")
-  return NextResponse.json({code:"INVITATIONS_NOT_RELEASED"},{status:503,headers:noStore});
  // An exact, canonical query is bound to the HMAC request-id field so one
  // business cannot receive a misleading first page of another business's invites.
  const query=new URL(request.url).search;

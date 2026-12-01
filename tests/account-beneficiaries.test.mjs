@@ -75,7 +75,7 @@ test("account beneficiaries client, proxy, and workspace never use browser stora
   for (const src of [client, proxy, workspace]) {
     assert.doesNotMatch(src, /localStorage|sessionStorage|indexedDB/);
   }
-  assert.match(proxy, /STEALTHBRIDGE_ACCOUNT_BENEFICIARIES_ENABLED/);
+  assert.doesNotMatch(proxy, /_ENABLED/);
   assert.match(proxy, /stealthbridge-account-beneficiaries-v1/);
   assert.match(workspace, /listAccountBeneficiaries/);
 });

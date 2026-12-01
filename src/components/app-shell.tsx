@@ -16,11 +16,11 @@ const PRIMARY: Item[] = [
   { href: "/app/activity", label: "Activity", Icon: Receipt },
 ];
 
-function secondary(profilesEnabled: boolean): Item[] {
+function secondary(): Item[] {
   return [
     { href: "/app/recipients", label: "Recipients", Icon: UsersRound },
     { href: "/app/privacy", label: "Privacy & data", Icon: EyeOff },
-    ...(profilesEnabled ? [{ href: "/app/settings", label: "Settings", Icon: Settings2 }] : []),
+    { href: "/app/settings", label: "Settings", Icon: Settings2 },
   ];
 }
 
@@ -54,11 +54,11 @@ function NavLink({ item, pathname, onClick }: { item: Item; pathname: string; on
   );
 }
 
-export function AppShell({ address, profilesEnabled, children }: { address: string; profilesEnabled: boolean; children: React.ReactNode }) {
+export function AppShell({ address, children }: { address: string; children: React.ReactNode }) {
   const pathname = usePathname() ?? "/app";
   const [more, setMore] = useState(false);
   const title = TITLES.find(([re]) => re.test(pathname))?.[1] ?? "StealthBridge";
-  const extra = secondary(profilesEnabled);
+  const extra = secondary();
 
   useEffect(() => {
     if (!more) return;
