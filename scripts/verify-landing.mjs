@@ -27,8 +27,8 @@ try{
   await delay(300);
  }
  assert.ok(ready,"Server failed to start: "+logs);
- await expectPage("/",["StealthBridge","Private stablecoin payments on Stellar","Hidden by the shielded pool","Public on Stellar","Being built on Stellar Testnet","/login"]);
- await expectPage("/login",["Sign in","Stellar","Connect a Stellar wallet"]);
+ await expectPage("/",["StealthBridge","Move value.","Not exposure.","Hidden by the shielded pool","Public on Stellar","Live on Stellar Testnet. No real money.","href=\"/app\""]);
+ await expectPage("/login",["Connect your wallet","Stellar Testnet","Connect a Stellar wallet"]);
  const logo=await fetch(BASE+"/brand/stealthbridge-symbol.svg");
  assert.equal(logo.status,200,"Logo asset must exist");
  for(const path of ["/send","/business","/platform","/routes","/explorer","/wallet","/preview","/preview/send","/api/bridge/v1/network"]){

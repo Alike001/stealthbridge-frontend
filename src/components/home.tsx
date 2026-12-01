@@ -263,7 +263,7 @@ export function Home() {
             </div>
           </div>
           <p className="mt-6 text-sm text-ink-2">
-            <Code2 size={16} className="mr-2 inline align-[-3px]" aria-hidden />Developers: the <a className="text-mint underline-offset-4 hover:underline" href="https://github.com/stealthbridge-labs/stealthbridge-sdk">TypeScript SDK</a> is open source.
+            <Code2 size={16} className="mr-2 inline align-[-3px]" aria-hidden />Developers: the same private payments come to the open-source StealthBridge TypeScript SDK.
           </p>
         </section>
       </SiteShell>

@@ -78,9 +78,6 @@ export function SiteFooter() {
               {n.label}
             </Link>
           ))}
-          <a href="https://github.com/stealthbridge-labs" className="flex min-h-11 items-center hover:text-ink">
-            Open source
-          </a>
           <Link href="/login" className="flex min-h-11 items-center hover:text-ink">
             Sign in
           </Link>
