@@ -5,13 +5,33 @@ export type TeamInviteRecord={
  peer_address:string;role:"viewer";status:"pending"|"accepted"|"revoked"|"expired";
  created_at_unix:number;expires_at_unix:number
 };
+/** A single-use viewer invitation link of an organisation the caller manages. */
+export type TeamInviteLink={
+ id:string;organization_id:string;organization_name:string;role:"viewer";
+ status:"pending"|"accepted"|"expired"|"revoked";accepted_by:string|null;
+ created_at_unix:number;expires_at_unix:number
+};
 export type TeamInvitationDirectory={
  schema_version:1;network:"testnet";source:"neon-team-invitations";
  account_address:string;received:TeamInviteRecord[];sent:TeamInviteRecord[];
  received_more:boolean;sent_more:boolean;
  business_verified:false;payment_execution_enabled:false;
- organization_payment_authorized:false
+ organization_payment_authorized:false;
+ /** Present once the backend serves invitation links (links_available false until its migration). */
+ links?:TeamInviteLink[];links_available?:boolean
 };
+function validLink(value:unknown):value is TeamInviteLink{
+ if(!value||typeof value!=="object"||Array.isArray(value))return false;
+ const row=value as Record<string,unknown>;
+ return fields(row,["id","organization_id","organization_name","role","status","accepted_by","created_at_unix","expires_at_unix"])&&
+  typeof row.id==="string"&&UUID.test(row.id)&&
+  typeof row.organization_id==="string"&&UUID.test(row.organization_id)&&
+  typeof row.organization_name==="string"&&row.organization_name.length>0&&row.organization_name.length<=120&&
+  row.role==="viewer"&&["pending","accepted","expired","revoked"].includes(String(row.status))&&
+  (row.accepted_by===null||typeof row.accepted_by==="string"&&canonicalStellarAccountAddress(row.accepted_by)===row.accepted_by)&&
+  Number.isSafeInteger(row.created_at_unix)&&Number(row.created_at_unix)>0&&
+  Number.isSafeInteger(row.expires_at_unix)&&Number(row.expires_at_unix)>Number(row.created_at_unix);
+}
 const UUID=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
 const fields=(value:Record<string,unknown>,names:string[])=>
  Object.keys(value).length===names.length&&names.every(x=>Object.hasOwn(value,x));
@@ -19,9 +39,13 @@ export function validTeamInvitationDirectory(value:unknown,address:string):value
  const verified=canonicalStellarAccountAddress(address);
  if(!verified||!value||typeof value!=="object"||Array.isArray(value))return false;
  const directory=value as Record<string,unknown>;
- if(!fields(directory,["schema_version","network","source","account_address",
+ const base=["schema_version","network","source","account_address",
   "received","sent","received_more","sent_more","business_verified",
-  "payment_execution_enabled","organization_payment_authorized"])||
+  "payment_execution_enabled","organization_payment_authorized"];
+ const withLinks=Object.hasOwn(directory,"links")||Object.hasOwn(directory,"links_available");
+ if(withLinks&&(typeof directory.links_available!=="boolean"||!Array.isArray(directory.links)||
+  directory.links.length>20||!directory.links.every(validLink)))return false;
+ if(!fields(directory,withLinks?[...base,"links","links_available"]:base)||
   directory.schema_version!==1||directory.network!=="testnet"||
   directory.source!=="neon-team-invitations"||
   directory.account_address!==verified||
@@ -74,7 +98,8 @@ export async function loadTeamInvitations(address:string,signal?:AbortSignal,org
  if(!validTeamInvitationDirectory(value,address)||
   (organizationId!==undefined&&(
    value.received.length!==0||value.received_more||
-   value.sent.some(row=>row.organization_id!==organizationId))))
+   value.sent.some(row=>row.organization_id!==organizationId)||
+   (value.links??[]).some(row=>row.organization_id!==organizationId))))
   throw Error("Team invitations could not be verified.");
  return value;
 }

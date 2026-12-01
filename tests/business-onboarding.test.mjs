@@ -18,7 +18,7 @@ test("customer onboarding never masquerades as approved financial organization",
   {...envelope,organization_verified:true},
   {...envelope,payment_execution_enabled:true},
   {...envelope,organization_payment_authorized:true},
-  {...envelope,applications:[{...application,status:"active"}]},
+  {...envelope,applications:[{...application,status:"approved"}]},
   {...envelope,applications:[{...application,role:"admin"}]},
   {...envelope,applications:[application,application]},
   {...envelope,applications:[{...application,settlement_enabled:true}]}
@@ -80,4 +80,8 @@ test("private pending management routes bind CSRF, signed nonce, digest and exac
  assert.match(route,/APPLICATION_CHANGED_OR_PROTECTED/);
  assert.match(route,/validBusinessOnboarding\(data,session.address\)/);
  assert.doesNotMatch(route,/NEXT_PUBLIC_|payment_execution_enabled:true/);
+});
+
+test("self-service organisations start active on Testnet (backend dc3b630)",()=>{
+ assert.equal(validBusinessOnboarding({...envelope,applications:[{...application,status:"active"}]},account),true);
 });

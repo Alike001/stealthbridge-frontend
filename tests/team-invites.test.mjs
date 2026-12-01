@@ -97,3 +97,18 @@ test("business invitation pages are scoped and reject leaked cross-organization 
   await assert.rejects(()=>loadTeamInvitations(owner,undefined,org),/could not be verified/);
  }finally{globalThis.fetch=original;}
 });
+
+test("the directory may carry invitation links (backend fb29c78), validated strictly",()=>{
+ const link={id:"1b1a395f-249c-4907-b657-d48df4b38d28",organization_id:org,organization_name:"CI Only Business",
+  role:"viewer",status:"pending",accepted_by:null,created_at_unix:1800000000,expires_at_unix:1800604800};
+ const withLinks={...data,links:[link],links_available:true};
+ assert.equal(validTeamInvitationDirectory(withLinks,invited),true);
+ assert.equal(validTeamInvitationDirectory({...data,links:[],links_available:false},invited),true);
+ for(const forged of [
+  {...data,links:[link]},
+  {...withLinks,links:[{...link,role:"admin"}]},
+  {...withLinks,links:[{...link,token_once:"sbinv_x"}]},
+  {...withLinks,links:[{...link,accepted_by:"nobody"}]},
+  {...withLinks,links_available:"yes"}
+ ])assert.equal(validTeamInvitationDirectory(forged,invited),false);
+});

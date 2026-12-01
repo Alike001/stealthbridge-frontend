@@ -1,6 +1,6 @@
 import {canonicalStellarAccountAddress} from "./stellar-address.ts";
 export type PendingBusinessApplication={
- id:string;display_name:string;status:"pending";role:"owner"
+ id:string;display_name:string;status:"pending"|"active";role:"owner"
 };
 export type BusinessOnboardingEnvelope={
  schema_version:1;network:"testnet";source:"neon-pending-business-applications";
@@ -34,7 +34,7 @@ export function validBusinessOnboarding(value:unknown,address:string):value is B
   if(!exact(entry,["id","display_name","status","role"])||
    typeof entry.id!=="string"||!UUID.test(entry.id)||seen.has(entry.id.toLowerCase())||
    !validBusinessApplicationName(entry.display_name)||
-   entry.status!=="pending"||entry.role!=="owner")return false;
+   (entry.status!=="pending"&&entry.status!=="active")||entry.role!=="owner")return false;
   seen.add(entry.id.toLowerCase());
  }
  return true;

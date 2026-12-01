@@ -106,7 +106,8 @@ async function proxy(request:Request,method:"GET"|"POST"){
   if(!validTeamInvitationDirectory(data,identity.address)||
     (organizationId&&(
       data.received.length!==0||data.received_more||
-      data.sent.some(row=>row.organization_id!==organizationId))))
+      data.sent.some(row=>row.organization_id!==organizationId)||
+      (data.links??[]).some(row=>row.organization_id!==organizationId))))
    throw Error("unverified");
   return NextResponse.json(data,{headers:noStore});
  }catch{
