@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, Loader2, ShieldCheck, Wallet } from "lucide-react";
 import { canonicalStellarAccountAddress } from "@/lib/stellar-address";
 import { validAccountDestination, type AccountDestination } from "@/lib/account-destination";
+import { rememberWallet } from "@/lib/wallet-memory";
 import { TESTNET_PASSPHRASE, connectStellarWallet, proveAccountControl, walletNetwork, type WalletError } from "@/lib/stellar-wallets";
 
 
@@ -43,6 +44,7 @@ export function WalletSignIn({ destination }: { destination: AccountDestination 
         headers: { "content-type": "application/json" }, body: JSON.stringify({ address, ...proof }),
       });
       if (!verified.ok) throw Error("The sign-in proof could not be verified. Please try again.");
+      rememberWallet({ address, name: wallet, signsMessages: "signature" in proof });
       if (!validAccountDestination(destination)) throw Error("Unsafe destination rejected.");
       setStep("Signed in");
       router.replace(destination);

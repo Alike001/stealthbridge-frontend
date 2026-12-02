@@ -5,13 +5,17 @@ import {access} from "node:fs/promises";
 const get=path=>readFile(path,"utf8");
 const exists=path=>access(path).then(()=>true,()=>false);
 
-test("main navigation holds only the MVP screens (CLAUDE.md UX rules)",async()=>{
+test("each workspace's navigation holds only its own screens (CLAUDE.md UX rules)",async()=>{
  const shell=await get("src/components/app-shell.tsx");
- const primary=shell.slice(shell.indexOf("const PRIMARY"),shell.indexOf("function secondary"));
- const routes=[...primary.matchAll(/href: "([^"]+)"/g)].map(m=>m[1]);
- assert.deepEqual(routes,["/app","/app/send","/app/receive","/app/activity"]);
- // Business returns to the nav when it has a real flow (Phase 2).
- assert.doesNotMatch(shell,/href: "\/app\/business"/);
+ const personal=shell.slice(shell.indexOf("const PERSONAL"),shell.indexOf("function businessItems"));
+ assert.deepEqual([...personal.matchAll(/href: "([^"]+)"/g)].map(m=>m[1]),["/app","/app/send","/app/receive","/app/activity","/app/recipients"]);
+ const business=shell.slice(shell.indexOf("function businessItems"),shell.indexOf("const SETTINGS"));
+ for(const label of ["Overview","Payouts","Approvals","Team","Business profile","Developers"])assert.match(business,new RegExp(`label: "${label}"`));
+ // Team and Developers are for owners and admins only.
+ assert.match(business,/manage \? \[\{ href: `\$\{base\}\/team`/);
+ assert.match(business,/manage \? \[\{ href: `\$\{base\}\/developers`/);
+ assert.match(shell,/Create a business/);
+ assert.doesNotMatch(shell,/\/app\/privacy/);
  assert.match(shell,/id="main-content"/);
  assert.match(await get("src/app/layout.tsx"),/className="skip-link" href="#main-content"/);
 });
@@ -28,7 +32,7 @@ test("public XLM payment and off-vision screens are gone",async()=>{
 });
 
 test("customer copy never says private payments are permanently unavailable, and states the public edges",async()=>{
- for(const file of ["src/components/home.tsx","src/app/app/privacy/page.tsx","src/components/app/dashboard.tsx","src/components/app/send-flow.tsx","src/components/app/shield-flow.tsx","src/components/app/receive.tsx"]){
+ for(const file of ["src/components/home.tsx","src/components/settings/settings.tsx","src/components/app/dashboard.tsx","src/components/app/send-flow.tsx","src/components/app/shield-flow.tsx","src/components/app/receive.tsx"]){
   const src=await get(file);
   assert.doesNotMatch(src,/Not available yet|payments are public on Stellar|not confidential/i,file);
  }

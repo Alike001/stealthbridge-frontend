@@ -106,7 +106,26 @@ export async function loadTeamInvitations(address:string,signal?:AbortSignal,org
 export type TeamInviteAction=
  |{action:"create";organization_id:string;invited_account:string;role:"viewer"}
  |{action:"accept";invitation_id:string}
- |{action:"revoke";invitation_id:string};
+ |{action:"revoke";invitation_id:string}
+ |{action:"create_link";organization_id:string}
+ |{action:"accept_link";token:string}
+ |{action:"revoke_link";invitation_id:string};
+export const LINK_TOKEN=/^sbinv_[0-9a-f]{64}$/;
+export type CreatedLink={invitation_id:string;organization_id:string;role:"viewer";token_once:string;expires_at_unix:number};
+export type JoinedByLink={organization_id:string;organization_name:string;role:"viewer"};
+export function validCreatedLink(v:unknown,organizationId:string):v is CreatedLink{
+ if(!v||typeof v!=="object"||Array.isArray(v))return false;
+ const r=v as Record<string,unknown>;
+ return typeof r.invitation_id==="string"&&UUID.test(r.invitation_id)&&r.organization_id===organizationId&&
+  r.role==="viewer"&&typeof r.token_once==="string"&&LINK_TOKEN.test(r.token_once)&&
+  Number.isSafeInteger(r.expires_at_unix)&&Number(r.expires_at_unix)>0;
+}
+export function validJoinedByLink(v:unknown):v is JoinedByLink{
+ if(!v||typeof v!=="object"||Array.isArray(v))return false;
+ const r=v as Record<string,unknown>;
+ return typeof r.organization_id==="string"&&UUID.test(r.organization_id)&&typeof r.organization_name==="string"&&
+  r.organization_name.length>0&&r.organization_name.length<=120&&r.role==="viewer";
+}
 export function validTeamInviteAction(value:unknown):value is TeamInviteAction{
  if(!value||typeof value!=="object"||Array.isArray(value))return false;
  const action=value as Record<string,unknown>;
@@ -114,17 +133,28 @@ export function validTeamInviteAction(value:unknown):value is TeamInviteAction{
   typeof action.organization_id==="string"&&UUID.test(action.organization_id)&&
   action.role==="viewer"&&typeof action.invited_account==="string"&&
   canonicalStellarAccountAddress(action.invited_account)===action.invited_account;
- if(action.action==="accept"||action.action==="revoke")return fields(action,["action","invitation_id"])&&
+ if(action.action==="accept"||action.action==="revoke"||action.action==="revoke_link")return fields(action,["action","invitation_id"])&&
   typeof action.invitation_id==="string"&&UUID.test(action.invitation_id);
+ if(action.action==="create_link")return fields(action,["action","organization_id"])&&
+  typeof action.organization_id==="string"&&UUID.test(action.organization_id);
+ if(action.action==="accept_link")return fields(action,["action","token"])&&
+  typeof action.token==="string"&&LINK_TOKEN.test(action.token);
  return false;
 }
-export async function submitTeamInviteAction(action:TeamInviteAction):Promise<void>{
+export async function submitTeamInviteAction(action:TeamInviteAction):Promise<unknown>{
  if(!validTeamInviteAction(action))throw new TypeError("Invalid viewer invitation request.");
  const response=await fetch("/api/account/team-invites",{
   method:"POST",cache:"no-store",credentials:"same-origin",
   headers:{"content-type":"application/json"},body:JSON.stringify(action)
  });
- if(response.status===204)return;
+ if(response.status===204)return null;
+ if(response.ok){
+  const data:unknown=await response.json();
+  if(action.action==="create_link"&&validCreatedLink(data,action.organization_id))return data;
+  if(action.action==="accept_link"&&validJoinedByLink(data))return data;
+  throw Error("The invitation response couldn't be verified. Refresh to check.");
+ }
+ if(response.status===404&&action.action==="accept_link")throw Error("This invitation link isn't valid. It may have expired, been used or been revoked.");
  if(response.status===409)throw Error("The invitation already exists, expired, or its membership changed. Refresh to check.");
  if(response.status===401||response.status===403)throw Error("Your session or organization permissions no longer allow this action.");
  throw Error("This invitation action could not be completed.");

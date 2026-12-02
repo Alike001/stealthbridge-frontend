@@ -41,5 +41,6 @@
     "tailwindcss": "^4.0.0",
     "typescript": "6.0.2"
   },
-  "license": "MIT"
+  "license": "Apache-2.0",
+  "description": "StealthBridge customer application for privacy-preserving cross-border payments on Stellar, with personal and business payment experiences."
 }

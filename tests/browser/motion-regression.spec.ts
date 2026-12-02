@@ -7,6 +7,7 @@ const scrollToEnd=async(page:Page)=>{
 };
 
 test("each hero intro finishes visible, sections reveal, no errors or overflow",async({page},info)=>{
+ test.setTimeout(90_000); // Five public routes plus scroll-reveal checks across mobile/reduced-motion projects.
  const errors:string[]=[];
  page.on("pageerror",err=>errors.push(err.message));
  const reduced=info.project.name==="chromium-reduced-motion";

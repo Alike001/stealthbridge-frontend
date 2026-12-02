@@ -1,0 +1,222 @@
+"use client";
+import { useRouter } from "next/navigation";
+import { useEffect, useState, type FormEvent } from "react";
+import { Check, Copy, Download, EyeOff, KeyRound, LogOut, Network, RefreshCw, Trash2, Upload, UserRound, Wallet } from "lucide-react";
+import { PageHeader } from "@/components/app/page-header";
+import { Badge } from "@/components/ui/badge";
+import { ErrorState } from "@/components/ui/states";
+import { loadCustomerProfile, saveCustomerProfile, type ProfileInput } from "@/lib/account-profile";
+import { loadFeatureStatus, type FeatureStatus } from "@/lib/features";
+import { PRIVATE_PAYMENTS_WIRED } from "@/lib/private-payments";
+import { disconnectStellarWallet } from "@/lib/stellar-wallets";
+import { forgetWallet, recallWallet, type WalletMemory } from "@/lib/wallet-memory";
+
+function Section({ id, Icon, title, children }: { id: string; Icon: typeof Wallet; title: string; children: React.ReactNode }) {
+  return (
+    <section id={id} className="sb-panel grid gap-5 md:!p-8 scroll-mt-24" aria-labelledby={`${id}-title`}>
+      <h2 id={`${id}-title`} className="sb-section-title flex items-center gap-2"><Icon size={18} className="text-mint" aria-hidden /> {title}</h2>
+      {children}
+    </section>
+  );
+}
+
+async function signOut(router: ReturnType<typeof useRouter>) {
+  const res = await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin", cache: "no-store" });
+  if (!res.ok) throw Error("Couldn't sign out. Try again.");
+  forgetWallet();
+  await disconnectStellarWallet();
+  router.replace("/login");
+  router.refresh();
+}
+
+function Account({ address }: { address: string }) {
+  const router = useRouter();
+  const [wallet, setWallet] = useState<WalletMemory | null | undefined>(undefined);
+  const [copied, setCopied] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  useEffect(() => { const t = setTimeout(() => setWallet(recallWallet(address)), 0); return () => clearTimeout(t); }, [address]);
+  async function leave() {
+    setBusy(true); setError("");
+    try { await signOut(router); } catch (e) { setError(e instanceof Error ? e.message : "Couldn't sign out."); setBusy(false); }
+  }
+  return (
+    <Section id="account" Icon={Wallet} title="Account">
+      <dl className="sb-details !mt-0">
+        <dt>Wallet</dt><dd>{wallet === undefined ? <span className="sb-skeleton inline-block h-5 w-24" /> : wallet ? wallet.name : <span className="text-ink-2">Not recorded on this device. Sign in again to check it.</span>}</dd>
+        <dt>Address</dt>
+        <dd className="flex flex-wrap items-center gap-2">
+          <code className="sb-mono sb-break">{address}</code>
+          <button type="button" className="sb-btn sb-btn-ghost sb-btn-sm" onClick={() => { void navigator.clipboard.writeText(address).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); }, () => setCopied(false)); }}>
+            {copied ? <><Check size={14} aria-hidden /> Copied</> : <><Copy size={14} aria-hidden /> Copy</>}
+          </button>
+        </dd>
+        <dt>Private keys</dt>
+        <dd>{wallet === undefined ? null : wallet === null ? <span className="text-ink-2">Sign in again so we can check what your wallet supports.</span> :
+          wallet.signsMessages ? "Creates your private keys by signing a message. The same wallet account gives the same keys on any device." :
+          "Uses a private key stored on this device, because this wallet can't sign messages. Keep a backup."}</dd>
+      </dl>
+      <div className="flex flex-wrap gap-3">
+        <button type="button" className="sb-btn sb-btn-secondary" disabled={busy} onClick={() => void leave()}><Wallet size={16} aria-hidden /> Switch wallet</button>
+        <button type="button" className="sb-btn sb-btn-ghost" disabled={busy} onClick={() => void leave()}><LogOut size={16} aria-hidden /> Sign out</button>
+      </div>
+      {error ? <p className="sb-field-error" role="alert">{error}</p> : null}
+    </Section>
+  );
+}
+
+function Keys() {
+  return (
+    <Section id="keys" Icon={KeyRound} title="Private keys and recovery">
+      <p className="sb-body">Your private keys let you see and spend what you hold in the shielded pool. They stay on this device; StealthBridge never has them.</p>
+      <dl className="sb-details !mt-0"><dt>Last backed up</dt><dd className="text-ink-2">Never</dd></dl>
+      <div className="flex flex-wrap gap-3">
+        <button type="button" className="sb-btn sb-btn-secondary" disabled aria-describedby="keys-note"><Download size={16} aria-hidden /> Download backup</button>
+        <button type="button" className="sb-btn sb-btn-secondary" disabled aria-describedby="keys-note"><Upload size={16} aria-hidden /> Restore from backup</button>
+        <button type="button" className="sb-btn sb-btn-danger sb-btn-wrap" disabled aria-describedby="keys-note"><Trash2 size={16} aria-hidden /> Remove private keys from this device</button>
+      </div>
+      <p className="text-[14px] text-ink-2">Removing them without a backup means losing access to private funds that only this device can open.</p>
+      {!PRIVATE_PAYMENTS_WIRED ? <p id="keys-note" className="sb-alert" data-tone="warning" role="note">Private keys are created when private payments open on Stellar Testnet. There is nothing to back up yet.</p> : null}
+    </Section>
+  );
+}
+
+function Privacy() {
+  return (
+    <Section id="privacy" Icon={EyeOff} title="Privacy">
+      <ul className="sb-check-list">
+        <li><strong>Hidden by the shielded pool:</strong> who receives a payment and how much it is.</li>
+        <li><strong>Public on Stellar:</strong> adding funds to the pool and taking them out, with the account and amount, and that your address made a private payment, and when. With few people using the pool, timing and amounts can link payments.</li>
+        <li><strong>Stored by StealthBridge:</strong> your wallet address, display name, saved recipients and business records. Never your keys or your private payments.</li>
+      </ul>
+      <div className="grid gap-2 border-t border-line pt-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <strong>List me in the public key registry</strong>
+          <button type="button" role="switch" aria-checked="false" className="sb-btn sb-btn-secondary sb-btn-sm" disabled aria-describedby="registry-note">Off</button>
+        </div>
+        <p className="text-[15px] text-ink-2">Lets people pay you privately using just your Stellar address. It publishes, on Stellar, that your address can receive private payments, and your private receiving key. It doesn&apos;t reveal any payment.</p>
+      </div>
+      <div className="grid gap-2">
+        <strong>Receipt detail</strong>
+        <p className="text-[15px] text-ink-2">Choose what a receipt you share shows: the amount and recipient, or the amount only.</p>
+      </div>
+      {!PRIVATE_PAYMENTS_WIRED ? <p id="registry-note" className="sb-alert" data-tone="warning" role="note">These open with private payments on Stellar Testnet.</p> : null}
+    </Section>
+  );
+}
+
+const FEATURE_TEXT: Record<string, string> = { testnet: "Open on Testnet", unavailable: "Unavailable", active: "On", disabled: "Off", configured: "Configured", "not-configured": "Not configured", "schema-missing": "Not set up", "database-unavailable": "Database unavailable" };
+
+function NetworkStatus() {
+  const [status, setStatus] = useState<{ state: "loading" } | { state: "error" } | { state: "ready"; data: FeatureStatus }>({ state: "loading" });
+  const [revision, setRevision] = useState(0);
+  useEffect(() => {
+    const ctl = new AbortController();
+    loadFeatureStatus(ctl.signal).then((data) => { if (!ctl.signal.aborted) setStatus({ state: "ready", data }); }).catch(() => { if (!ctl.signal.aborted) setStatus({ state: "error" }); });
+    return () => ctl.abort();
+  }, [revision]);
+  const f = status.state === "ready" ? status.data.features : null;
+  return (
+    <Section id="network" Icon={Network} title="Network">
+      <dl className="sb-details !mt-0">
+        <dt>Network</dt><dd><Badge tone="pending">Stellar Testnet</Badge> <span className="text-ink-2">Test assets only. No real money.</span></dd>
+        <dt>Service</dt>
+        <dd>
+          {status.state === "loading" ? <span className="sb-skeleton inline-block h-5 w-32" role="status" aria-label="Checking the service" /> : null}
+          {status.state === "error" ? <span className="inline-flex flex-wrap items-center gap-2 text-ink-2">Didn&apos;t answer. <button type="button" className="sb-link !min-h-0" onClick={() => { setStatus({ state: "loading" }); setRevision((n) => n + 1); }}><RefreshCw size={13} aria-hidden /> Check again</button></span> : null}
+          {f ? <span className="inline-flex flex-wrap gap-2"><Badge tone="private">Online</Badge><span className="text-ink-2">checked {new Date(status.state === "ready" ? status.data.observed_at_unix * 1000 : 0).toLocaleTimeString()}</span></span> : null}
+        </dd>
+        {f ? <>
+          <dt>Private payments</dt><dd>{FEATURE_TEXT[f.private_payments] ?? f.private_payments}</dd>
+          <dt>Saved recipients</dt><dd>{FEATURE_TEXT[f.account_beneficiaries] ?? f.account_beneficiaries}</dd>
+          <dt>Fee sponsoring</dt><dd>{FEATURE_TEXT[f.relay] ?? f.relay}</dd>
+        </> : null}
+      </dl>
+      <p className="text-[15px] text-ink-2">Syncing finds activity from roughly the last 7 days. Older activity needs an indexer, which is coming.</p>
+    </Section>
+  );
+}
+
+function Profile({ address }: { address: string }) {
+  const [load, setLoad] = useState<{ state: "loading" } | { state: "error" } | { state: "ready"; saved: ProfileInput | null }>({ state: "loading" });
+  const [revision, setRevision] = useState(0);
+  const [name, setName] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [done, setDone] = useState(false);
+  useEffect(() => {
+    const ctl = new AbortController();
+    loadCustomerProfile(address, ctl.signal).then((v) => {
+      if (ctl.signal.aborted) return;
+      const saved = v.profile ? { display_name: v.profile.display_name, use_case: v.profile.use_case, residence_country: v.profile.residence_country } : null;
+      setLoad({ state: "ready", saved }); setName(saved?.display_name ?? "");
+    }).catch(() => { if (!ctl.signal.aborted) setLoad({ state: "error" }); });
+    return () => ctl.abort();
+  }, [address, revision]);
+  const valid = name.trim() === name && name.length > 0 && [...name].length <= 80 && !/[<>\u0000-\u001f\u007f]/.test(name);
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (load.state !== "ready" || !valid || busy) return;
+    setBusy(true); setError(""); setDone(false);
+    try {
+      // The backend keeps two older self-reported fields; they are carried over unchanged.
+      await saveCustomerProfile(address, { display_name: name, use_case: load.saved?.use_case ?? "personal", residence_country: load.saved?.residence_country ?? null });
+      setDone(true);
+    } catch (err) { setError(err instanceof Error ? err.message : "Your name couldn't be saved."); }
+    finally { setBusy(false); }
+  }
+  return (
+    <Section id="profile" Icon={UserRound} title="Profile">
+      {load.state === "loading" ? <span className="sb-skeleton block h-12" role="status" aria-label="Loading your profile" /> : null}
+      {load.state === "error" ? <ErrorState title="Your profile couldn't be loaded." onRetry={() => { setLoad({ state: "loading" }); setRevision((n) => n + 1); }}>Nothing was changed.</ErrorState> : null}
+      {load.state === "ready" ? (
+        <form className="grid gap-3" onSubmit={(e) => void submit(e)}>
+          <label className="sb-field">
+            <span>Display name</span>
+            <input className="sb-input" value={name} maxLength={80} autoComplete="nickname" onChange={(e) => { setName(e.target.value); setDone(false); }} />
+            <span className="sb-field-hint">Shown to you and your business teammates. Not your legal name.</span>
+          </label>
+          <div className="sb-form-actions">
+            <button type="submit" className="sb-btn sb-btn-primary" disabled={!valid || busy}>{busy ? "Saving…" : "Save"}</button>
+            {done ? <span role="status" className="sb-saved"><Check size={15} aria-hidden /> Saved</span> : null}
+          </div>
+          {error ? <p className="sb-field-error" role="alert">{error}</p> : null}
+        </form>
+      ) : null}
+    </Section>
+  );
+}
+
+function Sessions() {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  return (
+    <Section id="sessions" Icon={LogOut} title="Sessions">
+      <p className="text-[15px] text-ink-2">You&apos;re signed in on this device for up to two hours at a time. Signing out everywhere at once is coming; for now, each device signs out on its own or when its session ends.</p>
+      <div><button type="button" className="sb-btn sb-btn-secondary" disabled={busy} onClick={() => { setBusy(true); setError(""); signOut(router).catch((e: unknown) => { setError(e instanceof Error ? e.message : "Couldn't sign out."); setBusy(false); }); }}>
+        <LogOut size={16} aria-hidden /> Sign out on this device
+      </button></div>
+      {error ? <p className="sb-field-error" role="alert">{error}</p> : null}
+    </Section>
+  );
+}
+
+export function Settings({ address }: { address: string }) {
+  return (
+    <div className="sb-page sb-narrow !max-w-[860px]">
+      <PageHeader title="Settings" />
+      <nav aria-label="Settings sections" className="flex flex-wrap gap-x-5 gap-y-1 text-[15px]">
+        {[["account", "Account"], ["keys", "Private keys"], ["privacy", "Privacy"], ["network", "Network"], ["profile", "Profile"], ["sessions", "Sessions"]].map(([id, label]) => (
+          <a key={id} href={`#${id}`} className="flex min-h-11 items-center text-ink-2 hover:text-ink">{label}</a>
+        ))}
+      </nav>
+      <Account address={address} />
+      <Keys />
+      <Privacy />
+      <NetworkStatus />
+      <Profile address={address} />
+      <Sessions />
+    </div>
+  );
+}

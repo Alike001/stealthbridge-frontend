@@ -4,14 +4,28 @@ import {signIn} from "./instruction-auth-helper";
 const horizon=(page:Page,reply:(route:import("@playwright/test").Route)=>Promise<void>)=>
  page.route("https://horizon-testnet.stellar.org/**",reply);
 
-test("signed-in navigation holds only the MVP screens",async({page})=>{
+test("the Personal workspace holds only its own screens, with Settings at the bottom",async({page})=>{
  await signIn(page);
  await horizon(page,r=>r.fulfill({status:404,json:{}}));
  await page.goto("/app");
  const areas=page.getByRole("navigation",{name:"Product areas"});
- for(const [label,href] of [["Balance","/app"],["Send","/app/send"],["Receive","/app/receive"],["Activity","/app/activity"]])
+ for(const [label,href] of [["Balance","/app"],["Send","/app/send"],["Receive","/app/receive"],["Activity","/app/activity"],["Recipients","/app/recipients"]])
   await expect(areas.getByRole("link",{name:label,exact:true})).toHaveAttribute("href",href);
- await expect(areas.getByRole("link",{name:/Accounts|Recipients|routes|Business/})).toHaveCount(0);
+ await expect(areas.getByRole("link",{name:/Accounts|routes|Privacy/})).toHaveCount(0);
+ await expect(page.getByRole("navigation",{name:"Account"}).getByRole("link",{name:"Settings"})).toHaveAttribute("href","/app/settings");
+ await expect(page.getByRole("heading",{level:1})).toHaveCount(1);
+ await expect(page.getByRole("navigation",{name:"Breadcrumb"})).toContainText("Personal");
+});
+
+test("a hung Stellar request ends in an error with a retry, never an endless spinner",async({page})=>{
+ test.slow();
+ await signIn(page);
+ await horizon(page,()=>new Promise(()=>{}));
+ await page.goto("/app");
+ await expect(page.getByRole("status",{name:"Loading your public balance"})).toBeVisible();
+ await expect(page.getByText("We couldn't read your balance from Stellar.")).toBeVisible({timeout:15_000});
+ await expect(page.getByText(/didn't answer in time/)).toBeVisible();
+ await expect(page.getByRole("button",{name:"Try again"})).toBeVisible();
 });
 
 test("balance separates private and public, with loading, empty, error and data states",async({page})=>{
@@ -75,21 +89,51 @@ test("receive, activity and receipt show real session data and honest empty stat
  await expect(page.locator("main")).not.toContainText(/XLM payment|passkey account|Soroban|XDR|nullifier|Groth16/i);
 });
 
-test("privacy page states what is hidden and what stays public",async({page})=>{
- await signIn(page);
+test("settings: account, keys, privacy, network, profile and sessions, honestly",async({page})=>{
+ const address=await signIn(page);
+ let saved:Record<string,unknown>|null=null;
+ await page.route("**/api/account/profile",async route=>{
+  if(route.request().method()==="PATCH")saved=route.request().postDataJSON();
+  await route.fulfill({json:{schema_version:1,network:"testnet",source:"neon-customer-profiles",account_address:address,
+   profile:{display_name:"Ada",use_case:"both",residence_country:"NG",updated_at_unix:1800000000,...(saved??{})},
+   payment_execution_enabled:false,organization_payment_authorized:false}});
+ });
+ await page.route("**/api/diagnostics/features",r=>r.fulfill({json:{schema_version:2,network:"testnet",observed_at_unix:1800000000,
+  features:{account_beneficiaries:"active",relay:"configured",private_payments:"testnet"}}}));
  await page.goto("/app/privacy");
- await expect(page.getByRole("heading",{level:1,name:"Privacy & data"})).toBeVisible();
- await expect(page.getByText("Hidden by the shielded pool")).toBeVisible();
- await expect(page.getByText(/Moving money into the pool and taking it out/)).toBeVisible();
+ await expect(page).toHaveURL(/\/app\/settings#privacy$/);
+ await expect(page.getByRole("heading",{level:1,name:"Settings"})).toBeVisible();
+ for(const h of ["Account","Private keys and recovery","Privacy","Network","Profile","Sessions"])
+  await expect(page.getByRole("heading",{level:2,name:h,exact:true})).toBeVisible();
+ await expect(page.locator("#account code")).toHaveText(address);
+ await expect(page.getByRole("button",{name:"Download backup"})).toBeDisabled();
+ await expect(page.getByRole("button",{name:"Remove private keys from this device"})).toBeDisabled();
+ await expect(page.getByText(/Moving money into the pool|adding funds to the pool and taking them out/)).toBeVisible();
+ await expect(page.locator("#network")).toContainText("Open on Testnet");
+ await expect(page.locator("#network")).toContainText("roughly the last 7 days");
+ await expect(page.getByLabel("Display name")).toHaveValue("Ada");
+ await expect(page.getByText(/Country of residence|What brings you/)).toHaveCount(0);
+ await page.getByLabel("Display name").fill("Ada L");
+ await page.getByRole("button",{name:"Save",exact:true}).click();
+ await expect(page.getByText("Saved",{exact:true})).toBeVisible();
+ expect(saved).toEqual({display_name:"Ada L",use_case:"both",residence_country:"NG"});
+ await expect(page.getByRole("button",{name:"Sign out on this device"})).toBeVisible();
+ await expect(page.getByText(/Signing out everywhere at once is coming/)).toBeVisible();
 });
 
 test("signed-in screens fit a phone and keep the tab bar",async({page})=>{
  await signIn(page);
  await horizon(page,r=>r.fulfill({status:404,json:{}}));
  await page.setViewportSize({width:390,height:844});
- for(const path of ["/app","/app/shield","/app/send","/app/receive","/app/activity","/app/privacy"]){
+ for(const path of ["/app","/app/shield","/app/send","/app/receive","/app/activity","/app/settings","/app/business/new"]){
   await page.goto(path);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth),path).toBeLessThanOrEqual(1);
  }
  await expect(page.getByRole("navigation",{name:"Quick navigation"}).getByRole("link",{name:"Send"})).toBeVisible();
+ // The workspace switcher lives in the account sheet on a phone.
+ await page.getByRole("navigation",{name:"Quick navigation"}).getByRole("button",{name:"More"}).click();
+ const sheet=page.getByRole("dialog",{name:"Account and workspaces"});
+ await expect(sheet.getByRole("button",{name:/Switch workspace/})).toBeVisible();
+ await expect(sheet.getByRole("link",{name:"Recipients"})).toBeVisible();
+ await expect(sheet.getByRole("link",{name:"Settings"})).toBeVisible();
 });

@@ -2,7 +2,8 @@ import {createHash,createHmac,randomUUID} from "node:crypto";
 import {NextResponse} from "next/server";
 import {currentWalletIdentity} from "@/lib/auth-server";
 import {validSameOrigin} from "@/lib/wallet-auth";
-import {validTeamInvitationDirectory,validTeamInviteAction} from "@/lib/team-invites";
+import {boundedJson} from "@/lib/bff";
+import {validCreatedLink,validJoinedByLink,validTeamInvitationDirectory,validTeamInviteAction} from "@/lib/team-invites";
 
 export const dynamic="force-dynamic";
 export const runtime="nodejs";
@@ -83,7 +84,17 @@ async function proxy(request:Request,method:"GET"|"POST"){
   });
   if(method==="POST"&&response.status===204)
    return new Response(null,{status:204,headers:noStore});
-  if([400,401,403,409].includes(response.status))
+  if(method==="POST"&&(response.status===200||response.status===201)){
+   // Link actions answer with JSON: a one-time token (create_link) or the joined organisation (accept_link).
+   const action=JSON.parse(body) as {action:string;organization_id?:string};
+   if(!response.headers.get("content-type")?.includes("application/json"))throw Error("type");
+   const data=await boundedJson(response,2048);
+   if(action.action==="create_link"&&response.status===201&&validCreatedLink(data,String(action.organization_id))||
+     action.action==="accept_link"&&response.status===200&&validJoinedByLink(data))
+    return NextResponse.json(data,{status:response.status,headers:noStore});
+   throw Error("unverified");
+  }
+  if([400,401,403,404,409,429].includes(response.status))
    return NextResponse.json({code:"INVITATION_REJECTED"},
     {status:response.status,headers:noStore});
   if(method!=="GET"||!response.ok||
