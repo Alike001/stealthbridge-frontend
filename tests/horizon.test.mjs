@@ -8,7 +8,15 @@ const ADDRESS = "GB3Q6QDZYTHWT7E5PVS3W7FUT5GVAFC5KSZFFLPU25GO7VTC3NM2ZTVO";
 
 test("a hung Horizon request times out even when the caller passes a signal", async () => {
   const actual = globalThis.fetch;
-  globalThis.fetch = (_url, init) => new Promise((_, reject) => init.signal.addEventListener("abort", () => reject(init.signal.reason)));
+  // Keep a referenced mock socket alive: Node's AbortSignal.timeout timer is
+  // intentionally unref'd, while a real in-flight fetch keeps the loop alive.
+  globalThis.fetch = (_url, init) => new Promise((_, reject) => {
+    const pending = setTimeout(() => reject(new Error("mock Horizon request did not time out")), 5000);
+    init.signal.addEventListener("abort", () => {
+      clearTimeout(pending);
+      reject(init.signal.reason);
+    }, { once: true });
+  });
   try {
     const started = Date.now();
     await assert.rejects(readPublicAccount(ADDRESS, new AbortController().signal, 50));

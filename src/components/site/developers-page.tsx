@@ -51,7 +51,7 @@ const FAQ = [
   ["Can I send private payments from the SDK today?", "Not yet. Private payments land in the SDK's next release, on the same code path the StealthBridge app uses. Today's package covers addresses, amounts and the account API."],
   ["Which network?", "Stellar Testnet only, with test assets. The shielded pool is an unaudited developer preview, so mainnet stays off until it is audited."],
   ["Where do proofs run?", "On the user's device, in the browser. Keys, notes and proofs never reach StealthBridge servers."],
-  ["What licence?", "All four repositories are MIT licensed."],
+  ["What licence?", "All four repositories are licensed under Apache-2.0."],
 ] as const;
 
 function CodeStack() {
@@ -105,7 +105,7 @@ export function DevelopersPage() {
         <PageHero
           kicker="StealthBridge for developers"
           lines={["Build private", "stablecoin payments."]}
-          lead="Put private stablecoin payments on Stellar into your app with an open-source TypeScript SDK and REST API. Same code path as the StealthBridge app, MIT licensed, on Stellar Testnet."
+          lead="Put private stablecoin payments on Stellar into your app with an open-source TypeScript SDK and REST API. Same code path as the StealthBridge app, Apache-2.0 licensed, on Stellar Testnet."
           actions={<>
             <a href="#quickstart" className="sb-btn sb-btn-primary sb-btn-lg">Quickstart <ArrowRight size={18} aria-hidden /></a>
             <a href={GITHUB_ORG} target="_blank" rel="noreferrer" className="sb-btn sb-btn-secondary sb-btn-lg"><Github size={18} aria-hidden /> GitHub</a>

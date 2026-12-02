@@ -14,7 +14,7 @@ export const SECURITY_REPORT_URL = "https://github.com/stealthbridge-labs/stealt
 export const SDK_INSTALL = "npm i @stealthbridge/sdk";
 
 export const REPOS = [
-  { name: "stealthbridge-frontend", what: "This website and the app", licence: "MIT" },
+  { name: "stealthbridge-frontend", what: "This website and the app", licence: "Apache-2.0" },
   { name: "stealthbridge-sdk", what: "TypeScript SDK", licence: "MIT" },
   { name: "stealthbridge-backend", what: "API, organisations and webhooks", licence: "MIT" },
   { name: "stealthbridge-contracts", what: "Pinned privacy contracts and on-chain checks", licence: "MIT" },
