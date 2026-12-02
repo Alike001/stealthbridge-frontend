@@ -77,7 +77,9 @@ test("the footer links the code, roadmap, package and security contact",async({p
 
 test("business page marks unfinished API access as coming next and opens the real workspace",async({page})=>{
  await page.goto("/business");
- await expect(page.getByRole("row",{name:/API keys and webhooks/}).getByText("Coming next")).toBeVisible();
+ const apiRow=page.locator("tr").filter({hasText:"API keys and webhooks"});
+ await reveal(apiRow);
+ await expect(apiRow.getByText("Coming next")).toBeVisible();
  await expect(page.getByRole("main").getByRole("link",{name:/Create a business workspace/}).first()).toHaveAttribute("href","/app/business");
  await expect(page.getByRole("main")).not.toContainText(/API keys and webhooks are live|API access are live/);
 });
