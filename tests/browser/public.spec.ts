@@ -47,13 +47,16 @@ test("each public page publishes its own metadata and Open Graph image",async({p
  for(const [path] of PAGES){
   await page.goto(path);
   const canonical=await page.locator('link[rel="canonical"]').getAttribute("href");
-  expect(canonical).toBe(`https://stealthbridge.vercel.app${path}`);
+  expect(new URL(canonical!).origin).toBe("https://stealthbridge.vercel.app");
+  expect(new URL(canonical!).pathname).toBe(path);
   const description=await page.locator('meta[name="description"]').getAttribute("content");
   expect(description?.length,path).toBeGreaterThan(40);
   const image=await page.locator('meta[property="og:image"]').getAttribute("content");
   expect(image,path).toBeTruthy();
-  images.add(image!);
-  const response=await page.request.get(image!);
+  const imageUrl=new URL(image!);
+  expect(imageUrl.origin).toBe("https://stealthbridge.vercel.app");
+  images.add(imageUrl.pathname);
+  const response=await page.request.get(imageUrl.pathname+imageUrl.search);
   expect(response.ok(),path).toBe(true);
   expect(response.headers()["content-type"],path).toMatch(/^image\//);
  }
@@ -70,6 +73,13 @@ test("the footer links the code, roadmap, package and security contact",async({p
  for(const [label,href] of [["GitHub","https://github.com/stealthbridge-labs"],["Roadmap","https://github.com/orgs/stealthbridge-labs/projects/1"],
   ["npm package","https://www.npmjs.com/package/@stealthbridge/sdk"],["Report a security issue",/security\/advisories\/new$/]] as const)
   await expect(footer.getByRole("link",{name:label})).toHaveAttribute("href",href);
+});
+
+test("business page marks unfinished API access as coming next and opens the real workspace",async({page})=>{
+ await page.goto("/business");
+ await expect(page.getByRole("row",{name:/API keys and webhooks/}).getByText("Coming next")).toBeVisible();
+ await expect(page.getByRole("main").getByRole("link",{name:/Create a business workspace/}).first()).toHaveAttribute("href","/app/business");
+ await expect(page.getByRole("main")).not.toContainText(/API keys and webhooks are live|API access are live/);
 });
 
 test("audience tabs and questions work from the keyboard",async({page})=>{

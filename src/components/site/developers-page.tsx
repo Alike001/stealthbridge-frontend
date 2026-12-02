@@ -145,20 +145,20 @@ export function DevelopersPage() {
 
         <section className="sb-section pt-0" aria-labelledby="api-title">
           <div className="sb-container">
-            <SectionHead id="api-title" kicker="REST API and webhooks" title="Server-side, per workspace." lead="Create a business workspace, then issue API keys and register webhooks from its Developers page. Owners and admins only." />
+            <SectionHead id="api-title" kicker="REST API and webhooks · Coming next" title="Server-side, per workspace." lead="Workspace API keys and signed webhooks are planned. The app does not issue keys or register endpoints today." />
             <div className="grid gap-4 md:grid-cols-2">
               <div data-reveal className="sb-panel grid content-start gap-3 !p-7">
                 <KeyRound size={20} className="text-mint" aria-hidden />
                 <h3 className="sb-h3 !text-[20px]">API keys</h3>
-                <p className="text-[15px] text-ink-2">Test keys start with <code className="sb-mono">sb_test_</code>. The full key is shown once; StealthBridge keeps only a hash and a short prefix.</p>
+                <p className="text-[15px] text-ink-2">Planned: test keys per integration with one-time display and revocation controls.</p>
               </div>
               <div data-reveal className="sb-panel grid content-start gap-3 !p-7">
                 <Webhook size={20} className="text-mint" aria-hidden />
                 <h3 className="sb-h3 !text-[20px]">Webhooks</h3>
-                <p className="text-[15px] text-ink-2">Register an HTTPS endpoint and receive a signing secret, shown once. Events are delivered once private payouts go live.</p>
+                <p className="text-[15px] text-ink-2">Planned: register an HTTPS endpoint and receive signed events when supported payment flows open.</p>
               </div>
             </div>
-            <p data-reveal className="mt-6"><Link href="/app/business/new" className="sb-link">Create a business workspace <ArrowRight size={15} aria-hidden /></Link></p>
+            <p data-reveal className="mt-6"><Link href="/app/business" className="sb-link">Create a business workspace <ArrowRight size={15} aria-hidden /></Link></p>
           </div>
         </section>
 

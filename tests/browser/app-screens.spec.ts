@@ -20,13 +20,13 @@ test("balance separates private and public, with loading, empty, error and data 
  const hold=new Promise<void>(r=>{release=r;});
  await horizon(page,async r=>{await hold;await r.fulfill({status:503,json:{}});});
  await page.goto("/app");
- await expect(page.getByRole("heading",{name:"Private balance"})).toBeVisible();
+ await expect(page.getByRole("heading",{name:"Private balance",exact:true})).toBeVisible();
  await expect(page.getByRole("status",{name:"Loading your public balance"})).toBeVisible();
  release();
  await expect(page.getByText("We couldn't read your balance from Stellar.")).toBeVisible();
  await page.unroute("https://horizon-testnet.stellar.org/**");
  await horizon(page,r=>r.fulfill({status:404,json:{}}));
- await page.getByRole("button",{name:"Try again"}).click();
+ await page.locator('section[aria-labelledby="public-title"]').getByRole("button",{name:"Try again"}).click();
  await expect(page.getByRole("heading",{name:"This account isn't on Testnet yet"})).toBeVisible();
  await page.unroute("https://horizon-testnet.stellar.org/**");
  await horizon(page,r=>r.fulfill({json:{balances:[

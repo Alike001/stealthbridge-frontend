@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { BusinessPage } from "@/components/site/business-page";
 
 const title = "StealthBridge Business: pay suppliers abroad privately";
-const description = "Pay suppliers and contractors abroad in stablecoins without exposing payroll or margins on the public ledger. Team roles, API keys and webhooks are live on Stellar Testnet.";
+const description = "Set up a business workspace and invite your team on Stellar Testnet. Private payouts, approvals, API keys and webhooks are being built.";
 export const metadata: Metadata = {
   title,
   description,

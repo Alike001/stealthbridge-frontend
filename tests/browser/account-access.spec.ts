@@ -478,7 +478,7 @@ test("team refresh hides stale data on denied, unavailable, expired or forged pe
  for(const code of [403,404,503,401]){
   response={status:code,json:{code:"TEST_ONLY_ERROR"}};
   if(code===403)await refresh.click();
-  else await page.getByRole("button",{name:"Try again"}).click();
+  else await page.locator("#main-content").getByRole("button",{name:"Try again"}).click();
   await expect(page.getByRole("heading",{name:code===401?"Sign in again to view your team.":
    code===503?"Organization details unavailable.":"Team access not available."})).toBeVisible();
   await expect(page.getByRole("heading",{name:"Team Fixture Only"})).toHaveCount(0);
@@ -492,12 +492,12 @@ test("team refresh hides stale data on denied, unavailable, expired or forged pe
   teamFixture(address,{active:true,enabled:true,role:"viewer"})
  ]){
   response={json:forged};
-  await page.getByRole("button",{name:"Try again"}).click();
+  await page.locator("#main-content").getByRole("button",{name:"Try again"}).click();
   await expect(page.getByRole("heading",{name:"Organization details unavailable."})).toBeVisible();
   await expect(page.getByRole("heading",{name:"Invite a viewer"})).toHaveCount(0);
  }
  response={json:{...teamFixture(address,{active:true}),members:[]}};
- await page.getByRole("button",{name:"Try again"}).click();
+ await page.locator("#main-content").getByRole("button",{name:"Try again"}).click();
  await expect(page.getByText("No members on this page. Refresh to verify the roster.")).toBeVisible();
  await expect(page.getByRole("list",{name:"Recorded team members"})).toHaveCount(0);
  expect(inviteCalls).toBe(1);

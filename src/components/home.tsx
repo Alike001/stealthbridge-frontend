@@ -45,22 +45,22 @@ const AUDIENCES = {
   business: {
     label: "For business",
     title: "Pay suppliers without publishing your books.",
-    body: "Private payouts to contractors and partners abroad, with a second teammate approving before anything is sent and records you choose to show an auditor.",
-    points: ["Team roles and invitations, live on Testnet", "API keys and webhooks, live on Testnet", "Private payouts with approvals: coming next"],
+    body: "Set up a team workspace on Testnet today. Private payouts, two-person approvals and auditor receipts are being built.",
+    points: ["Team roles and viewer invitations on Testnet", "API keys and webhooks: coming next", "Private payouts with approvals: coming next"],
     href: "/business", cta: "StealthBridge Business",
   },
   developers: {
     label: "For developers",
     title: "The same private payments, in your product.",
     body: "An open-source TypeScript SDK and REST API. Private payments land in the SDK's next release, on the same code path the StealthBridge app uses.",
-    points: ["Typed, validated API clients", "API keys and webhooks for your workspace", "MIT licensed"],
+    points: ["Typed, validated API clients", "Workspace API keys and webhooks: planned", "MIT licensed"],
     href: "/developers", cta: "StealthBridge for developers",
   },
 } as const;
 type Audience = keyof typeof AUDIENCES;
 
 const BUILT_ON = [
-  { Icon: ShieldCheck, title: "Zero-knowledge proofs", body: "Payments move through Stellar Private Payments, an open shielded pool on Stellar. Proofs, not promises, keep the details private." },
+  { Icon: ShieldCheck, title: "Zero-knowledge proofs", body: "The planned private rail uses Stellar Private Payments, an open shielded pool on Stellar. Proofs are designed to hide payment details." },
   { Icon: Wallet, title: "Any Stellar wallet", body: "Connect the wallet you already have. Your keys and your private notes stay on your device." },
   { Icon: Github, title: "Open source", body: "App, SDK, backend and contract verification are public. Anyone can check how money and data move." },
 ];
