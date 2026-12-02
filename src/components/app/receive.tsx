@@ -15,7 +15,7 @@ export function Receive({ address }: { address: string }) {
     catch { setCopied(false); }
   }
   return (
-    <>
+    <div className="grid gap-6 lg:grid-cols-2">
       <section className="sb-panel grid gap-5 md:!p-8" aria-labelledby="receive-address">
         <div className="sb-card-row">
           <h2 id="receive-address" className="sb-section-title">Your Stellar address</h2>
@@ -36,6 +36,6 @@ export function Receive({ address }: { address: string }) {
           <li>Payments sent to this address outside the pool are ordinary Stellar payments, visible to anyone.</li>
         </ul>
       </section>
-    </>
+    </div>
   );
 }

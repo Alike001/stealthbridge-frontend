@@ -17,6 +17,7 @@ export function ShieldFlow({ address }: { address: string }) {
   return (
     <section className="sb-panel grid gap-7 md:!p-8" aria-labelledby="shield-step">
       <Stepper steps={["Amount", "Review"]} current={step} />
+      <div key={step} className="sb-step-in">
       {step === 0 ? (
         <form className="grid gap-6" noValidate onSubmit={(e) => { e.preventDefault(); setTouched(true); if (!error) { setTouched(false); setStep(1); } }}>
           <div className="sb-field">
@@ -41,6 +42,7 @@ export function ShieldFlow({ address }: { address: string }) {
           </div>
         </div>
       )}
+      </div>
     </section>
   );
 }

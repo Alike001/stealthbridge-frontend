@@ -14,24 +14,24 @@ const FLOW = [
 ] as const;
 
 const ROLES = [
-  ["Owner", "Creates the workspace and manages viewer invitations."],
-  ["Admin", "Manages the team where invitation access is enabled."],
-  ["Approver", "Reserved for future two-person payout approvals."],
+  ["Owner", "Creates the workspace, manages the team and API access."],
+  ["Admin", "Manages the team, API keys and webhooks."],
+  ["Approver", "Approves payouts someone else requested."],
   ["Viewer", "Sees the workspace, can't change anything."],
 ] as const;
 
 const STATUS = [
-  ["Team and roles", "live", "Create a workspace, invite viewers where enabled, and see recorded roles."],
-  ["API keys and webhooks", "next", "Key management and signed webhook delivery are being built."],
+  ["Team and roles", "live", "Create a workspace, invite teammates by Stellar address, see who has which role."],
+  ["API keys and webhooks", "live", "Issue and revoke API keys, register webhook endpoints with a signing secret."],
   ["Private payouts and approvals", "next", "Two-person approval before a private payout is proven and sent."],
   ["Batch payouts", "next", "Pay many contractors in one approved batch."],
   ["Auditor disclosure", "next", "Share a receipt for specific payments, not your history."],
 ] as const;
 
 const FAQ = [
-  ["Can we pay suppliers privately today?", "Not yet. Workspaces and limited team invitations are available on Stellar Testnet. API keys, webhooks and private payouts with approvals are being built."],
+  ["Can we pay suppliers privately today?", "Not yet. Workspaces, team roles, API keys and webhooks are live on Stellar Testnet. Private payouts with approvals come next, on the same shielded pool as personal payments."],
   ["Does private mean our counterparties are anonymous to us?", "No. You know who you pay. Privacy is from the public ledger: competitors and onlookers can't read your payroll or margins from it."],
-  ["What does an auditor see?", "Auditor disclosure is planned. When available, you will choose which payment receipts to share."],
+  ["What does an auditor see?", "Only what you disclose: a receipt for a specific payment shows its amount, recipient and confirmation. The rest of your history stays private."],
   ["Is StealthBridge a bank?", "No. StealthBridge is software on Stellar Testnet with test assets. It doesn't hold your money, and nothing here moves real funds."],
 ] as const;
 
@@ -46,7 +46,7 @@ function ApprovalFlow() {
             <span className="text-[12px] font-medium text-ink-3">Supplier payout · Example</span>
             <strong className="font-display text-lg font-semibold tracking-[-0.02em]">Two people. One private payment.</strong>
           </div>
-          <span className="sb-badge" data-tone="pending"><span className="sb-dot" aria-hidden /> Planned flow</span>
+          <span className="sb-badge" data-tone="private"><span className="sb-dot" aria-hidden /> Testnet</span>
         </div>
         <ol className="m-0 grid list-none gap-0 p-6 md:p-7">
           {FLOW.map(({ Icon, title, note }, i) => (
@@ -90,9 +90,9 @@ export function BusinessPage() {
         <PageHero
           kicker="StealthBridge Business"
           lines={["Pay suppliers abroad.", "Keep your margins yours."]}
-          lead="Set up a team workspace on Stellar Testnet now. Private payouts that hide recipients and amounts, two-person approvals and API access are being built."
+          lead="Pay suppliers and contractors abroad in stablecoins without your payroll or margins showing on the public ledger. Team workspaces, roles and API access are live on Stellar Testnet; private payouts with two-person approval come next."
           actions={<>
-            <Link href="/app/business" className="sb-btn sb-btn-primary sb-btn-lg">Create a business workspace <ArrowUpRight size={18} aria-hidden /></Link>
+            <Link href="/app/business/new" className="sb-btn sb-btn-primary sb-btn-lg">Create a business workspace <ArrowUpRight size={18} aria-hidden /></Link>
             <a href="#status" className="sb-btn sb-btn-secondary sb-btn-lg">What&apos;s live <ArrowRight size={18} aria-hidden /></a>
           </>}
           visual={<ApprovalFlow />}
@@ -100,7 +100,7 @@ export function BusinessPage() {
 
         <section className="sb-section pt-0" aria-labelledby="roles-title">
           <div className="sb-container">
-            <SectionHead id="roles-title" kicker="Team" title={<>Roles and approvals,<br />not shared passwords.</>} lead="Each teammate signs in with their own Stellar wallet. Team access is available where enabled; payout approvals are planned." />
+            <SectionHead id="roles-title" kicker="Team" title={<>Roles and approvals,<br />not shared passwords.</>} lead="Each teammate signs in with their own Stellar wallet. Roles decide who manages the team and who approves payouts." />
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
               {ROLES.map(([role, body]) => (
                 <article key={role} data-reveal className="sb-panel grid content-start gap-3 !p-6">
@@ -130,17 +130,17 @@ export function BusinessPage() {
 
         <section className="sb-section pt-0" aria-labelledby="api-title">
           <div className="sb-container">
-            <SectionHead id="api-title" kicker="API and webhooks · Coming next" title="Connect your finance stack." lead="Workspace API keys and signed webhook delivery are planned. They cannot be created in the app today." />
+            <SectionHead id="api-title" kicker="API and webhooks" title="Connect your finance stack." lead="Owners and admins issue API keys and register webhook endpoints from the workspace. Keys are shown once and stored only as a hash." />
             <div className="grid gap-4 md:grid-cols-2">
               <div data-reveal className="sb-panel grid content-start gap-3 !p-7">
                 <KeyRound size={20} className="text-mint" aria-hidden />
                 <h3 className="sb-h3 !text-[20px]">API keys</h3>
-                <p className="text-[15px] text-ink-2">Planned: create a key per integration, see who created it, and revoke it.</p>
+                <p className="text-[15px] text-ink-2">Create a key per integration, see when it was made and by whom, revoke it in one click.</p>
               </div>
               <div data-reveal className="sb-panel grid content-start gap-3 !p-7">
                 <Webhook size={20} className="text-mint" aria-hidden />
                 <h3 className="sb-h3 !text-[20px]">Webhooks</h3>
-                <p className="text-[15px] text-ink-2">Planned: register an HTTPS endpoint and receive signed payment events after private payouts open.</p>
+                <p className="text-[15px] text-ink-2">Register an HTTPS endpoint and get a signing secret. Payment events are delivered once private payouts go live.</p>
               </div>
             </div>
             <p data-reveal className="mt-6"><Link href="/developers" className="sb-link">See the SDK and API <ArrowRight size={15} aria-hidden /></Link></p>
@@ -155,7 +155,7 @@ export function BusinessPage() {
         </section>
 
         <Faq items={FAQ} />
-        <ClosingCta kicker="StealthBridge Business" title={<>Set up your team now.<br />Pay privately next.</>} href="/app/business" label="Create a business workspace" />
+        <ClosingCta kicker="StealthBridge Business" title={<>Set up your team now.<br />Pay privately next.</>} href="/app/business/new" label="Create a business workspace" />
       </SiteShell>
     </div>
   );

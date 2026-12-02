@@ -11,7 +11,7 @@
 ![Network: Stellar Testnet](https://img.shields.io/badge/network-Stellar%20Testnet-0d7867)
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-0f1c24)
 ![WCAG 2.2 AA](https://img.shields.io/badge/accessibility-WCAG%202.2%20AA-1f5ea6)
-![License: MIT](https://img.shields.io/badge/license-MIT-0f1c24)
+![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-0f1c24)
 
 </div>
 
@@ -41,7 +41,7 @@
 
 ## What this is
 
-StealthBridge is open-source financial infrastructure on Stellar for private cross-border stablecoin payments. Individuals and businesses send USDC and EURC without exposing who paid whom or how much on the public ledger, using zero-knowledge proofs and passkey smart accounts. Developers and fintechs integrate the same payments through the StealthBridge SDK.
+StealthBridge is open-source financial infrastructure on Stellar being built for privacy-preserving cross-border stablecoin payments. The product serves individuals, businesses and payment providers through one payment system and a shared TypeScript SDK. Its Personal rail integrates an upstream shielded pool; business controls and provider integrations build on that same product architecture. The current release is Testnet-only with test assets, and the complete customer payment journey must not be assumed available until the relevant SDK, backend and chain capabilities are verified.
 
 This repository is the customer app: the public page, the signed-in app, and the server-side BFF (backend-for-frontend) route handlers that hold the session and call the [backend](https://github.com/stealthbridge-labs/stealthbridge-backend). Payment and cryptographic logic does not live here. It comes from [`@stealthbridge/sdk`](https://github.com/stealthbridge-labs/stealthbridge-sdk), and from Phase 1 proofs are generated in the browser through that SDK.
 
@@ -52,7 +52,7 @@ This repository is the customer app: the public page, the signed-in app, and the
 | Public Home, Personal, Business, Developers and Privacy pages | **Live** |
 | Sign in with a Stellar wallet (SEP-53 message, or a challenge transaction that can never execute) | **Live** |
 | Balance (public funds), Receive (your address), Privacy & data | **Live**, real session and Testnet data only |
-| Organisations, team, invitations, saved recipients and profile settings | **Live** on Testnet; business membership does not authorize payments |
+| Organisations, team, invitations, API keys, webhooks, saved recipients and profile settings | **Live** on Testnet; business membership does not authorize payments |
 | Shield, Send privately, scan, Withdraw, receipts | **Being built (Phase 1).** Review screens do not submit a payment. |
 | Passkey onboarding | Phase 1b |
 | Business approvals over private sends | Phase 2 |
@@ -64,7 +64,7 @@ Everything runs on **Stellar Testnet with test assets.** No real money moves. Th
 | Step | Public on the ledger | Hidden |
 | --- | --- | --- |
 | Shield (deposit) | Your account, the amount, the time | Which note was created for whom |
-| Private send | That your address made a pool transaction, and when | **Who received it and how much** |
+| Private send | Your submitting address, the time, fee payer and pool | **Recipient and amount** (and the spent-note details) |
 | Withdraw | The receiving account, the amount, the time | Which deposit paid for it |
 
 The app must say this, and nothing stronger, wherever it talks about privacy. The full model is in [PRIVACY-MODEL.md](PRIVACY-MODEL.md) and the canonical [contracts model](https://github.com/stealthbridge-labs/stealthbridge-contracts/blob/main/PRIVACY-MODEL.md).
@@ -79,12 +79,14 @@ The app must say this, and nothing stronger, wherever it talks about privacy. Th
 | `/app/send` | Signed in | Send privately. Until Phase 1 it states that sending is being built and what will be private and public |
 | `/app/receive` | Signed in | Your Stellar address with copy, and how private receiving will work |
 | `/app/activity` | Signed in | Unavailable until private payment history can be verified on this device |
-| `/app/business`, `/app/business/[id]` | Signed in | Register a business, organisations you belong to, team and invitations |
+| `/app/business`, `/app/business/new`, `/app/business/[id]` | Signed in | Create and choose business workspaces, view an overview and manage team access |
+| `/app/business/[id]/developers` | Business owner or admin | Manage API keys and webhooks |
+| `/app/business/[id]/payouts`, `/app/business/[id]/approvals` | Business members | Planned private payouts and approvals; no payment is submitted |
 | `/app/recipients` | Signed in | Saved recipients (address checked against the network, never claimed as ownership) |
 | `/app/privacy` | Signed in | What the pool hides, what stays public, what StealthBridge stores |
 | `/app/settings` | Signed in | Profile preferences and wallet access information |
 
-Main navigation holds **Balance, Send, Receive and Activity**. Recipients, Privacy & data and Settings sit under "More". The workspace switcher opens personal balance, business applications or a verified organization membership; it does not grant permissions. On phones the bottom tab bar shows Balance, Send, Receive and Activity.
+Personal navigation holds **Balance, Send, Receive, Activity and Recipients**. Business workspaces have their own Overview, Payouts and Approvals navigation, with team and developer access based on membership. Settings is in the account navigation. The workspace switcher opens personal balance, business applications or a verified organization membership; it does not grant permissions. On phones the bottom tab bar shows Balance, Send, Receive and Activity.
 
 ## Signing in with any Stellar wallet
 
@@ -237,13 +239,13 @@ More in [PRODUCT.md](PRODUCT.md) and [AGENTS.md](AGENTS.md).
 
 ## Roadmap
 
-Phase 1 brings **Connect** with any Stellar wallet (including WalletConnect and hardware wallets) and a clear message about what works with yours; **Balance** (public and private); **Shield** with honest proof progress; **Send privately**; **Receive**; **Recipients** for shielded addresses; **Withdraw**; and **Activity** with receipts. Before that UI is built, browser proving is measured on desktop Chrome and a mid-range Android phone. See [ROADMAP.md](ROADMAP.md).
+Phase 1 completes the Personal journey across wallet connection, shielded identity, deposit, private in-pool send, receive/scan, withdrawal, activity and receipts. Each screen must reflect an implemented SDK/backend capability and observed chain evidence. The first release must disclose that the submitting address, time, fee payer and pool are public, while the in-pool recipient and amount are hidden. See [ROADMAP.md](ROADMAP.md).
 
 ## Contributing, security, license
 
 - [CONTRIBUTING.md](CONTRIBUTING.md): checks and rules.
 - [SECURITY.md](SECURITY.md): report vulnerabilities privately through GitHub security advisories.
 - [Code of Conduct](CODE_OF_CONDUCT.md).
-- MIT [license](LICENSE).
+- [Apache-2.0 license](LICENSE).
 
 Related: [SDK](https://github.com/stealthbridge-labs/stealthbridge-sdk) · [Backend](https://github.com/stealthbridge-labs/stealthbridge-backend) · [Contracts](https://github.com/stealthbridge-labs/stealthbridge-contracts) · [Organisation](https://github.com/stealthbridge-labs)

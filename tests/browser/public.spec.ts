@@ -75,13 +75,12 @@ test("the footer links the code, roadmap, package and security contact",async({p
   await expect(footer.getByRole("link",{name:label})).toHaveAttribute("href",href);
 });
 
-test("business page marks unfinished API access as coming next and opens the real workspace",async({page})=>{
+test("business page shows live API access and opens workspace setup",async({page})=>{
  await page.goto("/business");
  const apiRow=page.locator("tr").filter({hasText:"API keys and webhooks"});
  await reveal(apiRow);
- await expect(apiRow.getByText("Coming next")).toBeVisible();
- await expect(page.getByRole("main").getByRole("link",{name:/Create a business workspace/}).first()).toHaveAttribute("href","/app/business");
- await expect(page.getByRole("main")).not.toContainText(/API keys and webhooks are live|API access are live/);
+ await expect(apiRow.getByText("Live on Testnet")).toBeVisible();
+ await expect(page.getByRole("main").getByRole("link",{name:/Create a business workspace/}).first()).toHaveAttribute("href","/app/business/new");
 });
 
 test("audience tabs and questions work from the keyboard",async({page})=>{

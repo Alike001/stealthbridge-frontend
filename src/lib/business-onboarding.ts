@@ -58,7 +58,7 @@ export async function registerBusinessOnboarding(
   body:JSON.stringify({display_name:displayName})
  });
  if(!response.ok){
-  if(response.status===429)throw Error("You have reached the current limit of three pending business applications.");
+  if(response.status===429)throw Error("You have reached the limit of five businesses.");
   if(response.status===401)throw Error("Your session expired. Please sign in again.");
   if(response.status===409)throw Error("This request was already processed. Refresh the application list.");
   throw Error("We couldn't register the application. Please try again.");

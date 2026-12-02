@@ -37,6 +37,7 @@ export function SendFlow({ address, initialTo = "" }: { address: string; initial
     <section className="sb-panel grid gap-7 md:!p-8" aria-labelledby="send-step">
       <Stepper steps={STEPS} current={step} />
       <form className="grid gap-6" onSubmit={(e) => { e.preventDefault(); if (step < 2) next(); }} noValidate>
+        <div key={step} className="sb-step-in">
         {step === 0 ? (
           <div className="sb-field">
             <label id="send-step" htmlFor="recipient" className="sb-label">Who are you paying?</label>
@@ -69,6 +70,7 @@ export function SendFlow({ address, initialTo = "" }: { address: string; initial
             <RailNotice action="Private sending" />
           </div>
         )}
+        </div>
         <div className="flex flex-wrap items-center justify-between gap-3">
           {step > 0 ? (
             <button type="button" className="sb-btn sb-btn-ghost" onClick={() => setStep((s) => s - 1)}><ArrowLeft size={16} aria-hidden /> Back</button>

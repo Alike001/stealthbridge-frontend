@@ -51,7 +51,7 @@ const FAQ = [
   ["Can I send private payments from the SDK today?", "Not yet. Private payments land in the SDK's next release, on the same code path the StealthBridge app uses. Today's package covers addresses, amounts and the account API."],
   ["Which network?", "Stellar Testnet only, with test assets. The shielded pool is an unaudited developer preview, so mainnet stays off until it is audited."],
   ["Where do proofs run?", "On the user's device, in the browser. Keys, notes and proofs never reach StealthBridge servers."],
-  ["What licence?", "All four repositories are MIT licensed."],
+  ["What licence?", "All four repositories are licensed under Apache-2.0."],
 ] as const;
 
 function CodeStack() {
@@ -105,7 +105,7 @@ export function DevelopersPage() {
         <PageHero
           kicker="StealthBridge for developers"
           lines={["Build private", "stablecoin payments."]}
-          lead="Put private stablecoin payments on Stellar into your app with an open-source TypeScript SDK and REST API. Same code path as the StealthBridge app, MIT licensed, on Stellar Testnet."
+          lead="Put private stablecoin payments on Stellar into your app with an open-source TypeScript SDK and REST API. Same code path as the StealthBridge app, Apache-2.0 licensed, on Stellar Testnet."
           actions={<>
             <a href="#quickstart" className="sb-btn sb-btn-primary sb-btn-lg">Quickstart <ArrowRight size={18} aria-hidden /></a>
             <a href={GITHUB_ORG} target="_blank" rel="noreferrer" className="sb-btn sb-btn-secondary sb-btn-lg"><Github size={18} aria-hidden /> GitHub</a>
@@ -145,20 +145,20 @@ export function DevelopersPage() {
 
         <section className="sb-section pt-0" aria-labelledby="api-title">
           <div className="sb-container">
-            <SectionHead id="api-title" kicker="REST API and webhooks · Coming next" title="Server-side, per workspace." lead="Workspace API keys and signed webhooks are planned. The app does not issue keys or register endpoints today." />
+            <SectionHead id="api-title" kicker="REST API and webhooks" title="Server-side, per workspace." lead="Create a business workspace, then issue API keys and register webhooks from its Developers page. Owners and admins only." />
             <div className="grid gap-4 md:grid-cols-2">
               <div data-reveal className="sb-panel grid content-start gap-3 !p-7">
                 <KeyRound size={20} className="text-mint" aria-hidden />
                 <h3 className="sb-h3 !text-[20px]">API keys</h3>
-                <p className="text-[15px] text-ink-2">Planned: test keys per integration with one-time display and revocation controls.</p>
+                <p className="text-[15px] text-ink-2">Test keys start with <code className="sb-mono">sb_test_</code>. The full key is shown once; StealthBridge keeps only a hash and a short prefix.</p>
               </div>
               <div data-reveal className="sb-panel grid content-start gap-3 !p-7">
                 <Webhook size={20} className="text-mint" aria-hidden />
                 <h3 className="sb-h3 !text-[20px]">Webhooks</h3>
-                <p className="text-[15px] text-ink-2">Planned: register an HTTPS endpoint and receive signed events when supported payment flows open.</p>
+                <p className="text-[15px] text-ink-2">Register an HTTPS endpoint and receive a signing secret, shown once. Events are delivered once private payouts go live.</p>
               </div>
             </div>
-            <p data-reveal className="mt-6"><Link href="/app/business" className="sb-link">Create a business workspace <ArrowRight size={15} aria-hidden /></Link></p>
+            <p data-reveal className="mt-6"><Link href="/app/business/new" className="sb-link">Create a business workspace <ArrowRight size={15} aria-hidden /></Link></p>
           </div>
         </section>
 

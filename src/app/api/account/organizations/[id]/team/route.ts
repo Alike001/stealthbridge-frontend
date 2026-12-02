@@ -1,7 +1,9 @@
 import {createHmac} from "node:crypto";
 import {NextResponse} from "next/server";
 import {currentWalletIdentity} from "@/lib/auth-server";
-import {validOrganizationTeam} from "@/lib/organization-team";
+import {validOrganizationTeam,validTeamChange,validTeamChangeResult} from "@/lib/organization-team";
+import {forwardSigned,readJsonBody} from "@/lib/bff";
+import {validSameOrigin} from "@/lib/wallet-auth";
 import {canonicalStellarAccountAddress} from "@/lib/stellar-address";
 
 export const dynamic="force-dynamic";
@@ -82,4 +84,21 @@ export async function GET(
  }catch{
   return NextResponse.json({code:"TEAM_UNAVAILABLE"},{status:503,headers:safeHeaders});
  }
+}
+
+/** Change a member's role or remove them (owners and admins; the backend enforces who may change whom). */
+export async function POST(
+ request:Request,{params}:{params:Promise<{id:string}>}
+){
+ const session=await currentWalletIdentity();
+ if(!session)return NextResponse.json({code:"SESSION_REQUIRED"},{status:401,headers:safeHeaders});
+ if(!validSameOrigin(request))return NextResponse.json({code:"ORIGIN_REJECTED"},{status:403,headers:safeHeaders});
+ const {id}=await params;
+ if(!uuid.test(id)||id==="00000000-0000-0000-0000-000000000000"||new URL(request.url).search)
+  return NextResponse.json({code:"INVALID_REQUEST"},{status:400,headers:safeHeaders});
+ const body=await readJsonBody(request,512);
+ if(!validTeamChange(body))return NextResponse.json({code:"INVALID_REQUEST"},{status:400,headers:safeHeaders});
+ return forwardSigned({account:session.address,domain:"stealthbridge-organization-team-v1",method:"POST",
+  path:"/v1/account/organizations/"+id+"/team",body:JSON.stringify(body),maxResponse:2048,
+  validate:data=>validTeamChangeResult(data,id)});
 }

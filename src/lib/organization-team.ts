@@ -99,3 +99,52 @@ export async function loadOrganizationTeam(
   throw Error("The returned team page overlaps existing records.");
  return result;
 }
+
+/** A team change an owner or admin can make (backend f332d8f). */
+export type TeamChange=
+ |{action:"change_role";account_address:string;role:OrganizationRole}
+ |{action:"remove";account_address:string};
+export type TeamChangeResult={
+ organization_id:string;account_address:string;action:"role_changed"|"removed";
+ from_role:OrganizationRole;role:OrganizationRole|null;event_id:string
+};
+export const ASSIGNABLE_ROLES:readonly OrganizationRole[]=["owner","admin","operator","approver","viewer"];
+/** Mirrors the backend rule: owners change anyone else; admins only operators, approvers and viewers, never to admin or owner. */
+export function mayChange(actor:OrganizationRole,target:OrganizationRole,next?:OrganizationRole):boolean{
+ const limited=(r:OrganizationRole)=>r==="operator"||r==="approver"||r==="viewer";
+ if(actor==="owner")return true;
+ if(actor==="admin")return limited(target)&&(next===undefined||limited(next));
+ return false;
+}
+export function validTeamChange(value:unknown):value is TeamChange{
+ if(!value||typeof value!=="object"||Array.isArray(value))return false;
+ const v=value as Record<string,unknown>;
+ const addr=typeof v.account_address==="string"&&canonicalStellarAccountAddress(v.account_address)===v.account_address;
+ if(v.action==="change_role")return keys(v,["action","account_address","role"])&&addr&&roles.has(String(v.role));
+ if(v.action==="remove")return keys(v,["action","account_address"])&&addr;
+ return false;
+}
+export function validTeamChangeResult(value:unknown,organizationId:string):value is TeamChangeResult{
+ if(!value||typeof value!=="object"||Array.isArray(value))return false;
+ const v=value as Record<string,unknown>;
+ return v.organization_id===organizationId&&typeof v.account_address==="string"&&
+  canonicalStellarAccountAddress(v.account_address)===v.account_address&&
+  (v.action==="role_changed"&&roles.has(String(v.role))||v.action==="removed"&&v.role===null)&&
+  roles.has(String(v.from_role))&&typeof v.event_id==="string"&&uuid.test(v.event_id);
+}
+export async function changeTeam(organizationId:string,change:TeamChange):Promise<TeamChangeResult>{
+ if(!uuid.test(organizationId)||!validTeamChange(change))throw new TypeError("Invalid team change.");
+ const response=await fetch("/api/account/organizations/"+organizationId+"/team",{
+  method:"POST",cache:"no-store",credentials:"same-origin",
+  headers:{"content-type":"application/json",accept:"application/json"},body:JSON.stringify(change)
+ });
+ if(!response.ok)throw Error(
+  response.status===403?"Your role can't make this change.":
+  response.status===404?"This business or member is no longer available to you.":
+  response.status===409?"That member's role already changed, or they left. Refresh the team.":
+  response.status===401?"Your session expired. Sign in again.":
+  "The change couldn't be saved. Nothing was changed; try again.");
+ const data:unknown=await response.json();
+ if(!validTeamChangeResult(data,organizationId))throw Error("The change couldn't be verified. Refresh the team.");
+ return data;
+}

@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Receive", robots: { index: false, fo
 export default async function ReceivePage() {
   const identity = await requireWalletIdentity();
   return (
-    <div className="sb-page max-w-[720px]">
+    <div className="sb-page">
       <PageHeader title="Receive" description="Share your address or a payment link. Only you will see what arrives." />
       <Receive address={identity.address} />
     </div>

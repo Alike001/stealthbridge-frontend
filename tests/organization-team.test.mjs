@@ -62,7 +62,12 @@ test("private server proxy signs exact organization and cursor and bounds respon
  assert.match(route,/MAX_BYTES=32768/);
  assert.match(route,/redirect:"error"/);
  assert.match(route,/search.getAll\(key\).length!==1/);
- assert.doesNotMatch(route,/NEXT_PUBLIC_|export async function POST|export async function PATCH|submitPayment/);
+ assert.doesNotMatch(route,/NEXT_PUBLIC_|export async function PATCH|submitPayment/);
+ // Role changes and removals: same-origin, exact body shape, verified answer.
+ const post=route.slice(route.indexOf("export async function POST"));
+ assert.match(post,/validSameOrigin\(request\)/);
+ assert.match(post,/validTeamChange\(body\)/);
+ assert.match(post,/validTeamChangeResult\(data,id\)/);
 });
 
 test("team read failures distinguish lost session and denied access from unavailable records",async()=>{

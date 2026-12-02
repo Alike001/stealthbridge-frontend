@@ -25,9 +25,15 @@ export function parsePublicAccount(body: unknown): PublicBalance[] | null {
   return out;
 }
 
-export async function readPublicAccount(address: string, signal?: AbortSignal): Promise<PublicAccount> {
+/** Horizon must answer within this time; a hung request becomes an error with a retry, never an endless spinner. */
+export const HORIZON_TIMEOUT_MS = 10_000;
+
+export async function readPublicAccount(address: string, signal?: AbortSignal, timeoutMs = HORIZON_TIMEOUT_MS): Promise<PublicAccount> {
   if (!/^G[A-Z2-7]{55}$/.test(address)) throw new TypeError("Invalid account address");
-  const res = await fetch(`${HORIZON_TESTNET}/accounts/${address}`, { cache: "no-store", signal: signal ?? AbortSignal.timeout(10_000) });
+  // The caller's signal (unmount) and the timeout both apply. Before, a caller
+  // signal replaced the timeout, so a hung Horizon request spun forever.
+  const timeout = AbortSignal.timeout(timeoutMs);
+  const res = await fetch(`${HORIZON_TESTNET}/accounts/${address}`, { cache: "no-store", signal: signal ? AbortSignal.any([signal, timeout]) : timeout });
   if (res.status === 404) return { status: "not-found" };
   if (!res.ok) throw new Error(`Horizon returned ${res.status}`);
   const balances = parsePublicAccount(await res.json());
