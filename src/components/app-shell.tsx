@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { ArrowDownLeft, EyeOff, LayoutGrid, Receipt, Send, Settings2, UsersRound, Wallet, X } from "lucide-react";
 import { AccountLogout } from "@/components/account-logout";
 import { Brand } from "@/components/brand";
+import { WorkspaceSwitcher } from "@/components/workspace-switcher";
 
 type Item = { href: string; label: string; Icon: typeof Wallet };
 
@@ -89,6 +90,7 @@ export function AppShell({ address, children }: { address: string; children: Rea
           <span className="lg:hidden"><Brand compact href="/app" /></span>
           <span className="sb-topbar-title">{title}</span>
           <span className="sb-topbar-spacer" />
+          <WorkspaceSwitcher address={address} />
           <span className="sb-account-chip" aria-label="Signed-in wallet">
             <span className="sb-dot" aria-hidden />
             <span className="sb-mono !text-[13px] text-ink">{shortAddress(address)}</span>

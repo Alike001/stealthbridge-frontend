@@ -32,14 +32,15 @@ export function Dashboard({ address }: { address: string }) {
     <div className="sb-page">
       <PageHeader title="Balance" description="What you hold publicly on Stellar, and what you hold privately in the shielded pool." />
 
+      <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
       <section className="sb-panel grid gap-6 md:!p-8" aria-labelledby="private-title">
         <div className="sb-card-row">
           <h2 id="private-title" className="sb-section-title flex items-center gap-2"><EyeOff size={18} className="text-mint" aria-hidden /> Private balance</h2>
           <Badge tone="private">Only you can see it</Badge>
         </div>
-        <EmptyState compact icon={<EyeOff size={20} aria-hidden />} title="No private funds yet"
-          action={<Link href="/app/shield" className="sb-btn sb-btn-primary"><Plus size={16} aria-hidden /> Add funds privately</Link>}>
-          Move test EURC into the shielded pool to send it privately. Adding funds is public; what you do inside the pool is not.
+        <EmptyState compact icon={<EyeOff size={20} aria-hidden />} title="Private balance unavailable"
+          action={<Link href="/app/shield" className="sb-btn sb-btn-secondary"><Plus size={16} aria-hidden /> How adding funds will work</Link>}>
+          We can&apos;t read private funds on this device yet, so no amount is shown. Adding funds is public; payments inside the pool hide the recipient and amount.
         </EmptyState>
       </section>
 
@@ -68,6 +69,7 @@ export function Dashboard({ address }: { address: string }) {
           </ul>
         )}
       </section>
+      </div>
 
       <div className="grid grid-cols-2 gap-3 sm:flex">
         <Link href="/app/send" className="sb-btn sb-btn-secondary"><Send size={16} aria-hidden /> Send privately</Link>

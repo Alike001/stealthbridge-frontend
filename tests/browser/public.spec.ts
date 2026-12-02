@@ -42,6 +42,27 @@ test("every public page has its own hero, title and a working header",async({pag
  await expect(page.getByRole("heading",{level:1})).toHaveText(PAGES[2][1]);
 });
 
+test("each public page publishes its own metadata and Open Graph image",async({page})=>{
+ const images=new Set<string>();
+ for(const [path] of PAGES){
+  await page.goto(path);
+  const canonical=await page.locator('link[rel="canonical"]').getAttribute("href");
+  expect(canonical).toBe(`https://stealthbridge.vercel.app${path}`);
+  const description=await page.locator('meta[name="description"]').getAttribute("content");
+  expect(description?.length,path).toBeGreaterThan(40);
+  const image=await page.locator('meta[property="og:image"]').getAttribute("content");
+  expect(image,path).toBeTruthy();
+  images.add(image!);
+  const response=await page.request.get(image!);
+  expect(response.ok(),path).toBe(true);
+  expect(response.headers()["content-type"],path).toMatch(/^image\//);
+ }
+ expect(images.size).toBe(PAGES.length);
+ const sitemap=await (await page.request.get("/sitemap.xml")).text();
+ for(const [path] of PAGES)
+  expect(sitemap).toContain(`<loc>https://stealthbridge.vercel.app${path}</loc>`);
+});
+
 test("the footer links the code, roadmap, package and security contact",async({page})=>{
  await page.goto("/privacy");
  const footer=page.getByRole("contentinfo");

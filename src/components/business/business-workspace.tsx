@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { ArrowRight, Building2, CheckCircle2, Clock3, LockKeyhole, RefreshCw, UsersRound } from "lucide-react";
 import { PageHeader } from "@/components/app/page-header";
@@ -24,11 +25,11 @@ const MAX_PENDING = 3;
  * (unreviewed registrations) and active memberships (not payment authority).
  * Money movement is never offered here.
  */
-export function BusinessWorkspace({ address, invitationsEnabled }: { address: string; invitationsEnabled: boolean }) {
+export function BusinessWorkspace({ address, invitationsEnabled, initialOrganizationId }: { address: string; invitationsEnabled: boolean; initialOrganizationId?: string }) {
+  const router = useRouter();
   const [revision, setRevision] = useState(0);
   const [state, setState] = useState<State>({ status: "loading" });
   const [notice, setNotice] = useState("");
-  const [selected, setSelected] = useState<string | null>(null);
 
   useEffect(() => {
     const ctl = new AbortController();
@@ -85,7 +86,7 @@ export function BusinessWorkspace({ address, invitationsEnabled }: { address: st
   const orgs = directory?.organizations ?? [];
   const apps = onboarding?.applications ?? [];
   const canRegister = onboarding !== null && apps.length < MAX_PENDING && !onboarding.has_more;
-  const active = orgs.find((o) => o.id === selected) ?? orgs[0];
+  const active = orgs.find((o) => o.id === initialOrganizationId) ?? orgs[0];
   // "New" only when both sources answered and both are empty.
   const isNew = onboarding !== null && directory !== null && orgs.length === 0 && apps.length === 0 && !onboarding.has_more;
 
@@ -112,7 +113,7 @@ export function BusinessWorkspace({ address, invitationsEnabled }: { address: st
             {orgs.length > 1 ? (
               <label className="sb-org-switch">
                 <span className="sb-sr-only">Organization</span>
-                <select className="sb-input" value={active.id} onChange={(e) => setSelected(e.target.value)} aria-label="Switch organization">
+                <select className="sb-input" value={active.id} onChange={(e) => router.push(`/app/business?workspace=${encodeURIComponent(e.target.value)}`)} aria-label="Switch organization">
                   {orgs.map((o) => <option key={o.id} value={o.id}>{o.display_name}</option>)}
                 </select>
               </label>

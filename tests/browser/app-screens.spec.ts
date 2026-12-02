@@ -35,8 +35,14 @@ test("balance separates private and public, with loading, empty, error and data 
  await page.reload();
  await expect(page.getByText("1,250.50")).toBeVisible();
  await expect(page.getByText("9,999.00")).toBeVisible();
- await expect(page.getByRole("heading",{name:"No private funds yet"})).toBeVisible();
- await expect(page.getByRole("link",{name:"Add funds privately"})).toHaveAttribute("href","/app/shield");
+ await expect(page.getByRole("heading",{name:"Private balance unavailable"})).toBeVisible();
+ await expect(page.getByRole("link",{name:"How adding funds will work"})).toHaveAttribute("href","/app/shield");
+ const privatePanel=await page.locator('section[aria-labelledby="private-title"]').boundingBox();
+ const publicPanel=await page.locator('section[aria-labelledby="public-title"]').boundingBox();
+ expect(privatePanel).not.toBeNull();
+ expect(publicPanel).not.toBeNull();
+ expect(Math.abs(privatePanel!.y-publicPanel!.y)).toBeLessThan(2);
+ expect(publicPanel!.x).toBeGreaterThan(privatePanel!.x+privatePanel!.width-2);
 });
 
 test("send validates, reviews what is private and public, and submits nothing yet",async({page})=>{
@@ -66,7 +72,7 @@ test("receive, activity and receipt show real session data and honest empty stat
  await page.getByRole("button",{name:"Copy payment link"}).click();
  expect(await page.evaluate(()=>navigator.clipboard.readText())).toMatch(new RegExp("/app/send\\?to="+address+"$"));
  await page.goto("/app/activity");
- await expect(page.getByRole("heading",{name:"No payments yet"})).toBeVisible();
+ await expect(page.getByRole("heading",{name:"Activity unavailable"})).toBeVisible();
  await page.goto("/app/activity/unknown");
  await expect(page.getByRole("heading",{name:"We can't find this payment"})).toBeVisible();
  await page.goto("/app/shield");
